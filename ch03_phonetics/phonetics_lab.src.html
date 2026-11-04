@@ -1,0 +1,1957 @@
+<title>Phonetics Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#EAF0F2; --panel:#FFFFFF; --panel2:#F5F8F9; --ink:#15222D; --muted:#566878; --line:#C8D3DA;
+  --flesh:#D66A7B; --flesh-d:#A6455A; --tissue:#F3DCDD; --bone:#E6E1D6; --cavity:#FBFCFC; --nasal:#E3EEF3;
+  --air:#2A88A0; --voice:#D98F12; --ok:#23845A; --ok-bg:#E0F2E8; --bad:#BC3A33; --bad-bg:#FBE4E2;
+  --accent:#28597F; --accent-bg:#DCE8F1; --hl:#F2B705;
+  --ipa:"Gentium Plus","Charis SIL","Doulos SIL","Noto Serif","Times New Roman",serif;
+  --sans:"Atkinson Hyperlegible","Noto Sans TC","Segoe UI",system-ui,sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10181E; --panel:#18232B; --panel2:#1D2A33; --ink:#E4ECF0; --muted:#9BACB8; --line:#2D3C47;
+    --flesh:#DE7F8F; --flesh-d:#F0A3AF; --tissue:#3B2B31; --bone:#37352F; --cavity:#141E25; --nasal:#1B2B35;
+    --air:#5CB9CE; --voice:#F1B54A; --ok:#5CC08F; --ok-bg:#173527; --bad:#EE7D74; --bad-bg:#3D1F1D;
+    --accent:#86B6DD; --accent-bg:#1F3445; --hl:#F5C842; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10181E; --panel:#18232B; --panel2:#1D2A33; --ink:#E4ECF0; --muted:#9BACB8; --line:#2D3C47;
+  --flesh:#DE7F8F; --flesh-d:#F0A3AF; --tissue:#3B2B31; --bone:#37352F; --cavity:#141E25; --nasal:#1B2B35;
+  --air:#5CB9CE; --voice:#F1B54A; --ok:#5CC08F; --ok-bg:#173527; --bad:#EE7D74; --bad-bg:#3D1F1D;
+  --accent:#86B6DD; --accent-bg:#1F3445; --hl:#F5C842; color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--panel)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px;border-radius:4px}
+.ipa,.sym{font-family:var(--ipa);font-feature-settings:"kern"}
+.ipa{font-size:1.08em;white-space:nowrap}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:.6rem;padding:.55rem 1rem}
+.brand{display:flex;align-items:baseline;gap:.5rem;background:none;border:0;padding:0;text-align:left}
+.brand b{font-family:var(--ipa);font-size:1.45rem;letter-spacing:.01em;font-weight:700}
+.brand span{font-size:.85rem;color:var(--muted)}
+.brand i{font-family:var(--ipa);font-style:normal;color:var(--flesh-d);font-size:1.45rem}
+.top .grow{flex:1}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:.25rem .7rem;font-size:.88rem;white-space:nowrap}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:.45rem .9rem;font-size:.95rem;line-height:1.3}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:700}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:.25rem .6rem;font-size:.85rem}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:.3rem .65rem;font-size:.88rem}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--panel);font-weight:700}
+.toolsnav{display:flex;gap:.35rem;flex-wrap:wrap}
+@media (max-width:760px){.brand span,.toolsnav .lbl-long{display:none}.top-in{flex-wrap:wrap}}
+
+main{max-width:1180px;margin:0 auto;padding:1.2rem 1rem 4rem}
+h1,h2,h3{line-height:1.25;margin:0 0 .5rem}
+h1{font-family:var(--ipa);font-size:2.1rem;font-weight:700}
+h2{font-family:var(--ipa);font-size:1.55rem;font-weight:700}
+h3{font-size:1.1rem}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+.zh{font-family:"Noto Sans TC",var(--sans)}
+
+/* login */
+.login{max-width:980px;margin:2rem auto;display:grid;grid-template-columns:1.1fr 1fr;gap:2rem;align-items:center}
+.login form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.5rem}
+.field{display:block;margin:0 0 .9rem}
+.field span{display:block;font-weight:700;font-size:.92rem;margin-bottom:.25rem}
+.field input,.field select,textarea{width:100%;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+@media (max-width:760px){.login{grid-template-columns:1fr}}
+
+/* home */
+.hero{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:2rem;align-items:center;margin-bottom:2rem}
+.hero h1{font-size:2.6rem;margin-bottom:.3rem}
+.hero p{max-width:56ch}
+.tryrow{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}
+.symbtn{font-family:var(--ipa);font-size:1.35rem;min-width:2.6rem;height:2.6rem;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:0 .5rem}
+.symbtn:hover,.symbtn[aria-pressed="true"]{border-color:var(--flesh-d);background:var(--tissue)}
+.tractcap{min-height:3.2em;font-size:.95rem}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.hero h1{font-size:2rem}}
+
+.part{margin:1.6rem 0 .6rem;display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap}
+.part h2{margin:0}
+.part span{color:var(--muted);font-size:.92rem}
+.lessons{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.lrow{display:grid;grid-template-columns:3rem 1fr auto;gap:.8rem;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem}
+.lrow:hover{border-color:var(--accent)}
+.lnum{font-family:var(--ipa);font-size:1.6rem;color:var(--muted);text-align:center}
+.ltitle{font-weight:700}
+.ltitle small{font-weight:400;color:var(--muted);margin-left:.4rem}
+.lsub{font-size:.88rem;color:var(--muted)}
+.dots{display:flex;gap:4px}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}
+.dot.p{border-color:var(--voice);background:linear-gradient(90deg,var(--voice) 50%,transparent 50%)}
+.dot.f{border-color:var(--ok);background:var(--ok)}
+
+/* lesson */
+.crumbs{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
+.lhead{display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap;margin-bottom:.4rem}
+.lhead .num{font-family:var(--ipa);font-size:3.2rem;line-height:1;color:var(--flesh-d)}
+.tabs{display:flex;gap:.3rem;border-bottom:1px solid var(--line);margin:1rem 0 1.2rem}
+.tabs button{border:0;background:none;padding:.55rem .9rem;border-bottom:3px solid transparent;font-weight:700;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--flesh)}
+.goals{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;max-width:72ch}
+.goals ul{margin:.3rem 0 0;padding-left:1.2rem}
+.sec{margin:1.8rem 0}
+.prose{max-width:70ch}
+.prose p{margin:.5rem 0 .8rem}
+.prose dl{display:grid;grid-template-columns:max-content 1fr;gap:.35rem 1rem;margin:.6rem 0}
+.prose dt{font-weight:700}
+.prose dd{margin:0}
+.prose table{border-collapse:collapse;margin:.6rem 0;font-size:.95rem}
+.prose th,.prose td{border-bottom:1px solid var(--line);padding:.3rem .7rem;text-align:left;vertical-align:top}
+.tablewrap{overflow-x:auto}
+.term{border-bottom:1px dotted var(--accent);cursor:help;position:relative}
+.term[data-zh]:hover::after,.term[data-zh]:focus::after{content:attr(data-zh);position:absolute;left:0;top:1.6em;background:var(--ink);color:var(--panel);font-size:.82rem;padding:.15rem .45rem;border-radius:5px;white-space:nowrap;z-index:5;font-family:"Noto Sans TC",var(--sans)}
+.zhsum{max-width:70ch;background:var(--panel2);border-left:3px solid var(--accent);padding:.5rem .8rem;margin:.4rem 0;font-size:.95rem}
+details.zhbox summary{cursor:pointer;color:var(--accent);font-size:.9rem;max-width:70ch}
+.next-nav{display:flex;justify-content:space-between;gap:1rem;margin-top:2.5rem;flex-wrap:wrap}
+
+/* demo panels */
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem;margin:1rem 0}
+.demo h3{margin-bottom:.2rem}
+.demo .how{color:var(--muted);font-size:.9rem;margin:0 0 .8rem}
+.demo-grid{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:1.2rem;align-items:start}
+@media (max-width:760px){.demo-grid{grid-template-columns:1fr}}
+.ctlgroup{margin:.2rem 0 .8rem}
+.ctlgroup>b{display:block;font-size:.85rem;color:var(--muted);margin-bottom:.25rem}
+.opts{display:flex;flex-wrap:wrap;gap:.3rem}
+.opt{border:1px solid var(--line);background:var(--panel2);border-radius:7px;padding:.25rem .6rem;font-size:.9rem}
+.opt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:700}
+.result{display:flex;gap:1rem;align-items:center;background:var(--panel2);border-radius:10px;padding:.7rem .9rem;margin:.5rem 0}
+.bigsym{font-family:var(--ipa);font-size:3.2rem;line-height:1;min-width:3.5rem;text-align:center}
+.result .desc{font-weight:700}
+.ex{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.35rem}
+.say{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:.12rem .6rem;font-size:.88rem}
+.say::before{content:"▶ ";color:var(--air);font-size:.75em}
+.say .lg{color:var(--muted);font-size:.8em;margin-left:.2rem}
+
+/* tract */
+.tract{width:100%;aspect-ratio:330/390;max-width:360px;display:block;margin:0 auto}
+.tract .face{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round}
+.tract .tissue{fill:var(--tissue);stroke:none}
+.tract .cav{fill:var(--cavity)}
+.tract .nas{fill:var(--nasal);stroke:var(--line);stroke-width:1}
+.tract .roof{fill:var(--bone);stroke:var(--muted);stroke-width:1.2}
+.tract .tooth{fill:#fff;stroke:var(--muted);stroke-width:1.2}
+.tract .lip{fill:var(--flesh);stroke:var(--flesh-d);stroke-width:1.2}
+.tract .tongue{fill:var(--flesh);stroke:var(--flesh-d);stroke-width:1.5}
+.tract .velum{fill:none;stroke:var(--flesh);stroke-width:10;stroke-linecap:round}
+.tract .wall{fill:none;stroke:var(--muted);stroke-width:1.6}
+.tract .fold{fill:var(--flesh-d)}
+.tract .epi{fill:var(--flesh);opacity:.85}
+.tract .flow{fill:none;stroke:var(--air);stroke-width:2.6;stroke-dasharray:3 9;stroke-linecap:round;opacity:.9;animation:flow 1s linear infinite}
+.tract .flow.off{display:none}
+.tract .flow.blocked{animation:none;opacity:.25}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.tract .block{stroke:var(--bad);stroke-width:3;stroke-linecap:round}
+.tract .turb{fill:none;stroke:var(--air);stroke-width:2}
+.tract .buzz{fill:none;stroke:var(--voice);stroke-width:2;opacity:0}
+.tract.voiced .buzz{opacity:1;animation:buzz .5s ease-in-out infinite alternate}
+.tract.voiced .fold{animation:vib .07s linear infinite alternate}
+@keyframes vib{from{transform:translateX(-1.2px)}to{transform:translateX(1.2px)}}
+@keyframes buzz{from{opacity:.25}to{opacity:1}}
+.tract .hlring{fill:none;stroke:var(--hl);stroke-width:4;opacity:0}
+.tract .hlring.on{opacity:1;animation:ring 1.3s ease-in-out infinite}
+@keyframes ring{50%{stroke-width:8;opacity:.6}}
+.tract .lbl{font:11px var(--sans);fill:var(--muted)}
+.tract .note{font:12px var(--sans);fill:var(--air);font-weight:700}
+@media (prefers-reduced-motion:reduce){.tract .flow,.tract.voiced .fold,.tract.voiced .buzz,.tract .hlring.on{animation:none}}
+
+/* charts */
+.ctab{border-collapse:collapse;font-size:.85rem;min-width:640px}
+.ctab th{font-weight:700;color:var(--muted);padding:.25rem .3rem;border:1px solid var(--line);background:var(--panel2);text-align:center}
+.ctab td{border:1px solid var(--line);padding:.1rem;text-align:center;min-width:2.6rem}
+.ctab td.imp{background:repeating-linear-gradient(45deg,var(--panel2),var(--panel2) 4px,transparent 4px,transparent 8px)}
+.cs{font-family:var(--ipa);font-size:1.25rem;border:0;background:none;padding:.05rem .25rem;border-radius:5px;min-width:1.6rem}
+.cs:hover{background:var(--tissue)}
+.cs.dim{opacity:.28}
+.cs.sel{background:var(--accent);color:var(--panel)}
+.langs{display:flex;flex-wrap:wrap;gap:.3rem;margin:.4rem 0}
+
+.vchart{width:100%;max-width:520px;touch-action:none;user-select:none;display:block}
+.vchart .quad{fill:var(--panel2);stroke:var(--muted);stroke-width:1.5}
+.vchart .gl{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
+.vchart text{font-family:var(--ipa);font-size:22px;fill:var(--ink);cursor:pointer}
+.vchart text.dim{opacity:.25}
+.vchart .axis{font-family:var(--sans);font-size:12px;fill:var(--muted);cursor:default}
+.vchart .cursor{fill:var(--flesh);stroke:var(--panel);stroke-width:2}
+.vchart .diph{fill:none;stroke:var(--voice);stroke-width:2;marker-end:url(#arw)}
+
+/* practice */
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem}
+.setcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem;display:flex;flex-direction:column;gap:.4rem}
+.stars{color:var(--voice);letter-spacing:2px}
+.setcard .sc{font-size:.9rem;color:var(--muted)}
+.quiz{max-width:760px}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;border:1px solid var(--line);margin:.4rem 0 1rem}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem}
+.qtext{font-size:1.12rem;margin:0 0 .8rem}
+.choices{display:grid;gap:.45rem}
+.choice{text-align:left;border:1.5px solid var(--line);background:var(--panel2);border-radius:9px;padding:.6rem .8rem}
+.choice:hover:not([disabled]){border-color:var(--accent)}
+.choice.ok{border-color:var(--ok);background:var(--ok-bg)}
+.choice.no{border-color:var(--bad);background:var(--bad-bg);text-decoration:line-through}
+.choice[disabled]{cursor:default}
+.fb{margin-top:.9rem;padding:.7rem .9rem;border-radius:9px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-bg)}
+.fb.no{background:var(--bad-bg)}
+.fb.try{background:var(--accent-bg)}
+.qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;gap:1rem;flex-wrap:wrap}
+.fillrow{display:flex;gap:.5rem;flex-wrap:wrap}
+.fillrow input{flex:1;min-width:180px;padding:.55rem .7rem;font-size:1.15rem;border:1.5px solid var(--line);border-radius:8px;background:var(--panel2)}
+.fillrow input.ipa-in{font-family:var(--ipa);font-size:1.35rem}
+.kbd{display:flex;flex-wrap:wrap;gap:.25rem;margin:.6rem 0}
+.kbd button{font-family:var(--ipa);font-size:1.15rem;min-width:2.2rem;padding:.15rem .35rem;border:1px solid var(--line);background:var(--panel);border-radius:6px}
+.kbd .sep{width:.6rem}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:.45rem 1rem}
+.mcol{display:grid;gap:.45rem;align-content:start}
+.mi{border:1.5px solid var(--line);background:var(--panel2);border-radius:9px;padding:.5rem .7rem;text-align:left}
+.mi.sel{border-color:var(--accent);background:var(--accent-bg)}
+.mi.done{opacity:.9;cursor:default}
+.mi.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fig{max-width:240px;margin:0 auto .6rem}
+.review{width:100%;border-collapse:collapse;font-size:.92rem}
+.review td,.review th{border-bottom:1px solid var(--line);padding:.4rem .5rem;vertical-align:top;text-align:left}
+.tag{display:inline-block;border-radius:5px;padding:0 .4rem;font-size:.8rem;font-weight:700}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.tag.no{background:var(--bad-bg);color:var(--bad)}
+.tag.half{background:var(--accent-bg);color:var(--accent)}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,18,24,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 1rem) .8rem 1rem;overflow:auto}
+.mbox{background:var(--panel);border-radius:14px;max-width:880px;width:100%;padding:1.2rem;border:1px solid var(--line)}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.6rem}
+.codebox{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:.6rem;word-break:break-all}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 1.2rem);transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:.5rem 1rem;border-radius:8px;z-index:60;font-size:.92rem}
+.vot{width:100%}
+.votbar{width:100%;height:auto;display:block}
+.hidden{display:none!important}
+
+.hint{font-size:.88rem;color:var(--muted);margin:0 0 .4rem}
+.linkbtn{appearance:none;border:0;background:none;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.report{margin-top:1rem;padding-top:.7rem;border-top:1px dashed var(--line);font-size:.92rem}
+.sync{white-space:nowrap}
+</style>
+<div id="app"></div>
+<script>
+
+/* ===================== SOUND DATABASE ===================== */
+const LANGS = {
+  en:{n:'English',zh:'英語',tts:'en-US'}, fr:{n:'French',zh:'法語',tts:'fr-FR'}, de:{n:'German',zh:'德語',tts:'de-DE'},
+  es:{n:'Spanish',zh:'西班牙語',tts:'es-ES'}, it:{n:'Italian',zh:'義大利語',tts:'it-IT'}, ru:{n:'Russian',zh:'俄語',tts:'ru-RU'}
+};
+const PLACES = {
+  bilabial:['bilabial','雙唇'], labiodental:['labiodental','唇齒'], interdental:['interdental','齒間'],
+  alveolar:['alveolar','齒齦'], postalveolar:['postalveolar','齒齦後'], palatal:['palatal','硬顎'],
+  velar:['velar','軟顎'], uvular:['uvular','小舌'], glottal:['glottal','聲門'], 'labial-velar':['labial-velar','唇軟顎']
+};
+const PLACE_ORDER = ['bilabial','labiodental','interdental','alveolar','postalveolar','palatal','velar','uvular','glottal'];
+const MANNERS = {
+  stop:['stop','塞音'], fricative:['fricative','擦音'], affricate:['affricate','塞擦音'], nasal:['nasal','鼻音'],
+  trill:['trill','顫音'], tap:['tap / flap','閃音'], approx:['central approximant','（中央）近音'], lateral:['lateral approximant','邊近音']
+};
+const MANNER_ORDER = ['stop','nasal','fricative','affricate','trill','tap','approx','lateral'];
+// c(sym, voiced, place, manner, {lang:[words]}, note)
+const CONS = [
+ ['p',0,'bilabial','stop',{en:['pin','top'],fr:['père'],de:['Post'],es:['padre'],it:['pane'],ru:['пол']}],
+ ['b',1,'bilabial','stop',{en:['bin','rub'],fr:['bon'],de:['Ball'],es:['bueno'],it:['bene'],ru:['был']}],
+ ['t',0,'alveolar','stop',{en:['ten','cat'],fr:['tout'],de:['Tag'],es:['todo'],it:['tutto'],ru:['так']},'French, Spanish, Italian and Russian [t] is usually dental: the tongue touches the back of the upper teeth.'],
+ ['d',1,'alveolar','stop',{en:['den','bad'],fr:['dans'],de:['dann'],es:['dos'],it:['dove'],ru:['дом']}],
+ ['k',0,'velar','stop',{en:['kite','back'],fr:['cas'],de:['kalt'],es:['casa'],it:['casa'],ru:['кот']}],
+ ['ɡ',1,'velar','stop',{en:['go','big'],fr:['gare'],de:['gut'],es:['gato'],it:['gatto'],ru:['год']}],
+ ['ʔ',0,'glottal','stop',{en:['uh-oh','button']},'In American English [ʔ] often replaces [t] in words like “button”.'],
+ ['m',1,'bilabial','nasal',{en:['man','some'],fr:['mère'],de:['Mann'],es:['mano'],it:['mamma'],ru:['мама']}],
+ ['n',1,'alveolar','nasal',{en:['no','sun'],fr:['non'],de:['nein'],es:['no'],it:['nome'],ru:['нос']}],
+ ['ŋ',1,'velar','nasal',{en:['sing','long'],de:['singen']},'English [ŋ] never begins a word.'],
+ ['ɲ',1,'palatal','nasal',{fr:['montagne'],es:['año'],it:['gnocchi']}],
+ ['ɸ',0,'bilabial','fricative',{},'Found in Japanese “fu” [ɸɯ]; not used in the six languages here.'],
+ ['β',1,'bilabial','fricative',{es:['lobo','haba']},'In Spanish, /b/ between vowels is pronounced [β] (often more like an approximant).'],
+ ['f',0,'labiodental','fricative',{en:['fan','phone'],fr:['feu'],de:['fünf'],es:['fuego'],it:['fame'],ru:['флаг']}],
+ ['v',1,'labiodental','fricative',{en:['van','love'],fr:['vin'],de:['Wasser'],it:['vino'],ru:['вода']}],
+ ['θ',0,'interdental','fricative',{en:['thin','bath'],es:['cinco','zapato']},'Spanish [θ] is used in most of Spain; Latin American Spanish uses [s].'],
+ ['ð',1,'interdental','fricative',{en:['this','mother'],es:['cada','dedo']},'In Spanish, /d/ between vowels becomes [ð].'],
+ ['s',0,'alveolar','fricative',{en:['sun','bus'],fr:['sel'],de:['Haus'],es:['sol'],it:['sole'],ru:['сон']}],
+ ['z',1,'alveolar','fricative',{en:['zoo','rose'],fr:['zéro'],de:['Sonne'],it:['rosa'],ru:['зима']}],
+ ['ʃ',0,'postalveolar','fricative',{en:['shoe','wish'],fr:['chat'],de:['Schule'],it:['pesce'],ru:['шум']}],
+ ['ʒ',1,'postalveolar','fricative',{en:['measure','beige'],fr:['jour'],ru:['жук']}],
+ ['ç',0,'palatal','fricative',{de:['ich','Milch']},'German “ch” after front vowels, as in “ich”.'],
+ ['x',0,'velar','fricative',{de:['Bach','Buch'],es:['jamón','ajo'],ru:['хлеб']},'German “ch” after back vowels, Spanish “j”, Russian “х”.'],
+ ['ɣ',1,'velar','fricative',{es:['lago','agua']},'In Spanish, /ɡ/ between vowels becomes [ɣ].'],
+ ['ʁ',1,'uvular','fricative',{fr:['rouge','Paris'],de:['rot']},'The usual “r” of French and standard German.'],
+ ['h',0,'glottal','fricative',{en:['hat','ahead'],de:['Haus']}],
+ ['pf',0,'labiodental','affricate',{de:['Pferd','Apfel']},'German [p͡f] starts at the lips and releases with the lower lip against the upper teeth.'],
+ ['ts',0,'alveolar','affricate',{de:['Zeit','zehn'],it:['pizza'],ru:['царь']}],
+ ['dz',1,'alveolar','affricate',{it:['zero','zanzara']}],
+ ['tʃ',0,'postalveolar','affricate',{en:['church','match'],es:['chico'],it:['ciao'],ru:['чай']}],
+ ['dʒ',1,'postalveolar','affricate',{en:['judge','gem'],it:['giorno']}],
+ ['r',1,'alveolar','trill',{es:['perro','rosa'],it:['terra'],ru:['рыба']},'Spanish contrasts trill [r] with tap [ɾ]: “perro” (dog) vs “pero” (but).'],
+ ['ɾ',1,'alveolar','tap',{en:['butter','water'],es:['pero','caro'],it:['caro']},'In American English, [t] and [d] between vowels often become the flap [ɾ].'],
+ ['ɹ',1,'alveolar','approx',{en:['red','very']},'English [ɹ] is often made just behind the alveolar ridge, sometimes with the tongue tip curled back (retroflex) or bunched.'],
+ ['j',1,'palatal','approx',{en:['yes','you'],fr:['yeux'],de:['ja'],it:['ieri'],ru:['я']}],
+ ['ɥ',1,'palatal','approx',{fr:['huit','lui']},'A rounded palatal glide: tongue as for [j], lips rounded as for [w].'],
+ ['w',1,'labial-velar','approx',{en:['wet','away'],fr:['oui'],es:['huevo'],it:['uomo']},'[w] has two places at once: rounded lips and a raised tongue back.'],
+ ['l',1,'alveolar','lateral',{en:['leaf','feel'],fr:['lune'],de:['Land'],es:['luna'],it:['luna'],ru:['лампа']}],
+ ['ʎ',1,'palatal','lateral',{it:['figlio','aglio'],es:['calle']},'Spanish [ʎ] survives only in some regions; most speakers say [ʝ] or [j].']
+].map(a=>({s:a[0],v:a[1],p:a[2],m:a[3],w:a[4],note:a[5]||''}));
+const CBY = Object.fromEntries(CONS.map(c=>[c.s,c]));
+const EN_CONS = CONS.filter(c=>c.w.en).map(c=>c.s);
+
+// vowels: sym, height(1 high..0 low), back(0..1), round, tense, F1,F2,F3, langs
+const VOW = [
+ ['i',1,0,0,1,[270,2290,3010],{en:['beat','see'],fr:['si'],de:['Liebe'],es:['sí'],it:['vino'],ru:['мир']}],
+ ['ɪ',.82,.15,0,0,[390,1990,2550],{en:['bit','sick'],de:['Mitte']}],
+ ['e',.72,0,0,1,[400,2100,2700],{en:['bait','say'],fr:['été'],de:['See'],es:['mesa'],it:['sera']},'English [e] is usually a diphthong [eɪ].'],
+ ['ɛ',.48,0,0,0,[530,1840,2480],{en:['bet','head'],fr:['fête'],de:['Bett'],it:['bello']}],
+ ['æ',.2,.05,0,0,[660,1720,2410],{en:['bat','cat']}],
+ ['a',0,.25,0,0,[750,1350,2500],{fr:['patte'],de:['Mann'],es:['casa'],it:['casa'],ru:['мама']}],
+ ['ɑ',0,1,0,1,[730,1090,2440],{en:['father','pot']}],
+ ['ɒ',0,1,1,0,[650,950,2400],{en:['lot (British)']},'British (RP) “lot” and “hot”.'],
+ ['ɔ',.42,1,1,0,[570,840,2410],{en:['bought','law'],fr:['porte'],de:['Gott'],it:['cosa'],ru:['дом']}],
+ ['o',.72,1,1,1,[450,850,2400],{en:['boat','go'],fr:['eau'],de:['Boot'],es:['todo'],it:['sole']},'English [o] is usually a diphthong [oʊ].'],
+ ['ʊ',.82,.85,1,0,[440,1020,2240],{en:['put','book'],de:['Mutter']}],
+ ['u',1,1,1,1,[300,870,2240],{en:['boot','who'],fr:['tout'],de:['gut'],es:['tú'],it:['luna'],ru:['ум']}],
+ ['ʌ',.42,.75,0,0,[640,1190,2390],{en:['but','cup']}],
+ ['ə',.5,.5,0,0,[500,1500,2500],{en:['sofa','about'],fr:['le'],de:['bitte']}],
+ ['ɨ',1,.5,0,0,[300,1500,2400],{ru:['ты','сыр']}],
+ ['ɐ',.3,.5,0,0,[680,1350,2550],{de:['besser','Wasser']}],
+ ['y',1,0,1,1,[270,1800,2200],{fr:['tu','lune'],de:['Hüte','über']}],
+ ['ʏ',.82,.15,1,0,[360,1600,2300],{de:['Hütte','fünf']}],
+ ['ø',.72,0,1,1,[400,1550,2250],{fr:['peu','deux'],de:['schön']}],
+ ['œ',.48,0,1,0,[520,1450,2350],{fr:['peur','sœur'],de:['können']}],
+ ['ɛ̃',.48,0,0,0,[560,1800,2500],{fr:['vin','pain']},'',1],
+ ['ɑ̃',0,1,0,0,[700,1100,2450],{fr:['vent','dans']},'',1],
+ ['ɔ̃',.42,1,1,0,[560,860,2400],{fr:['bon','pont']},'',1],
+ ['œ̃',.48,0,1,0,[540,1450,2350],{fr:['brun','un']},'Many speakers in France now pronounce [œ̃] like [ɛ̃].',1]
+].map(a=>({s:a[0],h:a[1],b:a[2],r:a[3],t:a[4],F:a[5],w:a[6],note:a[7]||'',nas:a[8]||0}));
+const VBY = Object.fromEntries(VOW.map(v=>[v.s,v]));
+const DIPH = [
+ {s:'aɪ',a:'a',z:'ɪ',w:{en:['bite','my'],de:['Eis']}},
+ {s:'aʊ',a:'a',z:'ʊ',w:{en:['bout','now'],de:['Haus']}},
+ {s:'ɔɪ',a:'ɔ',z:'ɪ',w:{en:['boy','coin']}},
+ {s:'eɪ',a:'e',z:'ɪ',w:{en:['bait','day']}},
+ {s:'oʊ',a:'o',z:'ʊ',w:{en:['boat','no']}}
+];
+const EN_VOW = ['i','ɪ','e','ɛ','æ','ɑ','ɔ','o','ʊ','u','ʌ','ə'];
+
+function heightName(h){return h>=.9?'high':h>=.66?'high-mid':h>=.38?'mid':h>=.15?'low-mid':'low'}
+function heightNameLF(h){return h>=.78?'high':h>=.38?'mid':'low'}
+function backName(b){return b<=.3?'front':b<.7?'central':'back'}
+function vdesc(v,lf){const parts=[lf?heightNameLF(v.h):heightName(v.h), backName(v.b), v.r?'rounded':'unrounded'];
+  if(lf && ['i','ɪ','e','ɛ','u','ʊ','o','ɔ'].includes(v.s)) parts.push(v.t?'tense':'lax');
+  if(v.nas) parts.push('nasal'); return parts.join(' ');}
+function cdesc(c){const pl=c.s==='ɥ'?'labial-palatal':PLACES[c.p][0];const mn=c.m==='approx'?(['j','w','ɥ'].includes(c.s)?'approximant (glide)':'central approximant (liquid)'):c.m==='lateral'?'lateral approximant (liquid)':MANNERS[c.m][0];
+  return `${c.v?'voiced':'voiceless'} ${pl} ${mn}`;}
+function cdescZh(c){return `${c.v?'有聲':'無聲'}${PLACES[c.p][1]}${MANNERS[c.m][1]}`;}
+
+/* ===================== GLOSSARY ===================== */
+const GLOSS = {
+ 'phonetics':'語音學','articulatory phonetics':'發音語音學','acoustic phonetics':'聲學語音學','auditory phonetics':'聽覺語音學',
+ 'phonology':'音韻學','segment':'音段','IPA':'國際音標','phonetic transcription':'語音轉寫（方括號）','phonemic transcription':'音位轉寫（斜線）',
+ 'broad transcription':'寬式轉寫','narrow transcription':'嚴式轉寫','diacritic':'附加符號',
+ 'pulmonic egressive airstream':'肺部呼出氣流','trachea':'氣管','larynx':'喉','vocal folds':'聲帶','glottis':'聲門','pharynx':'咽',
+ 'oral cavity':'口腔','nasal cavity':'鼻腔','articulator':'發音器官','active articulator':'主動發音器官','passive articulator':'被動發音器官',
+ 'upper lip':'上唇','lower lip':'下唇','alveolar ridge':'齒齦','hard palate':'硬顎','velum':'軟顎','soft palate':'軟顎','uvula':'小舌',
+ 'tongue tip':'舌尖','tongue blade':'舌葉','tongue body':'舌面','tongue back':'舌背','dorsum':'舌背','tongue root':'舌根','epiglottis':'會厭',
+ 'voiced':'有聲（濁音）','voiceless':'無聲（清音）','voicing':'發聲／帶聲','glottal stop':'喉塞音','aspiration':'送氣',
+ 'place of articulation':'發音部位','manner of articulation':'發音方法',
+ 'bilabial':'雙唇音','labiodental':'唇齒音','interdental':'齒間音','dental':'齒音','alveolar':'齒齦音','postalveolar':'齒齦後音',
+ 'palatal':'硬顎音','velar':'軟顎音','uvular':'小舌音','glottal':'聲門音','labial-velar':'唇軟顎音','pharyngeal':'咽音',
+ 'oral':'口音','nasal':'鼻音','stop':'塞音','plosive':'爆破音','fricative':'擦音','sibilant':'噝音','affricate':'塞擦音',
+ 'approximant':'近音','liquid':'流音','lateral':'邊音','glide':'滑音','tap':'閃音','flap':'閃音','trill':'顫音',
+ 'obstruent':'阻音','sonorant':'響音','natural class':'自然類',
+ 'vowel':'母音','consonant':'子音','height':'舌位高低','backness':'舌位前後','rounding':'圓唇','rounded':'圓唇','unrounded':'展唇',
+ 'tense':'緊母音','lax':'鬆母音','vowel quadrilateral':'母音四邊形','monophthong':'單母音','diphthong':'雙母音',
+ 'r-colored vowel':'捲舌母音','schwa':'央元音（schwa）','syllable':'音節','onset':'音節首','nucleus':'音節核','coda':'音節尾',
+ 'syllabic consonant':'成音節子音','stress':'重音','length':'音長','intonation':'語調','tone':'聲調','suprasegmental':'超音段',
+ 'voice onset time':'嗓音起始時間（VOT）','allophone':'同位音','nasalization':'鼻化','dark l':'暗 l','geminate':'長子音（疊音）',
+ 'palatalization':'顎化','front rounded vowel':'前圓唇母音','nasal vowel':'鼻化母音','final devoicing':'詞尾清化','cardinal vowels':'基本母音'
+};
+
+/* ===================== LESSONS ===================== */
+const M=(q,o,e='',x={})=>Object.assign({type:'mc',q,o,e},x);   // first option is the correct one
+const X=(q,m,e='')=>({type:'match',q,m,e});
+const F=(q,a,e='',x={})=>Object.assign({type:'fill',q,a,e},x);
+const G=(gen,n,x={})=>Object.assign({type:'gen',gen,n},x);
+const VV=(w,ans)=>M(`Listen. Is the first sound of “${w}” voiced or voiceless?`,[ans,ans==='voiced'?'voiceless':'voiced'],'',{say:w});
+
+const PARTS = [
+ {id:'P1',t:'Foundations',zh:'基礎',ls:['L01','L02','L03']},
+ {id:'P2',t:'Consonants',zh:'子音',ls:['L04','L05','L06','L07']},
+ {id:'P3',t:'Vowels',zh:'母音',ls:['L08','L09','L10']},
+ {id:'P4',t:'Beyond single sounds',zh:'超越單一音段',ls:['L11','L12']},
+ {id:'P5',t:'Across Europe',zh:'歐洲語言',ls:['L13','L14']},
+ {id:'P6',t:'Review',zh:'總複習',ls:['L15']}
+];
+
+const LESSONS = [
+/* ---------- L01 ---------- */
+{id:'L01',t:'Speech sounds, not letters',zh:'語音不等於字母',min:20,
+ goals:['Say what phonetics studies and name its three branches','Explain why English spelling is an unreliable guide to pronunciation','Count the sounds (segments) in a word'],
+ secs:[
+ {h:'What phonetics studies',html:`<p>{{phonetics}} is the study of speech sounds: how we make them, what they are like physically, and how listeners hear them. These three angles are called {{articulatory phonetics}}, {{acoustic phonetics}} and {{auditory phonetics}}.</p><p>This app concentrates on articulatory phonetics — what your lips, tongue, soft palate and vocal folds do when you speak — because you can feel it in your own mouth. {{phonology}}, which comes later in the course, asks a different question: how does a language organise these sounds into a system?</p>`,
+  zh:'語音學研究語音：怎麼發（發音語音學）、物理特性（聲學語音學）、怎麼被聽到（聽覺語音學）。本程式以發音語音學為主。音韻學（之後的單元）則探討語言如何把語音組織成系統。'},
+ {h:'Why spelling misleads us',html:`<p>English spelling is a poor guide to sound. Notice four problems:</p><dl><dt>One sound, many spellings</dt><dd>The vowel of “see” is spelled differently in <i>sea, scene, receive, people, key, machine</i>.</dd><dt>One spelling, many sounds</dt><dd>“ough” sounds different in <i>though, through, tough, cough, bough</i>.</dd><dt>Silent letters</dt><dd><i>knee, lamb, psychology, island</i>.</dd><dt>Letters ≠ sounds in number</dt><dd>“x” in <i>box</i> is two sounds, [ks]; “sh” in <i>shoe</i> is one sound, [ʃ].</dd></dl><p>To talk about sounds precisely, we need a writing system in which one symbol always means one sound. That is the IPA, the topic of Lesson 2.</p>`,
+  zh:'英文拼字無法可靠地反映發音：同一個音有多種拼法（see, sea, people）、同一拼法有多種念法（ough）、有不發音的字母（knee）、字母數與音數不一致（box 有 4 個音）。因此需要「一符號一音」的國際音標。'},
+ {h:'Counting segments',html:`<p>A {{segment}} is a single speech sound. Phoneticians count segments, not letters. <i>Thought</i> has seven letters but only three segments, [θɔt]. <i>Box</i> has three letters but four segments, [bɑks]. Try the demo: choose a word, then tap each chunk to hear and see which letters spell which sounds.</p>`,demo:'spell',dx:{set:'basic'},
+  zh:'音段就是一個個語音。算音段而不是算字母：thought 有 7 個字母，只有 3 個音段 [θɔt]；box 只有 3 個字母，卻有 4 個音段 [bɑks]。'}
+ ],
+ sets:[
+ {n:'Warm-up',zh:'暖身',st:1,items:[
+  M('Which branch of phonetics studies how speech sounds are produced?',['articulatory phonetics','acoustic phonetics','auditory phonetics','phonology'],'Articulatory phonetics describes the movements of the speech organs.'),
+  M('How many sounds (segments) are in the word “thought”?',['3','4','5','7'],'[θɔt]: “th” = [θ], “ough” = [ɔ], “t” = [t].',{say:'thought'}),
+  M('Which word has the same vowel sound as “see”?',['people','bread','said','sew'],'The first syllable of “people” has [i], spelled “eo”.'),
+  M('In which word does the letter “c” stand for [s]?',['city','cat','cello','scheme'],'Before “i”, “e” and “y”, “c” is usually [s]. In “cello” it is [tʃ].'),
+  M('Which word contains a silent letter?',['knee','keen','near','net'],'The “k” in “knee” is not pronounced: [ni].'),
+  M('The letter “x” in “box” represents…',['two sounds, [k] and [s]','one sound, [x]','one sound, [z]','no sound at all'],'“box” is [bɑks]: one letter, two segments.')
+ ]},
+ {n:'Same sound, different spelling',zh:'同音異拼',st:2,items:[
+  X('Match the words that begin with the same sound.',[['phone','fun'],['knife','night'],['gem','jam'],['city','sun'],['chorus','kite'],['wrist','red']],'Spelling hides these matches: “ph” = [f], “kn” = [n], “g” = [dʒ], “c” = [s], “ch” = [k], “wr” = [ɹ].'),
+  M('Which word does NOT begin with the same sound as the others?',['chef','church','cheese','chin'],'“chef” begins with [ʃ]; the others begin with [tʃ].',{say:'chef'}),
+  M('Which word does NOT end with the same sound as the others?',['herb','lamb','comb','climb'],'“lamb”, “comb” and “climb” end in [m] — their final “b” is silent. “herb” really ends in [b].'),
+  M('In which word is “gh” pronounced?',['tough','though','night','daughter'],'In “tough” [tʌf], “gh” = [f]. In the others it is silent.')
+ ]},
+ {n:'Count the sounds',zh:'數音段',st:3,items:[
+  F('How many sounds are in “knight”?',['3'],'[naɪt]: [n], [aɪ], [t]. A diphthong such as [aɪ] counts as one vowel sound.',{say:'knight'}),
+  F('How many sounds are in “fox”?',['4'],'[fɑks]: the “x” is two sounds.',{say:'fox'}),
+  F('How many sounds are in “though”?',['2'],'[ðo]: “th” = [ð], “ough” = [o].',{say:'though'}),
+  F('How many sounds are in “cheese”?',['3'],'[tʃiz]: [tʃ] is one sound (an affricate), “ee” = [i], “se” = [z].',{say:'cheese'}),
+  F('How many sounds are in “sixth”?',['5'],'[sɪksθ]: [s], [ɪ], [k], [s], [θ].',{say:'sixth'}),
+  F('How many sounds are in “queen”?',['4'],'[kwin]: “qu” is two sounds, [k] and [w].',{say:'queen'}),
+  F('How many sounds are in “laughed”?',['4'],'[læft]: “augh” = [æf], and “-ed” is [t] after a voiceless sound.',{say:'laughed'})
+ ]}
+ ]},
+/* ---------- L02 ---------- */
+{id:'L02',t:'The International Phonetic Alphabet',zh:'國際音標',min:25,
+ goals:['State the “one symbol, one sound” principle of the IPA','Tell phonetic [ ] from phonemic / / transcription','Read the IPA symbols used for English consonants and vowels'],
+ secs:[
+ {h:'One symbol, one sound',html:`<p>The {{IPA}} was created by the International Phonetic Association in the late nineteenth century. Its principle is simple: each symbol stands for exactly one sound, and each sound is written with exactly one symbol.</p><p>So <i>cat</i> and <i>kite</i> both begin with [k], even though they are spelled differently, while <i>thin</i> and <i>this</i> begin with different symbols, [θ] and [ð], even though both are spelled “th”. The IPA is not tied to English: the same symbols are used for French, Mandarin, Taiwanese or any other language.</p>`,
+  zh:'國際音標的原則是「一個符號代表一個音，一個音只用一個符號」。cat 和 kite 開頭都是 [k]；thin 和 this 雖都拼作 th，卻分別是 [θ] 與 [ð]。IPA 適用於所有語言。'},
+ {h:'Brackets and slashes',html:`<p>Square brackets enclose {{phonetic transcription}}: the sounds actually pronounced, e.g. [kʰæt]. Slashes enclose {{phonemic transcription}}: the sound units a language uses to keep words apart, e.g. /kæt/. You will meet phonemes in phonology; in this app we mostly use square brackets.</p><p>A {{broad transcription}} records only the main sounds, [kæt]. A {{narrow transcription}} adds detail with small marks called {{diacritic|diacritics}}, such as the raised ʰ for aspiration in [kʰæt].</p>`,
+  zh:'方括號 [ ] 表示實際發出的語音（語音轉寫）；斜線 / / 表示音位（音位轉寫，音韻學會學到）。寬式轉寫只記主要語音；嚴式轉寫用附加符號記下細節，例如送氣符號 ʰ。'},
+ {h:'Symbols that surprise English readers',html:`<p>Some IPA symbols look like English letters but are used differently, and some are new:</p><div class="tablewrap"><table><tr><th>Symbol</th><th>As in</th><th>Watch out</th></tr><tr><td>[j]</td><td><i>yes</i></td><td>Not the “j” of <i>jam</i>, which is [dʒ].</td></tr><tr><td>[ɡ]</td><td><i>go</i></td><td>Always the “hard” g.</td></tr><tr><td>[θ] [ð]</td><td><i>thin, this</i></td><td>Two different sounds.</td></tr><tr><td>[ʃ] [ʒ]</td><td><i>shoe, measure</i></td><td></td></tr><tr><td>[tʃ] [dʒ]</td><td><i>church, judge</i></td><td>Fromkin et al. write [ʧ] [ʤ]: same sounds.</td></tr><tr><td>[ŋ]</td><td><i>sing</i></td><td>One sound, not [n] + [ɡ].</td></tr><tr><td>[ɹ]</td><td><i>red</i></td><td>Many books simply write [r].</td></tr><tr><td>[æ] [ɑ] [ʌ] [ə]</td><td><i>cat, father, cup, about</i></td><td></td></tr><tr><td>[ɪ] [ʊ]</td><td><i>bit, put</i></td><td></td></tr></table></div><p>Use the symbol board to hear each symbol, first on its own (synthesised) and then in an English word.</p>`,demo:'board',
+  zh:'有些 IPA 符號跟英文字母長得一樣但用法不同：[j] 是 yes 的 y，不是 jam 的 j（那是 [dʒ]）。Fromkin 課本寫 [ʧ][ʤ]，與 [tʃ][dʒ] 是同一個音。英文的 r 嚴格寫作 [ɹ]，很多書直接寫 [r]。'}
+ ],
+ sets:[
+ {n:'Read the symbols',zh:'認識符號',st:1,items:[
+  M('Which symbol represents the first sound of “yes”?',['[j]','[y]','[dʒ]','[i]'],'[j] is the “y” sound of “yes”. [y] is a rounded vowel, as in French “tu”.',{say:'yes'}),
+  M('Which symbol represents the first sound of “thin”?',['[θ]','[ð]','[t]','[s]'],'“thin” begins with voiceless [θ]; “this” begins with voiced [ð].',{say:'thin'}),
+  M('Which symbol represents the first sound of “this”?',['[ð]','[θ]','[d]','[z]'],'“this” begins with the voiced interdental fricative [ð].',{say:'this'}),
+  M('Which symbol represents the last sound of “sing”?',['[ŋ]','[n]','[ɡ]','[ŋɡ]'],'The “ng” of “sing” is a single sound, the velar nasal [ŋ].',{say:'sing'}),
+  M('What do square brackets, as in [kæt], show?',['the sounds actually pronounced','the spelling of a word','the phonemes a speaker has in mind','the meaning of a word'],'Square brackets = phonetic transcription; slashes = phonemic transcription.'),
+  M('Fromkin et al. write [ʧ]. Which symbol in this app stands for the same sound?',['[tʃ]','[ʃ]','[t]','[ts]'],'[ʧ] and [tʃ] are two ways of writing the affricate of “church”.')
+ ]},
+ {n:'Symbols and key words',zh:'符號與例字配對',st:2,items:[
+  X('Match each symbol with a word that contains it.',[['[ʃ]','shoe'],['[ʒ]','measure'],['[tʃ]','church'],['[dʒ]','judge'],['[θ]','thigh'],['[ð]','thy'],['[ŋ]','sing'],['[j]','yes']]),
+  X('Match each vowel symbol with a word that contains it (American English).',[['[æ]','cat'],['[ɑ]','father'],['[ʌ]','cup'],['[ɪ]','bit'],['[ʊ]','put'],['[ə]','about (first vowel)']])
+ ]},
+ {n:'Write the symbol',zh:'寫出符號',st:3,items:[
+  F('Write the IPA symbol for the first sound of “shop”.',['ʃ'],'',{ipa:1,say:'shop'}),
+  F('Write the IPA symbol for the first sound of “gem”.',['dʒ'],'“g” before “e” is often [dʒ].',{ipa:1,say:'gem'}),
+  F('Write the IPA symbol for the first sound of “thank”.',['θ'],'',{ipa:1,say:'thank'}),
+  F('Write the IPA symbol for the first sound of “they”.',['ð'],'',{ipa:1,say:'they'}),
+  F('Write the IPA symbol for the first sound of “yellow”.',['j'],'[j], not [y].',{ipa:1,say:'yellow'}),
+  F('Write the IPA symbol for the last sound of “rouge”.',['ʒ'],'“rouge”, borrowed from French, ends in [ʒ].',{ipa:1,say:'rouge'}),
+  F('Write the IPA symbol for the first sound of “phone”.',['f'],'',{ipa:1,say:'phone'}),
+  F('Write the IPA symbol for the first sound of “whole”.',['h'],'The “w” is silent: [hol].',{ipa:1,say:'whole'})
+ ]}
+ ]},
+/* ---------- L03 ---------- */
+{id:'L03',t:'The vocal tract',zh:'發音器官與聲道',min:25,
+ goals:['Trace the path of air from the lungs out of the mouth and nose','Name the active and passive articulators','Explain what the velum does'],
+ secs:[
+ {h:'Where the air comes from',html:`<p>Nearly all speech sounds in European languages (and in Mandarin) use a {{pulmonic egressive airstream}}: air pushed out of the lungs. The air travels up the {{trachea}}, passes through the {{larynx}}, where the {{vocal folds}} are, enters the {{pharynx}}, and leaves through the {{oral cavity}}, the {{nasal cavity}}, or both.</p><p>Every speech sound is made by changing the shape of this tube. Some languages also use other airstreams — the clicks of Zulu and Xhosa are a famous example — but we will not need them here.</p>`,
+  zh:'幾乎所有語音都使用肺部呼出氣流：空氣從肺經氣管、喉（聲帶所在）、咽，再從口腔或鼻腔出去。改變這條管道的形狀就產生不同的語音。'},
+ {h:'Active and passive articulators',html:`<p>An {{articulator}} is a part of the vocal tract used to shape a sound. {{active articulator|Active articulators}} move: the lower lip and the parts of the tongue — {{tongue tip|tip}}, {{tongue blade|blade}}, {{tongue body|body}}, {{tongue back|back (dorsum)}} and {{tongue root|root}}. {{passive articulator|Passive articulators}} stay still and serve as targets: the {{upper lip}}, the upper teeth, the {{alveolar ridge}}, the {{hard palate}}, the {{velum}} (soft palate), the {{uvula}} and the back wall of the pharynx.</p><p>Choose a part in the demo to see where it is. Most consonants are named after the passive articulator: “alveolar” means “made at the alveolar ridge”.</p>`,demo:'parts',
+  zh:'會移動的是主動發音器官（下唇、舌尖、舌葉、舌面、舌背、舌根）；不動、作為目標的是被動發音器官（上唇、上齒、齒齦、硬顎、軟顎、小舌、咽壁）。子音多以被動器官命名，例如 alveolar 即「在齒齦發音」。'},
+ {h:'The velum: a door to the nose',html:`<p>The {{velum}} can move. When it is raised against the back of the pharynx, air can leave only through the mouth, and we get {{oral}} sounds such as [b]. When it is lowered, air also flows through the nose, and we get {{nasal}} sounds such as [m]. Compare [b] and [m] in the demo: the lips and tongue are the same; only the velum differs.</p>`,demo:'velum',
+  zh:'軟顎抬起時，空氣只能從口腔出去，產生口音（如 [b]）；軟顎下降時，空氣也從鼻腔出去，產生鼻音（如 [m]）。[b] 與 [m] 唇形相同，差別只在軟顎。'}
+ ],
+ sets:[
+ {n:'Parts of the tract',zh:'認識部位',st:1,items:[
+  M('The soft palate is also called the…',['velum','uvula','alveolar ridge','glottis']),
+  M('Which of these is a passive articulator?',['alveolar ridge','tongue tip','lower lip','tongue back'],'Passive articulators do not move; they are targets for the active ones.'),
+  M('The air for almost all English speech sounds…',['comes out from the lungs','is sucked into the mouth','comes from the stomach','is trapped in the larynx']),
+  M('When the velum is lowered, air can pass through the…',['nasal cavity','trachea only','oesophagus','teeth']),
+  M('The space between the vocal folds is called the…',['glottis','pharynx','uvula','velum']),
+  M('The bony ridge just behind your upper front teeth is the…',['alveolar ridge','hard palate','velum','epiglottis'],'Run your tongue tip back from your teeth: the first bump is the alveolar ridge.')
+ ]},
+ {n:'English and Chinese terms',zh:'中英術語配對',st:2,items:[
+  X('Match each term with its Chinese equivalent.',[['alveolar ridge','齒齦'],['hard palate','硬顎'],['velum','軟顎'],['uvula','小舌'],['larynx','喉'],['pharynx','咽'],['glottis','聲門'],['tongue back (dorsum)','舌背']])
+ ]},
+ {n:'Find it on the diagram',zh:'看圖找部位',st:3,items:[
+  M('Which part is highlighted?',['velum (soft palate)','hard palate','uvula','alveolar ridge'],'',{fig:{hl:'velum'}}),
+  M('Which part is highlighted?',['alveolar ridge','upper teeth','hard palate','upper lip'],'',{fig:{hl:'alveolar'}}),
+  M('Which part is highlighted?',['hard palate','velum','alveolar ridge','nasal cavity'],'',{fig:{hl:'palate'}}),
+  M('Which part is highlighted?',['uvula','epiglottis','velum','tongue root'],'',{fig:{hl:'uvula'}}),
+  M('Which part is highlighted?',['vocal folds (in the larynx)','epiglottis','pharynx','trachea'],'',{fig:{hl:'glottis'}}),
+  M('Which part is highlighted?',['tongue back (dorsum)','tongue tip','tongue root','velum'],'',{fig:{hl:'dorsum'}}),
+  M('Which part is highlighted?',['pharynx','nasal cavity','oral cavity','larynx'],'',{fig:{hl:'pharynx'}})
+ ]}
+ ]},
+/* ---------- L04 ---------- */
+{id:'L04',t:'Voicing',zh:'有聲與無聲',min:25,
+ goals:['Describe what the vocal folds do in voiced and voiceless sounds','Sort English consonants into voiced–voiceless pairs','Recognise [h] and the glottal stop [ʔ]'],
+ secs:[
+ {h:'The larynx and the vocal folds',html:`<p>Inside the {{larynx}} (the “Adam’s apple”) are two folds of muscle and tissue, the {{vocal folds}}. The opening between them is the {{glottis}}. When the folds are held loosely together and air from the lungs pushes through, they open and close very quickly — about 100–250 times a second. This vibration is called {{voicing}}.</p>`,
+  zh:'喉部有兩片聲帶，中間的開口叫聲門。聲帶輕輕靠攏、氣流通過時會快速開合振動（每秒約 100–250 次），這就是「帶聲」。'},
+ {h:'Voiced and voiceless sounds',html:`<p>Put your fingers on your throat and say [sssss] then [zzzzz]. You should feel a buzz only during [z]. [z] is {{voiced}}; [s] is {{voiceless}}: the folds are apart and the air passes freely.</p><p>Many English consonants come in pairs that differ only in voicing: [p]–[b], [t]–[d], [k]–[ɡ], [f]–[v], [θ]–[ð], [s]–[z], [ʃ]–[ʒ], [tʃ]–[dʒ]. Nasals, liquids, glides and vowels are normally voiced in English.</p><p>Two sounds are made at the glottis itself. For [h], the glottis is open and the air is turbulent as it rushes through. For the {{glottal stop}} [ʔ], the folds are pressed shut and then released, as in the middle of “uh-oh”.</p>`,demo:'voicing',
+  zh:'把手指放在喉嚨上念 [sssss]、[zzzzz]，只有 [z] 會震動：[z] 有聲，[s] 無聲。英語許多子音成對，只差在有無聲帶振動。[h] 是聲門張開、氣流摩擦；喉塞音 [ʔ] 是聲門緊閉後放開，如 uh-oh 中間。'},
+ {h:'A note for Mandarin and Taiwanese speakers',html:`<p>Mandarin ㄅ [p] and ㄆ [pʰ] are both voiceless. What separates them is {{aspiration}}, the puff of air after ㄆ. English [b] and [p] differ in voicing, and English [p] at the start of a word is also aspirated. Taiwanese, on the other hand, does have voiced stops: the [b] of <span class="zh">肉</span> <i>bah</i> and the [ɡ] of <span class="zh">牛</span> <i>gû</i>. You will look at aspiration in detail in Lesson 12.</p>`,
+  zh:'華語的ㄅ [p] 與ㄆ [pʰ] 都是無聲音，差別在送氣。英語 [b] 與 [p] 的差別在有無聲帶振動（字首的 [p] 也送氣）。台語則有濁塞音，如「肉 bah」的 [b]、「牛 gû」的 [ɡ]。'}
+ ],
+ sets:[
+ {n:'Voiced or voiceless?',zh:'有聲還是無聲',st:1,items:[
+  M('Which sound is voiced?',['[z]','[s]','[f]','[θ]']),
+  M('Which pair differs ONLY in voicing?',['[s] and [z]','[s] and [ʃ]','[p] and [m]','[t] and [k]'],'[s] and [z] share place (alveolar) and manner (fricative).'),
+  M('With your fingers on your throat, which sound makes your vocal folds vibrate?',['[v]','[f]','[h]','[ʃ]']),
+  M('In English, vowels are normally…',['voiced','voiceless','aspirated','nasal']),
+  M('[h] is a…',['voiceless glottal fricative','voiced glottal stop','voiceless velar fricative','voiced glottal fricative'],'For [h] the glottis is open and the air is turbulent as it passes through.'),
+  M('Where do you hear a glottal stop [ʔ]?',['in the middle of “uh-oh”','at the start of “hat”','at the end of “sing”','in the middle of “ahead”'],'',{say:'uh-oh'}),
+  M('Mandarin ㄅ [p] and ㄆ [pʰ] differ mainly in…',['aspiration','voicing','place of articulation','nasality'],'Both are voiceless; ㄆ is followed by a puff of air.')
+ ]},
+ {n:'Listen for the buzz',zh:'聽辨聲帶振動',st:2,items:[
+  VV('zoo','voiced'),VV('sue','voiceless'),VV('fan','voiceless'),VV('van','voiced'),VV('thigh','voiceless'),VV('thy','voiced'),VV('goat','voiced'),VV('coat','voiceless')
+ ]},
+ {n:'Find the partner',zh:'找出配對音',st:3,items:[
+  F('Write the voiced partner of [p].',['b'],'',{ipa:1}),
+  F('Write the voiced partner of [s].',['z'],'',{ipa:1}),
+  F('Write the voiced partner of [ʃ].',['ʒ'],'',{ipa:1}),
+  F('Write the voiced partner of [θ].',['ð'],'',{ipa:1}),
+  F('Write the voiced partner of [tʃ].',['dʒ'],'',{ipa:1}),
+  F('Write the voiceless partner of [ɡ].',['k'],'',{ipa:1}),
+  F('Write the voiceless partner of [v].',['f'],'',{ipa:1}),
+  F('The space between the vocal folds is called the ______.',['glottis'],'')
+ ]}
+ ]},
+/* ---------- L05 ---------- */
+{id:'L05',t:'Places of articulation',zh:'發音部位',min:30,
+ goals:['Name the places of articulation of English consonants','Link each place to the active and passive articulators involved','Identify a place from a diagram'],
+ secs:[
+ {h:'Where the obstruction happens',html:`<p>A {{consonant}} is made by narrowing or closing the vocal tract somewhere. The {{place of articulation}} says where. Usually an active articulator (lower lip or part of the tongue) moves towards a passive one (upper lip, teeth or roof of the mouth).</p>`,
+  zh:'子音是在聲道某處造成狹窄或阻塞而產生；「發音部位」說明阻塞發生在哪裡，通常是主動器官（下唇、舌）靠近被動器官（上唇、齒、口腔頂部）。'},
+ {h:'The places used in English',html:`<dl><dt>{{bilabial|Bilabial}}</dt><dd>both lips: [p b m]; also [w]</dd><dt>{{labiodental|Labiodental}}</dt><dd>lower lip + upper teeth: [f v]</dd><dt>{{interdental|Interdental}}</dt><dd>tongue tip between the teeth: [θ ð] (many speakers just touch the back of the teeth: {{dental}})</dd><dt>{{alveolar|Alveolar}}</dt><dd>tongue tip or blade + alveolar ridge: [t d s z n l ɹ ɾ]</dd><dt>{{postalveolar|Postalveolar}}</dt><dd>tongue blade + area just behind the ridge: [ʃ ʒ tʃ dʒ]</dd><dt>{{palatal|Palatal}}</dt><dd>tongue body + hard palate: [j]</dd><dt>{{velar|Velar}}</dt><dd>tongue back + velum: [k ɡ ŋ]; also [w]</dd><dt>{{glottal|Glottal}}</dt><dd>at the glottis: [h ʔ]</dd></dl><p>Textbooks differ in names. Fromkin et al. call [ʃ ʒ tʃ dʒ] “palatal”; others say “alveopalatal” or “palato-alveolar”. [w] is {{labial-velar}}: lips rounded and tongue back raised at the same time. Other European languages add places that English lacks, such as the {{uvular}} [ʁ] of French.</p>`,demo:'places',
+  zh:'英語的發音部位：雙唇 [p b m]、唇齒 [f v]、齒間 [θ ð]、齒齦 [t d s z n l ɹ]、齒齦後 [ʃ ʒ tʃ dʒ]（Fromkin 稱 palatal）、硬顎 [j]、軟顎 [k ɡ ŋ]、聲門 [h ʔ]；[w] 是唇軟顎音。法語的 [ʁ] 是小舌音。'}
+ ],
+ sets:[
+ {n:'Name the place',zh:'說出部位',st:1,items:[
+  M('[f] and [v] are…',['labiodental','bilabial','interdental','alveolar']),
+  M('Which sound is velar?',['[ŋ]','[n]','[m]','[l]']),
+  M('Which sound is made with both lips?',['[m]','[n]','[f]','[θ]']),
+  M('Where is [θ] made?',['tongue tip between the teeth (interdental)','at the alveolar ridge','at the velum','at the glottis']),
+  M('The first sound of “yes” is…',['palatal','velar','alveolar','glottal'],'',{say:'yes'}),
+  M('[ʔ] is…',['glottal','velar','uvular','alveolar'])
+ ]},
+ {n:'Sound and place',zh:'音與部位配對',st:2,items:[
+  X('Match each sound with its place of articulation.',[['[p]','bilabial'],['[f]','labiodental'],['[ð]','interdental'],['[s]','alveolar'],['[ʃ]','postalveolar'],['[j]','palatal'],['[k]','velar'],['[h]','glottal']]),
+  M('Which sound has a different place from the others? [t] [d] [n] [k]',['[k]','[t]','[d]','[n]'],'[t d n] are alveolar; [k] is velar.'),
+  M('Which sound has a different place from the others? [f] [v] [p]',['[p]','[f]','[v]'],'[f v] are labiodental; [p] is bilabial.'),
+  M('Which sound has a different place from the others? [ʃ] [ʒ] [dʒ] [s]',['[s]','[ʃ]','[ʒ]','[dʒ]'],'[ʃ ʒ dʒ] are postalveolar; [s] is alveolar.')
+ ]},
+ {n:'Read the diagram',zh:'看圖判斷部位',st:3,items:[
+  M('The diagram shows the start of a consonant. What is its place of articulation?',['velar','palatal','alveolar','uvular'],'The back of the tongue touches the velum.',{fig:{c:'k'}}),
+  M('What is the place of articulation?',['alveolar','postalveolar','interdental','dental'],'The tongue tip touches the alveolar ridge.',{fig:{c:'t'}}),
+  M('What is the place of articulation?',['labiodental','bilabial','interdental','alveolar'],'The lower lip touches the upper teeth.',{fig:{c:'f'}}),
+  M('What is the place of articulation?',['interdental','alveolar','labiodental','postalveolar'],'The tongue tip is between the teeth.',{fig:{c:'θ'}}),
+  M('What is the place of articulation?',['bilabial','labiodental','velar','glottal'],'Both lips are closed.',{fig:{c:'p'}}),
+  M('What is the place of articulation?',['palatal','velar','postalveolar','alveolar'],'The body of the tongue rises towards the hard palate.',{fig:{c:'j'}}),
+  M('What is the place of articulation?',['postalveolar','alveolar','palatal','velar'],'The tongue blade approaches the area just behind the alveolar ridge.',{fig:{c:'ʃ'}})
+ ]}
+ ]},
+/* ---------- L06 ---------- */
+{id:'L06',t:'Manners of articulation',zh:'發音方法',min:30,
+ goals:['Describe stops, fricatives, affricates, nasals, approximants and the flap','Separate obstruents from sonorants','Hear a flap in American English'],
+ secs:[
+ {h:'How tightly the air is blocked',html:`<p>The {{manner of articulation}} says how the airflow is shaped at the place of articulation.</p><dl><dt>{{stop|Stops}} (plosives)</dt><dd>complete closure, air pressure builds up, then a sudden release: [p b t d k ɡ ʔ]</dd><dt>{{fricative|Fricatives}}</dt><dd>a narrow gap that makes the air turbulent and noisy: [f v θ ð s z ʃ ʒ h]. The loud, hissing ones, [s z ʃ ʒ], are called {{sibilant|sibilants}}.</dd><dt>{{affricate|Affricates}}</dt><dd>a stop released into a fricative at the same place: [tʃ dʒ]</dd><dt>{{nasal|Nasals}}</dt><dd>closure in the mouth with the velum lowered, so air flows out through the nose: [m n ŋ]</dd></dl>`,
+  zh:'發音方法說明氣流如何被阻擋：塞音（完全阻塞後突然放開）、擦音（窄縫產生摩擦噪音；[s z ʃ ʒ] 稱噝音）、塞擦音（塞音接同部位擦音）、鼻音（口腔阻塞、軟顎下降，氣流由鼻出）。'},
+ {h:'Approximants and the flap',html:`<p>In {{approximant|approximants}} the articulators come close but not close enough to make noise. The {{liquid|liquids}} are [l], a {{lateral}} sound (air flows over the sides of the tongue), and [ɹ], a central one. The {{glide|glides}} [j] and [w] are like very short vowels.</p><p>A {{flap}} (or {{tap}}) [ɾ] is a single very quick tap of the tongue tip on the alveolar ridge. American English uses it in the middle of <i>water</i> and <i>butter</i>. Use the demo to change the manner while keeping the place alveolar.</p>`,demo:'manners',
+  zh:'近音：發音器官靠近但不產生摩擦。流音包括邊音 [l]（氣流從舌頭兩側出去）和 [ɹ]；滑音 [j]、[w] 像很短的母音。閃音 [ɾ] 是舌尖快速輕拍齒齦一次，如美式 water、butter 的中間。'},
+ {h:'Two big families',html:`<p>Stops, fricatives and affricates are {{obstruent|obstruents}}: they obstruct the airflow and make noise. Nasals, liquids, glides and vowels are {{sonorant|sonorants}}: the air flows relatively freely and the sound is mostly voiced. This division matters later in phonology, because rules often apply to a whole class of sounds at once.</p>`,
+  zh:'塞音、擦音、塞擦音合稱「阻音」；鼻音、流音、滑音和母音合稱「響音」。這個區分在音韻規則中很重要。'}
+ ],
+ sets:[
+ {n:'Name the manner',zh:'說出方法',st:1,items:[
+  M('[s] is a…',['fricative','stop','nasal','glide']),
+  M('Which manner involves a complete closure followed by a sudden release?',['stop','fricative','approximant','glide']),
+  M('[tʃ] combines…',['a stop and a fricative','a nasal and a stop','two fricatives','a glide and a vowel']),
+  M('Which sound is a nasal?',['[ŋ]','[ɡ]','[l]','[j]']),
+  M('For which sound does air flow over the sides of the tongue?',['[l]','[ɹ]','[d]','[z]']),
+  M('Which pair are glides?',['[j] and [w]','[l] and [ɹ]','[m] and [n]','[h] and [ʔ]']),
+  M('Which of these is NOT an obstruent?',['[m]','[p]','[ʃ]','[dʒ]'],'[m] is a nasal, and nasals are sonorants.')
+ ]},
+ {n:'Sound and manner',zh:'音與方法配對',st:2,items:[
+  X('Match each sound with its manner of articulation.',[['[b]','stop'],['[ʒ]','fricative'],['[dʒ]','affricate'],['[n]','nasal'],['[l]','lateral liquid'],['[ɹ]','central liquid'],['[w]','glide'],['[ɾ]','flap']]),
+  M('Which sound does NOT belong with the others? [s] [z] [ʃ] [f]',['[f]','[s]','[z]','[ʃ]'],'[s z ʃ] are sibilants; [f] is a fricative but not a sibilant.')
+ ]},
+ {n:'Hear and decide',zh:'聽辨方法',st:3,items:[
+  M('Listen to “butter” (American). The consonant in the middle is a…',['flap','stop','fricative','nasal'],'In American English, [t] between vowels often becomes the flap [ɾ]: [ˈbʌɾɚ].',{say:'butter'}),
+  M('Listen to “sing”. The last sound is a…',['nasal','stop','fricative','glide'],'',{say:'sing'}),
+  M('Listen to “judge”. The first and last sounds are…',['affricates','fricatives','stops','glides'],'',{say:'judge'}),
+  M('The diagram shows an alveolar consonant with the velum lowered. Which sound is it?',['[n]','[t]','[l]','[s]'],'Closure at the alveolar ridge + air through the nose = [n].',{fig:{c:'n'}}),
+  M('The diagram shows a narrow gap at the alveolar ridge with turbulent air. Which sound could it be?',['[s]','[t]','[n]','[l]'],'',{fig:{c:'s'}}),
+  F('Stops, fricatives and affricates together are called ______.',['obstruents','obstruent'],''),
+  F('Nasals, liquids, glides and vowels together are called ______.',['sonorants','sonorant'],'')
+ ]}
+ ]},
+/* ---------- L07 ---------- */
+{id:'L07',t:'Describing English consonants',zh:'英語子音的描述',min:35,
+ goals:['Give the three-part description of any English consonant','Find a symbol from its description','Recognise natural classes'],
+ secs:[
+ {h:'Voicing, place, manner',html:`<p>Every consonant can be described with three terms, in this order: voicing, place, manner. [k] is a <i>voiceless velar stop</i>; [z] is a <i>voiced alveolar fricative</i>; [m] is a <i>voiced bilabial nasal</i>. If you know the three terms, you know the sound — and two sounds that share all three terms are the same sound.</p><p>The chart below arranges the English consonants this way: places across the top, manners down the side, voiceless on the left of each cell and voiced on the right. Shaded cells are combinations that are thought to be impossible.</p>`,
+  zh:'子音可用三個詞描述，順序是：有聲／無聲＋部位＋方法。例如 [k] 是「無聲軟顎塞音」，[z] 是「有聲齒齦擦音」。下表橫列為部位、直行為方法，每格左邊無聲、右邊有聲。'},
+ {h:'Consonant explorer',html:`<p>Pick a voicing, a place and a manner, and the explorer finds the sound, shows how it is made and plays it between two vowels, as [aCa]. Click any symbol in the chart to jump to it. Try to predict the symbol before you look.</p>`,demo:'cons',dx:{langs:['en']},
+  zh:'選擇有聲／無聲、部位與方法，系統會找出對應的音、顯示發音方式，並在兩個母音之間播放 [aCa]。也可點選表格中的符號。'},
+ {h:'Natural classes',html:`<p>A {{natural class}} is a group of sounds that share one or more features and can be described more simply than by listing them. [p t k] are the voiceless stops; [m n ŋ] are the nasals; [f θ s ʃ] are the voiceless fricatives except [h]. Spotting natural classes is a key skill for phonology.</p>`,
+  zh:'自然類是具有共同特徵、能被簡潔描述的一組音，例如 [p t k] 是無聲塞音，[m n ŋ] 是鼻音。辨識自然類是學習音韻學的重要技能。'}
+ ],
+ sets:[
+ {n:'Symbol → description',zh:'符號→描述',st:1,items:[G('sym2desc',7,{pool:'en'})]},
+ {n:'Description → symbol',zh:'描述→符號',st:2,items:[G('desc2sym',6,{pool:'en'}),
+  X('Match each description with its symbol.',[['voiceless velar stop','[k]'],['voiced interdental fricative','[ð]'],['voiced postalveolar fricative','[ʒ]'],['voiceless postalveolar affricate','[tʃ]'],['voiced velar nasal','[ŋ]'],['voiced alveolar lateral approximant','[l]']])]},
+ {n:'Complete the description',zh:'完成描述',st:3,items:[
+  F('[ʒ] is a voiced ______ fricative.',['postalveolar','post-alveolar','alveopalatal','alveo-palatal','palato-alveolar','palatal'],'Fromkin et al. call it palatal; we call it postalveolar. Both are accepted.'),
+  F('[ŋ] is a voiced velar ______.',['nasal','nasal stop'],''),
+  F('[b] is a ______ bilabial stop.',['voiced'],''),
+  F('Write the symbol for a voiceless interdental fricative.',['θ'],'',{ipa:1}),
+  F('Write the symbol for a voiced labiodental fricative.',['v'],'',{ipa:1}),
+  F('Write the symbol for a voiced postalveolar affricate.',['dʒ'],'',{ipa:1}),
+  F('[p t k] form a natural class: they are all voiceless ______.',['stops','stop','plosives','plosive'],''),
+  G('odd',3,{pool:'en'})
+ ]}
+ ]},
+/* ---------- L08 ---------- */
+{id:'L08',t:'Describing vowels',zh:'母音的描述',min:30,
+ goals:['Explain how vowels differ from consonants','Describe a vowel by height, backness, rounding and tenseness','Read the vowel quadrilateral'],
+ secs:[
+ {h:'What makes a vowel',html:`<p>{{vowel|Vowels}} are made with no significant obstruction of the airflow. They are normally voiced, and they form the core (the {{nucleus}}) of syllables. Because there is no point of contact, we describe a vowel by the position of the highest part of the tongue and by the shape of the lips.</p>`,
+  zh:'發母音時氣流沒有明顯阻礙，通常帶聲，是音節的核心。因為沒有接觸點，母音以舌頭最高點的位置和唇形來描述。'},
+ {h:'Four dimensions',html:`<dl><dt>{{height|Height}}</dt><dd>how high the tongue is: high [i u], mid [e o], low [æ ɑ]. Your jaw opens as the tongue lowers.</dd><dt>{{backness|Backness}}</dt><dd>how far forward or back the highest point is: front [i e æ], central [ə], back [u o ɑ]</dd><dt>{{rounding|Lip rounding}}</dt><dd>{{rounded}} [u o ɔ] or {{unrounded}} [i e ɑ]</dd><dt>Tenseness</dt><dd>{{tense}} vowels [i e u o] are made with more muscular effort and are longer than their {{lax}} neighbours [ɪ ɛ ʊ]</dd></dl><p>The {{vowel quadrilateral}} is a map of the tongue’s highest point inside the mouth, seen from the side with the face to the left.</p>`,
+  zh:'描述母音的四個面向：高低（高 [i u]、中 [e o]、低 [æ ɑ]）、前後（前 [i e æ]、央 [ə]、後 [u o ɑ]）、圓唇與否、緊鬆（緊母音 [i e u o] 比鬆母音 [ɪ ɛ ʊ] 用力且較長）。母音四邊形是舌頭最高點在口中位置的圖。'},
+ {h:'Vowel explorer',html:`<p>Press and drag inside the quadrilateral. The tongue in the diagram follows your pointer and you hear the vowel change as you move. Slide from [i] to [u]: the tongue moves back and the lips round. Slide from [i] down to [æ]: the jaw opens. Switch rounding on and off to hear its effect on its own.</p>`,demo:'vowels',dx:{langs:['en']},
+  zh:'在四邊形內按住拖曳，圖中的舌頭會跟著移動，並同步聽到母音變化。從 [i] 滑到 [u]：舌頭後移、嘴唇變圓；從 [i] 往下到 [æ]：下顎打開。'}
+ ],
+ sets:[
+ {n:'Vowel basics',zh:'母音基礎',st:1,items:[
+  M('How do vowels differ from consonants?',['the airflow is not significantly obstructed','vowels are always voiceless','vowels are made with the velum lowered','vowels need two articulators touching']),
+  M('Which vowel is high and front?',['[i]','[u]','[ɑ]','[o]']),
+  M('Which vowel is rounded?',['[u]','[i]','[æ]','[ɛ]']),
+  M('When you move from [i] to [æ], your jaw…',['opens','closes','does not move','moves forward']),
+  M('Which vowel is central?',['[ə]','[i]','[u]','[æ]']),
+  M('Which is the lax partner of tense [i]?',['[ɪ]','[e]','[ɛ]','[u]'])
+ ]},
+ {n:'Vowels and descriptions',zh:'母音與描述配對',st:2,items:[
+  X('Match each vowel with its description.',[['[i]','high front unrounded tense'],['[u]','high back rounded tense'],['[æ]','low front unrounded'],['[ɑ]','low back unrounded'],['[ʊ]','high back rounded lax'],['[ə]','mid central unrounded']]),
+  G('vdesc',4,{pool:'en'})
+ ]},
+ {n:'Read the tongue',zh:'看舌位判斷',st:3,items:[
+  M('Which vowel does the diagram show?',['[i]','[u]','[ɑ]','[æ]'],'High front tongue, spread lips.',{fig:{v:'i'}}),
+  M('Which vowel does the diagram show?',['[u]','[i]','[o]','[ɑ]'],'High back tongue, rounded lips.',{fig:{v:'u'}}),
+  M('Which vowel does the diagram show?',['[ɑ]','[æ]','[i]','[u]'],'Low back tongue, open jaw, unrounded lips.',{fig:{v:'ɑ'}}),
+  M('Which vowel does the diagram show?',['[æ]','[ɑ]','[i]','[o]'],'Low front tongue, open jaw.',{fig:{v:'æ'}}),
+  F('[u] is high, back and ______.',['rounded','round'],''),
+  F('The vowel in the first syllable of “about” is a mid central vowel called ______.',['schwa','ə'],'')
+ ]}
+ ]}
+];
+
+LESSONS.push(
+/* ---------- L09 ---------- */
+{id:'L09',t:'The vowels of English',zh:'英語的母音',min:30,
+ goals:['Know the symbols and key words for the vowels of American English','Recognise the three true diphthongs','Notice differences between American and British vowels'],
+ secs:[
+ {h:'Monophthongs',html:`<p>A {{monophthong}} keeps the same quality from start to finish. Here are the vowels of General American English, with the key words used in Language Files and Fromkin et al.</p><div class="tablewrap"><table><tr><th></th><th>Front</th><th>Central</th><th>Back</th></tr><tr><th>High</th><td>[i] <i>beat</i> · [ɪ] <i>bit</i></td><td></td><td>[u] <i>boot</i> · [ʊ] <i>put</i></td></tr><tr><th>Mid</th><td>[e] <i>bait</i> · [ɛ] <i>bet</i></td><td>[ə] <i>sofa</i> · [ʌ] <i>but</i></td><td>[o] <i>boat</i> · [ɔ] <i>bought</i></td></tr><tr><th>Low</th><td>[æ] <i>bat</i></td><td></td><td>[ɑ] <i>pot, father</i></td></tr></table></div><p>[ʌ] is often placed as a back or central vowel; [ə], the {{schwa}}, appears only in unstressed syllables, as in <i>about</i> and <i>sofa</i>.</p>`,
+  zh:'單母音從頭到尾音質不變。表中是美式英語的母音及課本常用例字。[ʌ] 有時被歸為後母音；[ə]（schwa）只出現在非重讀音節，如 about、sofa。'},
+ {h:'Diphthongs and r-coloured vowels',html:`<p>A {{diphthong}} glides from one vowel position to another within one syllable. English has three clear ones: [aɪ] <i>bite</i>, [aʊ] <i>bout</i>, [ɔɪ] <i>boy</i>. The vowels of <i>bait</i> and <i>boat</i> also glide a little, so they are often written [eɪ] and [oʊ].</p><p>In American English, vowels before r take on an r-like quality: <i>bird</i> [bɝd] and the end of <i>butter</i> [ˈbʌɾɚ]. These are {{r-colored vowel|r-coloured vowels}}; some books write them [ɹ̩].</p><p>Two common differences between speakers: many Americans pronounce <i>caught</i> and <i>cot</i> the same, [kɑt]; British (RP) speakers use a rounded [ɒ] in <i>lot</i> and drop r after vowels, so <i>car</i> is [kɑː].</p>`,
+  zh:'雙母音在同一音節內從一個母音滑向另一個：[aɪ] bite、[aʊ] bout、[ɔɪ] boy；bait、boat 的母音也常寫成 [eɪ]、[oʊ]。美式英語 r 前的母音帶捲舌色彩，如 bird [bɝd]、butter [ˈbʌɾɚ]。許多美國人 caught 與 cot 同音；英式 RP 的 lot 用 [ɒ]，且母音後的 r 不發音。'},
+ {h:'English vowel chart',html:`<p>Click a vowel to hear a synthesised version and an English word that contains it. The arrows show the diphthongs.</p>`,demo:'engvowels',
+  zh:'點選母音即可聽到合成的母音與包含該母音的英文單字，箭頭表示雙母音。'}
+ ],
+ sets:[
+ {n:'Which vowel?',zh:'哪一個母音',st:1,items:[
+  M('Which vowel is in “bit”?',['[ɪ]','[i]','[ɛ]','[aɪ]'],'',{say:'bit'}),
+  M('Which vowel is in “cup”?',['[ʌ]','[ʊ]','[ɑ]','[u]'],'',{say:'cup'}),
+  M('Which vowel is in “put”?',['[ʊ]','[ʌ]','[u]','[ə]'],'',{say:'put'}),
+  M('Which vowel is in “bat”?',['[æ]','[ɑ]','[ɛ]','[a]'],'',{say:'bat'}),
+  M('Which vowel is in “boot”?',['[u]','[ʊ]','[o]','[ʌ]'],'',{say:'boot'}),
+  M('Which vowel is at the end of “sofa”?',['[ə]','[ɑ]','[ʌ]','[æ]'],'Unstressed vowels in English are often reduced to schwa.',{say:'sofa'}),
+  M('Which word contains a diphthong?',['boy','bit','bet','but'],'“boy” has [ɔɪ].')
+ ]},
+ {n:'Words and vowels',zh:'單字與母音配對',st:2,items:[
+  X('Match each word with its vowel (American English).',[['beat','[i]'],['bet','[ɛ]'],['bought','[ɔ]'],['boat','[o] / [oʊ]'],['but','[ʌ]'],['boy','[ɔɪ]'],['bout','[aʊ]'],['bite','[aɪ]']]),
+  M('Which two words have the same vowel for many American speakers?',['caught and cot','bit and beat','bet and bat','pull and pool'],'This is the “caught–cot merger”.')
+ ]},
+ {n:'Listen and write',zh:'聽寫母音',st:3,items:[
+  F('Listen and write the vowel of “cat”.',['æ'],'',{ipa:'en',say:'cat'}),
+  F('Listen and write the vowel of “cook”.',['ʊ'],'',{ipa:'en',say:'cook'}),
+  F('Listen and write the vowel of “shoe”.',['u'],'',{ipa:'en',say:'shoe'}),
+  F('Listen and write the vowel of “hot” (American).',['ɑ'],'British speakers use [ɒ].',{ipa:'en',say:'hot'}),
+  F('Listen and write the vowel of “bed”.',['ɛ'],'',{ipa:'en',say:'bed'}),
+  F('Listen and write the vowel of “fish”.',['ɪ'],'',{ipa:'en',say:'fish'}),
+  F('Listen and write the vowel of “time”.',['aɪ'],'',{ipa:'en',say:'time'}),
+  F('Listen and write the vowel of “cow”.',['aʊ'],'',{ipa:'en',say:'cow'})
+ ]}
+ ]},
+/* ---------- L10 ---------- */
+{id:'L10',t:'Transcribing English words',zh:'英語單字的音標轉寫',min:35,
+ goals:['Follow a step-by-step method for broad transcription','Avoid the most common spelling traps','Transcribe one-syllable English words accurately'],
+ secs:[
+ {h:'A method',html:`<p>Transcription is listening, not spelling. A reliable routine:</p><dl><dt>1. Say it</dt><dd>Say the word naturally, at normal speed, several times.</dd><dt>2. Segment it</dt><dd>Count the sounds before you write anything.</dd><dt>3. Choose symbols</dt><dd>Pick one symbol per sound; check voicing, place and manner for each consonant and height, backness and rounding for each vowel.</dd><dt>4. Mark stress</dt><dd>For words of two or more syllables, put ˈ before the stressed syllable.</dd><dt>5. Check</dt><dd>Read your transcription aloud exactly as written. Does it give the word back?</dd></dl>`,
+  zh:'轉寫靠聽，不靠拼字。步驟：自然念出、先數音段、每個音選一個符號（子音檢查有聲／部位／方法，母音檢查高低／前後／圓唇）、標重音、再照轉寫念一遍檢查。'},
+ {h:'Common traps',html:`<dl><dt>“ng”</dt><dd><i>sing</i> [sɪŋ] has no [ɡ], but <i>finger</i> [ˈfɪŋɡɚ] does.</dd><dt>“th”</dt><dd>voiceless in <i>thin</i> [θɪn], voiced in <i>then</i> [ðɛn].</dd><dt>“-s” endings</dt><dd>[s] in <i>cats</i>, [z] in <i>dogs</i>, [ɪz] in <i>buses</i>.</dd><dt>“-ed” endings</dt><dd>[t] in <i>wished</i>, [d] in <i>loved</i>, [ɪd] in <i>wanted</i>.</dd><dt>“x”</dt><dd>[ks] in <i>box</i>, [ɡz] in <i>exam</i>.</dd><dt>“u”</dt><dd>often [ju]: <i>cute</i> [kjut], <i>use</i> [juz].</dd><dt>Unstressed vowels</dt><dd>usually [ə]: <i>about</i> [əˈbaʊt].</dd></dl><p>In the demo, choose a word and tap each chunk of letters to see which sound it spells.</p>`,demo:'spell',dx:{set:'trans'},
+  zh:'常見陷阱：sing 沒有 [ɡ]，finger 有；th 有清 [θ] 濁 [ð] 兩種；-s 念 [s]/[z]/[ɪz]；-ed 念 [t]/[d]/[ɪd]；x 可能是 [ks] 或 [ɡz]；u 常是 [ju]；非重讀母音多半弱化為 [ə]。'},
+ {h:'Accepted variants',html:`<p>When you type a transcription in this app, you may use [r] or [ɹ], [e] or [eɪ], [o] or [oʊ], [ʧ] or [tʃ], [ʤ] or [dʒ], and [ɚ] or [əɹ]. Stress marks are optional for one-syllable words. The IPA keyboard under each answer box gives you the symbols.</p>`,
+  zh:'在本程式中作答時，[r]/[ɹ]、[e]/[eɪ]、[o]/[oʊ]、[ʧ]/[tʃ]、[ʤ]/[dʒ]、[ɚ]/[əɹ] 皆可接受；單音節字可不標重音。每個作答框下方都有 IPA 鍵盤。'}
+ ],
+ sets:[
+ {n:'Choose the transcription',zh:'選出正確轉寫',st:1,items:[
+  M('Which is the correct transcription of “judge”?',['[dʒʌdʒ]','[jʌdʒ]','[dʒudʒ]','[ɡʌdʒ]'],'',{say:'judge'}),
+  M('Which is the correct transcription of “thing”?',['[θɪŋ]','[ðɪŋ]','[θɪŋɡ]','[tɪŋ]'],'',{say:'thing'}),
+  M('Which is the correct transcription of “cute”?',['[kjut]','[kut]','[kjʊt]','[kʌt]'],'',{say:'cute'}),
+  M('Which is the correct transcription of “measure”?',['[ˈmɛʒɚ]','[ˈmɛʃɚ]','[ˈmizɚ]','[ˈmɛʒʊɹ]'],'',{say:'measure'}),
+  M('Which is the correct transcription of “phone”?',['[fon]','[pʰon]','[fɔn]','[fɑn]'],'',{say:'phone'}),
+  M('Which is the correct transcription of “six”?',['[sɪks]','[sɪx]','[siks]','[zɪks]'],'[x] is a velar fricative, not the letter x.',{say:'six'})
+ ]},
+ {n:'Spot the error',zh:'找出錯誤',st:2,items:[
+  M('Which transcription contains an error?',['“this” [θɪs]','“ship” [ʃɪp]','“sing” [sɪŋ]','“yes” [jɛs]'],'“this” begins with voiced [ð]: [ðɪs].'),
+  M('Which transcription contains an error?',['“sing” [sɪŋɡ]','“think” [θɪŋk]','“kiss” [kɪs]','“jam” [dʒæm]'],'“sing” has no [ɡ]: [sɪŋ].'),
+  M('Which transcription contains an error?',['“cats” [kætz]','“dogs” [dɑɡz]','“wished” [wɪʃt]','“loved” [lʌvd]'],'After voiceless [t], the plural is voiceless [s]: [kæts].'),
+  M('Which transcription contains an error?',['“knee” [kni]','“lamb” [læm]','“wrap” [ɹæp]','“gnat” [næt]'],'The “k” is silent: [ni].'),
+  M('Which transcription contains an error?',['“yellow” [ˈyɛlo]','“use” [juz]','“hue” [hju]','“few” [fju]'],'The “y” of “yellow” is [j]; [y] is a rounded vowel.'),
+  M('Which transcription contains an error?',['“finger” [ˈfɪŋɚ]','“singer” [ˈsɪŋɚ]','“longer” [ˈlɔŋɡɚ]','“hanger” [ˈhæŋɚ]'],'“finger” keeps the [ɡ]: [ˈfɪŋɡɚ].')
+ ]},
+ {n:'Transcribe it',zh:'動手轉寫',st:3,items:[
+  F('Transcribe “cat”.',['kæt'],'',{ipa:'en',say:'cat'}),
+  F('Transcribe “ship”.',['ʃɪp'],'',{ipa:'en',say:'ship'}),
+  F('Transcribe “those”.',['ðoz'],'',{ipa:'en',say:'those'}),
+  F('Transcribe “ring”.',['ɹɪŋ'],'',{ipa:'en',say:'ring'}),
+  F('Transcribe “cheese”.',['tʃiz'],'',{ipa:'en',say:'cheese'}),
+  F('Transcribe “youth”.',['juθ'],'',{ipa:'en',say:'youth'}),
+  F('Transcribe “knock”.',['nɑk'],'British speakers would write [nɒk].',{ipa:'en',say:'knock'}),
+  F('Transcribe “wished”.',['wɪʃt'],'',{ipa:'en',say:'wished'}),
+  F('Transcribe “house”.',['haʊs'],'',{ipa:'en',say:'house'}),
+  F('Transcribe “judge”.',['dʒʌdʒ'],'',{ipa:'en',say:'judge'})
+ ]}
+ ]},
+/* ---------- L11 ---------- */
+{id:'L11',t:'Syllables, stress and pitch',zh:'音節、重音與音高',min:30,
+ goals:['Divide a syllable into onset, nucleus and coda','Mark primary stress and hear noun–verb stress pairs','Tell tone from intonation'],
+ secs:[
+ {h:'The syllable',html:`<p>A {{syllable}} has a {{nucleus}}, usually a vowel. Consonants before it form the {{onset}}; consonants after it form the {{coda}}. In <i>spring</i> [spɹɪŋ], the onset is [spɹ], the nucleus [ɪ], the coda [ŋ]. English allows large clusters: <i>strengths</i> has three consonants in the onset and up to four in the coda.</p><p>Sometimes a consonant forms the nucleus by itself. In <i>button</i> [ˈbʌtn̩] the second syllable has no vowel; the [n] is a {{syllabic consonant}}, marked with a small vertical line below.</p>`,
+  zh:'音節以音節核（通常是母音）為中心，前面的子音是音節首，後面的是音節尾。spring [spɹɪŋ]：首 [spɹ]、核 [ɪ]、尾 [ŋ]。button [ˈbʌtn̩] 的第二音節沒有母音，[n̩] 是成音節子音。'},
+ {h:'Length and stress',html:`<p>Features that stretch over more than one segment are called {{suprasegmental|suprasegmentals}}. {{stress|Stressed}} syllables are louder, longer and usually higher in pitch. In the IPA, primary stress is marked with ˈ before the syllable, secondary stress with ˌ.</p><p>Stress can separate words. Many two-syllable English nouns have stress on the first syllable and the matching verbs on the second: a <i>REcord</i> [ˈɹɛkɚd] / to <i>reCORD</i> [ɹɪˈkɔɹd]. Listen in the demo.</p>`,demo:'stress',
+  zh:'超音段特徵跨越多個音段。重讀音節較響、較長、音高通常較高。IPA 以 ˈ 標主重音、ˌ 標次重音。英語許多名詞重音在前、動詞在後：REcord／reCORD。'},
+ {h:'Tone and intonation',html:`<p>Pitch can work in two ways. In a {{tone}} language such as Mandarin or Taiwanese, the pitch pattern of a syllable changes the word: <span class="zh">媽 麻 馬 罵</span> (mā má mǎ mà). In English and the other European languages here, pitch over a whole phrase — {{intonation}} — changes the type of sentence or the attitude: “You’re coming.” falls; “You’re coming?” rises. Swedish and Norwegian are in between, with word-level pitch accents.</p>`,
+  zh:'聲調語言（華語、台語）中，音節的音高型態改變字義（媽麻馬罵）；英語等歐洲語言則用整個片語的語調表示句型或態度：直述句下降、疑問句上揚。'}
+ ],
+ sets:[
+ {n:'Syllables and stress',zh:'音節與重音',st:1,items:[
+  M('In “spring” [spɹɪŋ], what is the onset?',['[spɹ]','[s]','[ɪ]','[ŋ]']),
+  M('What usually forms the nucleus of a syllable?',['a vowel','a stop','a fricative','the onset']),
+  M('In the noun “record”, which syllable is stressed?',['the first','the second','both equally','neither'],'',{say:'I bought a new record.'}),
+  M('Which IPA mark shows primary stress?',['ˈ (before the syllable)','ː (after the vowel)','ʰ (after the consonant)','̩ (under the consonant)']),
+  M('Mandarin 媽, 麻, 馬, 罵 differ in…',['tone','intonation','stress','vowel quality']),
+  M('A rising pitch at the end of “You’re coming?” is an example of…',['intonation','lexical tone','aspiration','syllabic consonants'],'',{say:'You’re coming?'})
+ ]},
+ {n:'Stress patterns',zh:'重音型態',st:2,items:[
+  X('Match each word with its stress pattern (CAPITALS = stressed).',[['record (noun)','REcord'],['record (verb)','reCORD'],['permit (noun)','PERmit'],['permit (verb)','perMIT'],['photograph','PHOtograph'],['photographer','phoTOgrapher']]),
+  M('Listen. Is “present” used here as a noun or a verb?',['verb (preSENT)','noun (PREsent)'],'',{say:'Please present your ticket.'}),
+  M('Listen. Is “object” used here as a noun or a verb?',['noun (OBject)','verb (obJECT)'],'',{say:'What is that strange object?'}),
+  M('Listen. Is “contract” used here as a noun or a verb?',['noun (CONtract)','verb (conTRACT)'],'',{say:'Please sign the contract.'})
+ ]},
+ {n:'Count and label',zh:'計數與標記',st:3,items:[
+  F('How many syllables are in “photography”?',['4'],'pho-to-gra-phy',{say:'photography'}),
+  F('How many syllables are in “banana”?',['3'],'',{say:'banana'}),
+  F('How many syllables are in “strengths”?',['1'],'One vowel, one syllable — however many consonants surround it.',{say:'strengths'}),
+  F('How many syllables are in “button”?',['2'],'[ˈbʌ.tn̩]: the [n̩] is syllabic.',{say:'button'}),
+  F('The consonants after the nucleus of a syllable form the ______.',['coda'],''),
+  F('In “button” [ˈbʌtn̩], the [n̩] is a ______ consonant.',['syllabic'],'')
+ ]}
+ ]},
+/* ---------- L12 ---------- */
+{id:'L12',t:'Fine details: narrow transcription',zh:'細節：嚴式轉寫',min:30,
+ goals:['Explain aspiration in terms of voice onset time','Recognise flapping, vowel nasalisation, dark l, glottal stops and vowel length in English','Read and write simple narrow transcriptions'],
+ secs:[
+ {h:'Aspiration and voice onset time',html:`<p>Say <i>pin</i> and <i>spin</i> with a sheet of paper in front of your lips. The paper moves for <i>pin</i>: the [p] is followed by a puff of air, {{aspiration}}, written [pʰɪn]. In <i>spin</i> the [p] is unaspirated, [spɪn].</p><p>Aspiration is a matter of timing. {{voice onset time}} (VOT) is the time between the release of a stop and the start of voicing. Long positive VOT gives aspiration; VOT near zero gives an unaspirated stop; negative VOT means voicing starts before the release. Languages divide this scale differently: English [b] and Spanish [p] both have short VOT, which is why English listeners often hear Spanish /p/ as [b]. Move the slider to explore.</p>`,demo:'vot',
+  zh:'說 pin 與 spin 時在唇前放一張紙：pin 的 [p] 後有一股氣（送氣，[pʰɪn]），spin 則沒有。送氣與「嗓音起始時間」(VOT) 有關：VOT 長→送氣；接近零→不送氣；負值→放開前就開始振動。英語的 [b] 與西班牙語的 [p] 都是短 VOT，所以英語母語者常把西語 /p/ 聽成 [b]。'},
+ {h:'Other English details',html:`<dl><dt>Flapping</dt><dd>[t] and [d] between vowels become [ɾ] in American English: <i>water</i> [ˈwɑɾɚ].</dd><dt>Vowel {{nasalization}}</dt><dd>vowels before a nasal are nasalised, marked with a tilde: <i>can</i> [kʰæ̃n].</dd><dt>{{dark l|Dark l}}</dt><dd>at the end of a syllable, [l] is made with the tongue back raised: <i>feel</i> [fiɫ].</dd><dt>Glottal stop</dt><dd>[t] before syllabic [n̩] often becomes [ʔ]: <i>button</i> [ˈbʌʔn̩].</dd><dt>Vowel length</dt><dd>vowels are longer before voiced consonants, marked with ː: <i>bead</i> [biːd] vs <i>beat</i> [bit].</dd></dl>`,
+  zh:'英語細節：美式 water 中的閃音 [ɾ]；鼻音前的母音鼻化（can [kʰæ̃n]）；音節尾的暗 l（feel [fiɫ]）；button 中的喉塞音 [ʔ]；有聲子音前的母音較長（bead [biːd]）。'},
+ {h:'Why this matters',html:`<p>A speaker of English hears [pʰ] and [p] as “the same p”, because the choice between them is predictable from the position in the word. Such predictable variants are called {{allophone|allophones}}, and they are the starting point of phonology. Mandarin speakers make a different division: for them [p] and [pʰ] are different sounds (ㄅ vs ㄆ).</p>`,
+  zh:'英語母語者把 [pʰ] 與 [p] 視為「同一個 p」，因為出現環境可以預測，這種變體稱為同位音，是音韻學的起點。華語使用者則把 [p] 與 [pʰ] 視為不同的音（ㄅ與ㄆ）。'}
+ ],
+ sets:[
+ {n:'Hear the details',zh:'聽出細節',st:1,items:[
+  M('In which word is the [p] aspirated?',['pin','spin','sport','speak'],'Voiceless stops are aspirated at the start of a stressed syllable, but not after [s].'),
+  M('Aspiration is shown in the IPA with…',['a raised ʰ','a tilde ˜','the mark ː','the mark ˈ']),
+  M('Voice onset time (VOT) is the time between…',['the release of a stop and the start of voicing','two syllables','the onset and the coda','two words']),
+  M('In American “water”, the [t] is usually pronounced as…',['a flap [ɾ]','an aspirated [tʰ]','[d] with aspiration','a glottal fricative [h]'],'',{say:'water'}),
+  M('The [l] at the end of “feel” is usually…',['dark [ɫ]','a tap','voiceless','a glide [j]'],'',{say:'feel'}),
+  M('In which word is the vowel longer?',['bead','beat'],'Vowels are longer before voiced consonants.')
+ ]},
+ {n:'Narrow transcriptions',zh:'嚴式轉寫配對',st:2,items:[
+  X('Match each word with its narrow transcription.',[['pin','[pʰɪn]'],['spin','[spɪn]'],['water','[ˈwɑɾɚ]'],['feel','[fiɫ]'],['can','[kʰæ̃n]'],['button','[ˈbʌʔn̩]']]),
+  M('Spanish /p/ in “padre” may sound like [b] to English ears because it is…',['unaspirated, with a short VOT','voiced throughout','nasal','dental'],'',{sayL:['padre','es']}),
+  M('Which pair is an example of allophones in English?',['[pʰ] and [p]','[p] and [b]','[s] and [z]','[m] and [n]'],'[p] vs [b] changes meaning (pin/bin); [pʰ] vs [p] never does in English.')
+ ]},
+ {n:'Write it narrowly',zh:'寫出嚴式轉寫',st:3,items:[
+  F('Narrow transcription of “pie” (show aspiration).',['pʰaɪ'],'',{ipa:'narrow',say:'pie'}),
+  F('Narrow transcription of “key” (show aspiration).',['kʰi'],'',{ipa:'narrow',say:'key'}),
+  F('Narrow transcription of “spy”.',['spaɪ'],'No aspiration after [s].',{ipa:'narrow',say:'spy'}),
+  F('Narrow transcription of American “ladder”.',['læɾɚ','læɾəɹ','læɾɹ̩'],'',{ipa:'narrow',say:'ladder'}),
+  F('Narrow transcription of “bead” (show vowel length).',['biːd'],'',{ipa:'narrow',say:'bead'}),
+  F('Negative VOT means that voicing begins ______ the release of the stop.',['before'],'')
+ ]}
+ ]},
+/* ---------- L13 ---------- */
+{id:'L13',t:'Consonants across Europe',zh:'歐洲語言的子音',min:35,
+ goals:['Describe consonants of French, German, Spanish, Italian and Russian that English lacks','Use the same three-term labels for any language','Hear these sounds in real words'],
+ secs:[
+ {h:'French and German',html:`<p>The usual r of French and standard German is a {{uvular}} sound, [ʁ]: the back of the tongue approaches the uvula (<i>rouge, rot</i>). French has a palatal nasal [ɲ] (<i>montagne</i>) and a rounded palatal glide [ɥ] (<i>huit</i>). French voiceless stops are unaspirated.</p><p>German has two “ch” sounds: palatal [ç] after front vowels (<i>ich</i>) and velar [x] after back vowels (<i>Bach</i>). It has the affricates [pf] (<i>Pferd</i>) and [ts] (<i>Zeit</i>), and {{final devoicing}}: voiced obstruents become voiceless at the end of a word, so <i>Rad</i> “wheel” ends in [t].</p>`,
+  zh:'法語與標準德語的 r 是小舌音 [ʁ]。法語有硬顎鼻音 [ɲ]（montagne）、圓唇硬顎滑音 [ɥ]（huit），清塞音不送氣。德語 ch 在前母音後念 [ç]（ich），在後母音後念 [x]（Bach）；有塞擦音 [pf]、[ts]；詞尾有聲阻音清化，Rad 念 [ʁaːt]。'},
+ {h:'Spanish and Italian',html:`<p>Spanish separates a {{trill}} [r], several quick taps, from a single {{tap}} [ɾ]: <i>perro</i> “dog” vs <i>pero</i> “but”. Between vowels, /b d ɡ/ soften into [β ð ɣ] (<i>lobo, cada, lago</i>). Spanish “j” is [x] (<i>jamón</i>), and in most of Spain “c/z” before e and i is [θ] (<i>cinco</i>).</p><p>Italian has {{geminate|geminates}}, long consonants that change meaning: <i>fato</i> “fate” vs <i>fatto</i> “done”. It also has the palatal lateral [ʎ] (<i>figlio</i>), [ɲ] (<i>gnocchi</i>) and the affricates [ts dz] (<i>pizza, zero</i>).</p>`,
+  zh:'西班牙語區分顫音 [r]（perro 狗）與閃音 [ɾ]（pero 但是）；母音間的 /b d ɡ/ 弱化為 [β ð ɣ]；j 念 [x]；西班牙本地 cinco 的 c 念 [θ]。義大利語有長子音（fato／fatto 意義不同）、硬顎邊音 [ʎ]（figlio）、[ɲ]（gnocchi）與塞擦音 [ts dz]。'},
+ {h:'Russian, and an explorer for all six languages',html:`<p>Russian contrasts plain and {{palatalization|palatalised}} consonants: in [tʲ] the tongue body rises towards the hard palate while the tip makes the [t]. <i>мат</i> [mat] “checkmate” and <i>мать</i> [matʲ] “mother” differ only in this. Russian also has velar [x] (<i>хлеб</i>) and a trilled [r].</p><p>Choose a language in the explorer to light up its consonants. Word examples are spoken by your browser’s voice for that language, if one is installed.</p>`,demo:'cons',dx:{langs:['en','fr','de','es','it','ru'],start:'fr'},
+  zh:'俄語區分一般子音與顎化子音（[tʲ] 是發 [t] 的同時舌面抬向硬顎）：мат「將軍」與 мать「母親」只差在這點。俄語也有 [x] 與顫音 [r]。在探索工具中選擇語言即可看到該語言的子音；例字由瀏覽器的該語言語音朗讀（需已安裝）。'}
+ ],
+ sets:[
+ {n:'Which sound, which language?',zh:'哪個音、哪個語言',st:1,items:[
+  M('The usual r of French “rouge” is…',['[ʁ], a voiced uvular fricative','[ɹ], an alveolar approximant','[r], an alveolar trill','[ɾ], an alveolar tap'],'',{sayL:['rouge','fr']}),
+  M('German “ich” contains…',['[ç], a voiceless palatal fricative','[x], a voiceless velar fricative','[ʃ], a voiceless postalveolar fricative','[k], a voiceless velar stop'],'',{sayL:['ich','de']}),
+  M('Spanish “perro” and “pero” differ in…',['trill [r] vs tap [ɾ]','voicing','vowel length','stress'],'',{sayL:['perro','es']}),
+  M('In which language is the letter “j” pronounced [x]?',['Spanish','French','Italian','English']),
+  M('Italian “fato” and “fatto” differ in…',['consonant length (a geminate)','vowel quality','voicing','stress']),
+  M('[ɲ], as in Spanish “año”, is a…',['voiced palatal nasal','voiced velar nasal','voiced alveolar nasal','voiced palatal lateral'],'',{sayL:['año','es']}),
+  M('German “Rad” (wheel) ends in [t] because of…',['final devoicing','aspiration','palatalisation','flapping'])
+ ]},
+ {n:'Words and sounds',zh:'單字與子音配對',st:2,items:[
+  X('Match each word with the sound its spelling highlights.',[['German Bach (ch)','[x]'],['German ich (ch)','[ç]'],['Spanish año (ñ)','[ɲ]'],['Italian figlio (gl)','[ʎ]'],['French huit (u)','[ɥ]'],['Spanish perro (rr)','[r]'],['German Pferd (pf)','[pf]'],['Spanish lago (g)','[ɣ]']]),
+  M('Listen to the German word. Which sound is at the end?',['[x]','[k]','[h]','[ʃ]'],'',{sayL:['Bach','de']}),
+  M('Listen to the Spanish word. Which sound is in the middle?',['[ɾ] (tap)','[r] (trill)','[ɹ]','[l]'],'',{sayL:['pero','es']}),
+  M('Russian мат and мать differ in…',['palatalisation of the final consonant','voicing','vowel length','stress'])
+ ]},
+ {n:'Describe and write',zh:'描述與書寫',st:3,items:[
+  G('desc2sym',5,{pool:'eu'}),
+  F('Write the symbol for the first sound of German “Zeit”.',['ts'],'',{ipa:'strict',sayL:['Zeit','de']}),
+  F('Write the symbol for the middle consonant of Spanish “cada”.',['ð'],'Between vowels, Spanish /d/ is [ð].',{ipa:'strict',sayL:['cada','es']}),
+  F('Write the symbol for the “gn” of French “montagne”.',['ɲ'],'',{ipa:'strict',sayL:['montagne','fr']}),
+  F('[ʁ] is a voiced ______ fricative.',['uvular'],''),
+  G('sym2desc',3,{pool:'euonly'})
+ ]}
+ ]},
+/* ---------- L14 ---------- */
+{id:'L14',t:'Vowels across Europe',zh:'歐洲語言的母音',min:35,
+ goals:['Compare the vowel systems of Spanish, Italian, French, German and Russian with English','Produce front rounded vowels by rounding a front vowel','Recognise French nasal vowels'],
+ secs:[
+ {h:'Small and medium systems',html:`<p>Spanish has only five vowels, [i e a o u], with no tense–lax distinction and no reduction to schwa. Italian has seven: it separates close-mid [e o] from open-mid [ɛ ɔ] — <i>pesca</i> with [e] is “fishing”, with [ɛ] it is “peach”. Russian has a high central unrounded vowel [ɨ] (<i>ты</i> “you”).</p>`,
+  zh:'西班牙語只有五個母音 [i e a o u]，沒有緊鬆對立，也不弱化為 schwa。義大利語有七個，區分半閉 [e o] 與半開 [ɛ ɔ]（pesca 念 [e] 是「釣魚」，念 [ɛ] 是「桃子」）。俄語有高央展唇母音 [ɨ]（ты）。'},
+ {h:'Front rounded and nasal vowels',html:`<p>French and German have {{front rounded vowel|front rounded vowels}}. To make [y], say [i] and round your lips without moving your tongue; [ø] is rounded [e], and [œ] is rounded [ɛ]: French <i>tu, peu, peur</i>; German <i>über, schön, können</i>. Mandarin ㄩ in <span class="zh">魚</span> <i>yú</i> is the same [y].</p><p>French also has {{nasal vowel|nasal vowels}}, made with the velum lowered: <i>vin</i> [vɛ̃], <i>vent</i> [vɑ̃], <i>bon</i> [bɔ̃], <i>brun</i> [bʁœ̃]. Unlike English nasalised vowels, these keep words apart: <i>beau</i> [bo] vs <i>bon</i> [bɔ̃]. German, finally, contrasts long and short vowels: <i>Miete</i> [iː] “rent” vs <i>Mitte</i> [ɪ] “middle”.</p>`,demo:'round',
+  zh:'法語與德語有前圓唇母音：念 [i] 時舌頭不動、嘴唇變圓就是 [y]；[ø] 是圓唇的 [e]，[œ] 是圓唇的 [ɛ]。華語「魚」的ㄩ就是 [y]。法語還有鼻化母音（vin, vent, bon, brun），能區別字義（beau／bon）。德語區分長短母音：Miete／Mitte。'},
+ {h:'Vowel systems side by side',html:`<p>Choose a language to see its vowels on the quadrilateral. Drag to explore the space between them, and click a symbol to hear a word in that language.</p>`,demo:'vowels',dx:{langs:['en','fr','de','es','it','ru'],start:'fr'},
+  zh:'選擇語言即可在四邊形上看到它的母音。拖曳可探索母音之間的空間，點選符號可聽該語言的例字。'}
+ ],
+ sets:[
+ {n:'Vowel systems',zh:'母音系統',st:1,items:[
+  M('Which vowel is in French “tu”?',['[y]','[u]','[i]','[ʊ]'],'',{sayL:['tu','fr']}),
+  M('How many vowels does Spanish have?',['5','7','12','3']),
+  M('French “bon” contains…',['a nasal vowel [ɔ̃]','an oral vowel [o] followed by [n]','a diphthong [oʊ]','a front rounded vowel'],'',{sayL:['bon','fr']}),
+  M('[y] is like [i] but with…',['rounded lips','a lowered velum','a lower tongue','the tongue further back']),
+  M('Italian has two mid front vowels: closed [e] and open…',['[ɛ]','[æ]','[ə]','[ø]']),
+  M('German “Miete” and “Mitte” differ in…',['vowel length (and tenseness)','nasality','rounding','stress']),
+  M('Russian “ты” contains [ɨ], a…',['high central unrounded vowel','high front rounded vowel','low back vowel','nasal vowel'],'',{sayL:['ты','ru']})
+ ]},
+ {n:'Words and vowels',zh:'單字與母音配對',st:2,items:[
+  X('Match each word with its vowel.',[['French tu','[y]'],['French peu','[ø]'],['French peur','[œ]'],['French vin','[ɛ̃]'],['French vent','[ɑ̃]'],['French bon','[ɔ̃]'],['Russian ты','[ɨ]'],['German Hütte','[ʏ]']]),
+  M('Which Mandarin sound is the same as French [y]?',['ㄩ as in 魚 yú','ㄨ as in 五 wǔ','ㄧ as in 一 yī','ㄜ as in 餓 è'])
+ ]},
+ {n:'Describe and identify',zh:'描述與辨識',st:3,items:[
+  G('vdesc',4,{pool:'euonly'}),
+  M('Which vowel does the diagram show? (The tongue is as for [i].)',['[y]','[i]','[u]','[ø]'],'Front high tongue with rounded lips = [y].',{fig:{v:'y'}}),
+  F('Write the vowel of French “peu”.',['ø'],'',{ipa:'strict',sayL:['peu','fr']}),
+  F('Write the vowel of German “über” (first syllable).',['y','yː'],'',{ipa:'strict',sayL:['über','de']}),
+  F('French nasal vowels are made with the ______ lowered.',['velum','soft palate'],'')
+ ]}
+ ]},
+/* ---------- L15 ---------- */
+{id:'L15',t:'Putting it all together',zh:'總複習',min:40,
+ goals:['Review the whole unit in mixed, increasingly difficult practice','Check which lessons need another look','Prepare for the phonetics part of the exam'],
+ secs:[
+ {h:'The essentials in one place',html:`<dl><dt>Segments</dt><dd>count sounds, not letters; one IPA symbol per sound</dd><dt>Consonants</dt><dd>voicing + place + manner, e.g. voiceless velar stop [k]</dd><dt>Vowels</dt><dd>height + backness + rounding (+ tense/lax), e.g. high front unrounded tense [i]</dd><dt>Suprasegmentals</dt><dd>syllables, stress ˈ, length ː, tone and intonation</dd><dt>Narrow details</dt><dd>aspiration ʰ, nasalisation ˜, flap [ɾ], dark [ɫ], glottal stop [ʔ]</dd><dt>Other languages</dt><dd>uvular [ʁ], [x ç], trill [r] vs tap [ɾ], geminates, palatalisation, front rounded and nasal vowels</dd></dl><p>The three sets below mix everything. If you miss an item, its explanation tells you which idea to revisit; your My Log shows which lessons you have not finished.</p>`,
+  zh:'重點整理：算音段不算字母；子音＝有聲與否＋部位＋方法；母音＝高低＋前後＋圓唇（＋緊鬆）；超音段包括音節、重音、音長、聲調與語調；嚴式轉寫細節如送氣、鼻化、閃音、暗 l、喉塞音；其他語言的小舌音、顫音與閃音、長子音、顎化、前圓唇與鼻化母音。'},
+ {h:'Reference: full consonant chart',html:`<p>All the consonants in this app, for all six languages. Use the language buttons to compare inventories.</p>`,demo:'cons',dx:{langs:['en','fr','de','es','it','ru'],start:'all'},
+  zh:'本程式所有子音（六種語言）的總表，可用語言按鈕比較各語言的子音。'}
+ ],
+ sets:[
+ {n:'Mixed drill',zh:'綜合練習',st:1,items:[G('mixed',10,{pool:'en'})]},
+ {n:'Mixed concepts',zh:'綜合觀念',st:2,items:[
+  M('“knight”, “gnome” and “know” all begin with…',['[n]','[k]','[ɡ]','[kn]']),
+  M('Which pair has the SAME place of articulation?',['[k] and [ŋ]','[t] and [θ]','[f] and [p]','[s] and [ʃ]']),
+  M('Which set is a natural class?',['[m n ŋ]','[p z ŋ]','[i t ɑ]','[f l j]'],'[m n ŋ] are all nasals.'),
+  M('Which vowel is low back unrounded?',['[ɑ]','[æ]','[ɔ]','[u]']),
+  M('In “pot” the [p] is…',['aspirated','unaspirated','voiced','a flap'],'',{say:'pot'}),
+  M('Which language contrasts [y] and [u]?',['French','Spanish','Italian','English']),
+  M('[ɹ], [l], [j] and [w] are all…',['approximants','fricatives','stops','nasals']),
+  M('Which of these is a diphthong?',['[ɔɪ]','[ɔ]','[ʊ]','[ə]'])
+ ]},
+ {n:'Challenge',zh:'挑戰題',st:3,items:[
+  F('Transcribe “thought” (American).',['θɔt','θɑt'],'Speakers with the caught–cot merger say [θɑt].',{ipa:'en',say:'thought'}),
+  F('Transcribe “church”.',['tʃɝtʃ','tʃɚtʃ','tʃəɹtʃ','tʃɹ̩tʃ'],'',{ipa:'en',say:'church'}),
+  F('Transcribe “strength”.',['stɹɛŋθ','stɹɛŋkθ'],'Some speakers insert a [k]: [stɹɛŋkθ].',{ipa:'en',say:'strength'}),
+  F('Transcribe “judges”.',['dʒʌdʒɪz','dʒʌdʒəz'],'After a sibilant the plural is [ɪz] or [əz].',{ipa:'en',say:'judges'}),
+  F('Write the symbol for a voiced uvular fricative.',['ʁ'],'',{ipa:'strict'}),
+  F('Write the symbol for a high front rounded vowel.',['y'],'',{ipa:'strict'}),
+  G('odd',2,{pool:'en'}),
+  F('Narrow transcription of “top” (show aspiration).',['tʰɑp'],'',{ipa:'narrow',say:'top'})
+ ]}
+ ]}
+);
+const LBY = Object.fromEntries(LESSONS.map(l=>[l.id,l]));
+
+/* ===================== AUDIO: formant synthesiser ===================== */
+const Synth = (()=>{
+  let ctx=null, out=null, noiseBuf=null, live=null;
+  function init(){
+    if(ctx){ if(ctx.state==='suspended') ctx.resume(); return true; }
+    const AC = window.AudioContext||window.webkitAudioContext; if(!AC) return false;
+    ctx = new AC();
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value=-18; comp.ratio.value=4;
+    out = ctx.createGain(); out.gain.value=1.1; out.connect(comp); comp.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate*2, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    return true;
+  }
+  function bp(f,q){const b=ctx.createBiquadFilter(); b.type='bandpass'; b.frequency.value=f; b.Q.value=q; return b;}
+  function gain(v){const g=ctx.createGain(); g.gain.value=v; return g;}
+  // build the voice graph
+  function graph(){
+    const osc = ctx.createOscillator(); osc.type='sawtooth'; osc.frequency.value=120;
+    const soft = ctx.createBiquadFilter(); soft.type='lowpass'; soft.frequency.value=4200; osc.connect(soft);
+    const nz = ctx.createBufferSource(); nz.buffer=noiseBuf; nz.loop=true;
+    const F=[bp(500,6),bp(1500,12),bp(2500,16)], FG=[gain(1),gain(.55),gain(.3)];
+    const A=[bp(500,5),bp(1500,9),bp(2500,12)];
+    const vG=gain(0), aG=gain(0), nG=gain(0), mG=gain(0);
+    const fr=bp(5000,2); const mur=ctx.createBiquadFilter(); mur.type='lowpass'; mur.frequency.value=330;
+    F.forEach((f,i)=>{soft.connect(f); f.connect(FG[i]); FG[i].connect(vG);});
+    A.forEach(f=>{nz.connect(f); f.connect(aG);});
+    nz.connect(fr); fr.connect(nG); soft.connect(mur); mur.connect(mG);
+    const master=gain(0); [vG,aG,nG,mG].forEach(g=>g.connect(master)); master.connect(out);
+    osc.start(); nz.start();
+    return {osc,nz,F,A,vG:vG.gain,aG:aG.gain,nG:nG.gain,mG:mG.gain,fr,master:master.gain};
+  }
+  // schedule a list of segments
+  function play(segs,{f0=125}={}){
+    if(!init()) return 0;
+    if(live){ stopHold(); }
+    const g=graph(); const t0=ctx.currentTime+.04; let t=t0;
+    const st={F:[500,1500,2500],v:0,a:0,n:0,m:0,nf:5000,nq:2};
+    const ramp=(p,from,to,T,r)=>{ if(r<=0.001){p.setValueAtTime(to,T);} else {p.setValueAtTime(from,T); p.linearRampToValueAtTime(to,T+r);} };
+    g.master.setValueAtTime(0,t0); g.master.linearRampToValueAtTime(.9,t0+.01);
+    let total=segs.reduce((s,x)=>s+x.d,0);
+    g.osc.frequency.setValueAtTime(f0,t0); g.osc.frequency.linearRampToValueAtTime(f0*.84,t0+total);
+    for(const s of segs){
+      const r = s.r==null?.03:s.r;
+      if(s.F){ s.F.forEach((f,i)=>{ ramp(g.F[i].frequency,st.F[i],f,t,r); ramp(g.A[i].frequency,st.F[i],f,t,r); }); st.F=s.F.slice(); }
+      const ar=Math.max(.006,Math.min(r,.03));
+      ['v','a','n','m'].forEach(k=>{ const to=s[k]||0; ramp(g[k+'G'],st[k],to,t,s.hard?0:ar); st[k]=to; });
+      if(s.nf){ g.fr.frequency.setValueAtTime(s.nf,t); g.fr.Q.setValueAtTime(s.nq||2,t); }
+      t+=s.d;
+    }
+    g.master.setValueAtTime(.9,t); g.master.linearRampToValueAtTime(0,t+.06);
+    g.osc.stop(t+.1); g.nz.stop(t+.1);
+    return (t+.1-ctx.currentTime)*1000;
+  }
+  // sustained vowel for dragging
+  function startHold(F,{nas=0}={}){
+    if(!init()) return; if(live) stopHold();
+    const g=graph(); const t=ctx.currentTime;
+    F.forEach((f,i)=>g.F[i].frequency.setValueAtTime(f,t));
+    g.vG.setValueAtTime(nas?.75:1,t); g.mG.setValueAtTime(nas?.45:0,t);
+    g.master.setValueAtTime(0,t); g.master.linearRampToValueAtTime(.85,t+.05);
+    g.osc.frequency.setValueAtTime(122,t);
+    live=g;
+  }
+  function moveHold(F,{nas=0}={}){
+    if(!live) return; const t=ctx.currentTime;
+    F.forEach((f,i)=>live.F[i].frequency.setTargetAtTime(f,t,.03));
+    live.vG.setTargetAtTime(nas?.75:1,t,.03); live.mG.setTargetAtTime(nas?.45:0,t,.03);
+  }
+  function stopHold(){
+    if(!live) return; const g=live; live=null; const t=ctx.currentTime;
+    g.master.cancelScheduledValues(t); g.master.setValueAtTime(g.master.value,t); g.master.linearRampToValueAtTime(0,t+.06);
+    g.osc.stop(t+.08); g.nz.stop(t+.08);
+  }
+  return {init,play,startHold,moveHold,stopHold};
+})();
+
+const A_F=[700,1220,2600];
+const LOCUS={bilabial:[300,900,2200],labiodental:[350,1100,2350],interdental:[350,1450,2550],alveolar:[350,1750,2700],
+  postalveolar:[320,2000,2600],palatal:[280,2250,2950],velar:[320,1900,2050],uvular:[450,1250,2400],glottal:A_F,'labial-velar':[300,700,2200]};
+const BURST={bilabial:[800,1],labiodental:[1800,.6],interdental:[5000,.5],alveolar:[4000,1.3],postalveolar:[2900,2],palatal:[3300,2.5],velar:[1800,2.5],uvular:[1100,2.5],glottal:[1500,.4]};
+const FRIC={bilabial:[1300,.6,.22],labiodental:[7200,.45,.2],interdental:[6200,.45,.16],alveolar:[6400,2.6,.75],postalveolar:[3000,2,.75],palatal:[4300,2.8,.5],velar:[1500,2.2,.5],uvular:[1050,2.4,.45],glottal:[1500,.3,.2]};
+const APPROX={'ɹ':[350,1100,1600],'l':[360,1250,2750],'j':[280,2250,3000],'w':[300,700,2200],'ɥ':[280,1800,2250],'ʎ':[290,2100,2900]};
+
+function consSegs(sym,{aspirate}={}){
+  const c=CBY[sym]; if(!c) return [{d:.4,F:A_F,v:1}];
+  const L=LOCUS[c.p]||A_F, V1={d:.2,F:A_F,v:1,r:.02}, V2=(r=.05)=>({d:.3,F:A_F,v:1,r});
+  const asp = aspirate!=null?aspirate:(c.v===0 && c.m==='stop' && ['p','t','k'].includes(sym));
+  const [bf,bq]=BURST[c.p]||[2000,1]; const [ff,fq,fa]=FRIC[c.p]||[3000,1,.4];
+  const s=[V1];
+  if(c.m==='stop'){
+    if(sym==='ʔ') return [V1,{d:.09,F:A_F,hard:1},{d:.3,F:A_F,v:1,r:0,hard:1}];
+    s.push({d:.09,F:L,m:c.v?.3:0,r:.04});
+    s.push({d:.014,n:.95,nf:bf,nq:bq,r:0,hard:1});
+    if(asp) s.push({d:.065,a:.5,F:L,r:0,hard:1});
+    s.push(V2(.05));
+  } else if(c.m==='fricative'){
+    if(c.p==='glottal'){ s.push({d:.16,a:.5,F:A_F,r:.02}); s.push(V2(.02)); return s; }
+    s.push({d:.2,F:L,v:c.v?.22:0,m:c.v?.25:0,n:c.v?fa*.55:fa,nf:ff,nq:fq,r:.04}); s.push(V2(.05));
+  } else if(c.m==='affricate'){
+    const fp = sym==='pf'?'labiodental':c.p; const [f2,q2,a2]=FRIC[fp];
+    const [b2,bq2]=BURST[sym==='pf'?'bilabial':c.p];
+    s.push({d:.08,F:L,m:c.v?.3:0,r:.04}); s.push({d:.012,n:.9,nf:b2,nq:bq2,r:0,hard:1});
+    s.push({d:.11,n:c.v?a2*.6:a2,nf:f2,nq:q2,v:c.v?.2:0,m:c.v?.2:0,r:0}); s.push(V2(.04));
+  } else if(c.m==='nasal'){
+    s.push({d:.13,F:L,v:.07,m:.65,r:.03}); s.push(V2(.04));
+  } else if(c.m==='tap'){
+    s.push({d:.022,F:L,v:.15,m:.2,r:.012}); s.push(V2(.02));
+  } else if(c.m==='trill'){
+    for(let i=0;i<3;i++){ s.push({d:.028,F:L,v:.12,m:.15,r:.008}); s.push({d:.028,F:[450,1500,2500],v:.6,r:.008}); }
+    s.push(V2(.03));
+  } else { // approximants
+    const AF=APPROX[sym]||L; s.push({d:.11,F:AF,v:.62,r:.07}); s.push(V2(.08));
+  }
+  return s;
+}
+function vowelF(h,b,r){
+  let F1=280+(1-h)*470, F2f=2280-(1-h)*520, F2b=870+(1-h)*220, F2=F2f+(F2b-F2f)*b;
+  F2-= r*(b<.5?430*(1-b):110); const F3=2950-b*480-r*280-(1-h)*120;
+  return [F1,Math.max(F2,F1+250),F3];
+}
+function vowelSegs(sym){
+  const d=DIPH.find(x=>x.s===sym);
+  if(d){ const a=VBY[d.a].F, z=VBY[d.z].F; return [{d:.17,F:a,v:1,r:.02},{d:.22,F:z,v:1,r:.18}]; }
+  const v=VBY[sym]; if(!v) return [];
+  return [{d:.5,F:v.F,v:v.nas?.75:1,m:v.nas?.45:0,r:.02}];
+}
+function playCons(sym,o){ return Synth.play(consSegs(sym,o)); }
+function playVowel(sym){ return Synth.play(vowelSegs(sym)); }
+function playVOT(vot){
+  const s=[{d:.05,F:A_F,hard:1}];
+  if(vot<0) s.push({d:-vot/1000,F:LOCUS.bilabial,m:.35,r:.005}); else s.push({d:.05,F:LOCUS.bilabial,r:0});
+  s.push({d:.012,n:.9,nf:800,nq:1,r:0,hard:1});
+  if(vot>0) s.push({d:vot/1000,a:.5,F:LOCUS.bilabial,r:0,hard:1});
+  s.push({d:.32,F:A_F,v:1,r:.05,hard:1});
+  return Synth.play(s);
+}
+
+/* ===================== Speech synthesis for words ===================== */
+const TTS = (()=>{
+  let voices=[];
+  const load=()=>{ try{ voices=speechSynthesis.getVoices()||[]; }catch(e){ voices=[]; } };
+  if('speechSynthesis' in window){ load(); speechSynthesis.onvoiceschanged=load; }
+  function pick(lang){
+    const L=lang.toLowerCase(), base=L.split('-')[0];
+    const ok=voices.filter(v=>v.lang && v.lang.toLowerCase().replace('_','-').startsWith(base));
+    return ok.find(v=>v.lang.toLowerCase().replace('_','-')===L && /google|natural|premium|enhanced/i.test(v.name))
+        || ok.find(v=>v.lang.toLowerCase().replace('_','-')===L) || ok[0] || null;
+  }
+  function has(lang){ load(); return !!pick(lang); }
+  function say(text,lang='en-US',rate=.85){
+    if(!('speechSynthesis' in window)){ toast(t('noTTS')); return; }
+    load(); speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text); u.lang=lang; u.rate=rate;
+    const v=pick(lang); if(v) u.voice=v; else if(!lang.startsWith('en')) toast(t('noVoice').replace('%',lang));
+    speechSynthesis.speak(u);
+  }
+  return {say,has};
+})();
+
+/* ===================== Vocal tract diagram ===================== */
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HL = {upperlip:[42,163,10],lowerlip:[44,194,10],teeth:[65,170,9],alveolar:[84,153,9],palate:[145,137,13],velum:[222,148,11],
+  uvula:[247,160,8],pharynx:[252,222,14],tip:[80,200,9],blade:[104,186,9],body:[145,175,12],dorsum:[205,180,12],root:[238,238,11],
+  epiglottis:[234,250,9],glottis:[241,328,10],nasal:[150,112,16],oral:[150,163,14],trachea:[241,362,10],larynx:[241,328,14]};
+const PARTS_INFO = [
+ ['upperlip','upper lip','上唇','passive'],['lowerlip','lower lip','下唇','active'],['teeth','upper teeth','上齒','passive'],
+ ['alveolar','alveolar ridge','齒齦','passive'],['palate','hard palate','硬顎','passive'],['velum','velum (soft palate)','軟顎','passive*'],
+ ['uvula','uvula','小舌','passive'],['tip','tongue tip','舌尖','active'],['blade','tongue blade','舌葉','active'],['body','tongue body (front)','舌面','active'],
+ ['dorsum','tongue back (dorsum)','舌背','active'],['root','tongue root','舌根','active'],['pharynx','pharynx','咽','passive'],
+ ['epiglottis','epiglottis','會厭',''],['glottis','vocal folds / glottis (larynx)','聲帶／聲門（喉）',''],['nasal','nasal cavity','鼻腔',''],['oral','oral cavity','口腔',''],['trachea','trachea','氣管','']
+];
+function tongueFor(h,b,J){
+  const peakX=135+b*92, peakY=150+(1-h)*44+J*.55, floor=214+J, w=68;
+  const xs=[104,132,162,192,220];
+  const pts=[[80-(1-b)*2, 199+J*.85]];
+  xs.forEach(x=>{ const y=floor-(floor-peakY)*Math.exp(-(((x-peakX)/w)**2)); pts.push([x,y]); });
+  pts.push([238+(1-h)*b*9-h*(1-b)*6, 238]);
+  return pts;
+}
+function vowelCfg(h,b,r,nas){
+  const J=(1-h)*17;
+  return {T:tongueFor(h,b,J),J,P:r?1:0,O:r?3+(1-h)*4:5+(1-h)*8,lx:null,ly:null,V:nas?1:0,G:'v',flow:{o:1,n:nas?1:0},block:null,turb:null,lat:0,note:''};
+}
+const PLACE_T={interdental:[0,[66,184]],alveolar:[0,[85,157]],postalveolar:[1,[104,149]],palatal:[2,[150,139]],velar:[4,[214,147]],uvular:[5,[240,157]]};
+function consCfg(sym){
+  const c=CBY[sym]; const base=vowelCfg(.55,.5,0,0); base.J=3; base.T=tongueFor(.55,.5,3); base.O=5;
+  if(!c) return base;
+  const gap={stop:0,nasal:0,affricate:0,fricative:4,trill:2,tap:0,approx:13,lateral:0}[c.m];
+  let cp=null; const p=c.p==='labial-velar'?'velar':c.p;
+  if(PLACE_T[p]){
+    const [i,[tx,ty]]=PLACE_T[p]; const T=base.T; const target=[tx,ty+gap];
+    T.forEach((pt,k)=>{ if(k===i) return; const wgt=Math.exp(-(((pt[0]-tx)/42)**2))*.75; const want=ty+gap+9+Math.abs(k-i)*3;
+      if(want<pt[1]) pt[1]=pt[1]+(want-pt[1])*wgt; });
+    T[i]=target; if(p==='postalveolar'){T[0]=[86,165+gap];} if(p==='palatal'||p==='velar'||p==='uvular'){T[0]=[82,204];}
+    if(sym==='ɹ'){ T[0]=[95,170]; T[1]=[110,162]; }
+    cp=[tx,ty];
+  }
+  if(c.p==='bilabial'||c.p==='labial-velar'){ base.O = c.m==='fricative'?1.5:(c.m==='approx'?3:0); cp=cp||[50,178]; if(c.p==='bilabial') cp=[50,178]; }
+  if(c.p==='labial-velar'){ base.P=1; base.O=3; }
+  if(c.p==='labiodental'){ base.lx=63; base.ly=181+ (c.m==='fricative'?1.5:0); cp=[64,180]; }
+  if(sym==='ɥ'){ base.P=1; base.O=3; }
+  base.V = c.m==='nasal'?1:0;
+  base.G = c.p==='glottal' ? (sym==='ʔ'?'c':'h') : (c.v?'v':'o');
+  base.flow={o:1,n:c.m==='nasal'?1:0};
+  base.block = (['stop','nasal','affricate'].includes(c.m) && c.p!=='glottal') ? cp : null;
+  base.turb = (c.m==='fricative' && c.p!=='glottal') ? cp : (c.p==='glottal'&&sym==='h'?[241,322]:null);
+  base.lat = c.m==='lateral'?1:0;
+  base.note = c.m==='lateral'?'air flows past the sides':c.m==='nasal'?'air flows through the nose':c.m==='trill'?'tongue tip vibrates':c.m==='tap'?'one quick tap':c.m==='affricate'?'closure → friction':'';
+  base.sym=sym; base.manner=c.m;
+  return base;
+}
+const NEUTRAL = ()=>{const c=vowelCfg(.5,.5,0,0); c.V=1; c.G='o'; c.flow={o:0,n:1}; return c;};
+
+function spline(P){
+  let d=`M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+  for(let i=0;i<P.length-1;i++){
+    const p0=P[i-1]||P[i], p1=P[i], p2=P[i+1], p3=P[i+2]||p2;
+    const c1=[p1[0]+(p2[0]-p0[0])/6, p1[1]+(p2[1]-p0[1])/6], c2=[p2[0]-(p3[0]-p1[0])/6, p2[1]-(p3[1]-p1[1])/6];
+    d+=` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+let TRACT_ID=0;
+class Tract{
+  constructor(el,{labels=false}={}){
+    this.el=el; this.id='t'+(++TRACT_ID); this.labels=labels;
+    el.innerHTML=`<svg class="tract" viewBox="0 0 330 390" role="img" aria-label="Side view of the vocal tract">
+      <path class="tissue" d="M256,104 C264,140 264,170 262,200 L260,390 L330,390 L330,96 Z"/>
+      <path class="nas" d="M40,132 C70,104 122,95 182,97 C222,98 248,108 256,124 L257,150 C244,139 222,131 204,129 C160,125 112,129 70,141 Z"/>
+      <path class="cav" d="M66,166 C90,150 140,138 200,141 C230,146 252,160 258,190 L258,300 L226,300 L226,282 C190,290 120,276 72,236 Z"/>
+      <path class="roof" d="M64,160 C72,155 78,151 84,153 C90,149 97,146 105,144 C126,138 162,134 202,140 L205,130 C160,124 112,128 70,140 Z"/>
+      <path class="face" d="M46,8 C44,40 36,78 18,114 C15,122 22,131 34,133 C42,134 47,138 46,146"/>
+      <path class="wall" d="M256,104 C264,140 264,170 262,200 L260,390"/>
+      <path class="velum" d=""/>
+      <path class="tooth" d="M60,157 L69,157 L71,176 L66,182 L61,177 Z"/>
+      <path class="lip ul" d=""/>
+      <path class="tongue" d=""/>
+      <path class="tooth lt" d=""/>
+      <path class="lip ll" d=""/>
+      <path class="face jaw" d=""/>
+      <path class="epi" d="M238,266 C229,254 227,243 231,234 C237,243 241,254 241,266 Z"/>
+      <path class="wall" d="M226,300 L226,390"/><path class="wall" d="M256,300 L256,390"/>
+      <path class="fold f1" d=""/><path class="fold f2" d=""/>
+      <path class="buzz" d="M212,320 q-6,8 0,16 M206,316 q-9,12 0,24 M270,320 q6,8 0,16 M276,316 q9,12 0,24"/>
+      <path class="flow fo" d="M241,382 L241,300 C242,270 248,240 248,214 C248,186 230,169 200,164 C160,159 110,161 80,173 L8,180"/>
+      <path class="flow fn" d="M241,382 L241,300 C242,270 248,240 248,214 C250,172 250,142 240,120 C210,105 120,103 60,121 L8,133"/>
+      <g class="mk"></g>
+      <circle class="hlring" r="10" cx="0" cy="0"/>
+      <text class="note" x="8" y="378"></text>
+    </svg>`;
+    this.svg=el.querySelector('svg');
+    this.cur=NEUTRAL(); this.draw(this.cur);
+  }
+  q(s){return this.svg.querySelector(s);}
+  draw(c){
+    const J=c.J, P=c.P, ux=54-6*P, uy=177;
+    this.q('.ul').setAttribute('d',`M46,146 C45,154 ${ux-6},${uy-14} ${ux-7},${uy-6} C${ux-7},${uy-1} ${ux-2},${uy+1} ${ux+5},${uy} L63,172 L63,152 Z`);
+    const lx=c.lx!=null?c.lx:54-6*P, ly=c.ly!=null?c.ly:uy+c.O+J*.35;
+    this.q('.ll').setAttribute('d',`M${lx+5},${ly} C${lx-2},${ly-1} ${lx-7},${ly+1} ${lx-7},${ly+7} C${lx-7},${ly+15} ${lx-3},${ly+20} 50,${211+J} L64,${210+J} L64,${ly+2} Z`);
+    this.q('.lt').setAttribute('d',`M62,${193+J} L68,${189+J} L71,${191+J} L70,${208+J} L63,${208+J} Z`);
+    this.q('.jaw').setAttribute('d',`M50,${211+J} C45,${226+J} 46,${244+J} 55,${256+J} C72,${272+J} 104,${286+J} 150,${291+J*.6} C180,${294} 196,${320} 204,${388}`);
+    const T=c.T; const top=spline(T);
+    this.q('.tongue').setAttribute('d',`M74,${236+J} L${T[0][0].toFixed(1)},${(T[0][1]+3).toFixed(1)} `+top.replace(/^M[^C]+/,'')+` C246,252 247,268 244,284 C220,${292+J*.4} 128,${282+J} 74,${236+J} Z`);
+    const vt=[250+(230-250)*c.V,160+(188-160)*c.V], vc=[230+(220-230)*c.V,145+(160-145)*c.V];
+    this.q('.velum').setAttribute('d',`M202,140 Q${vc[0]},${vc[1]} ${vt[0]},${vt[1]}`);
+    const gx = c.G==='o'||c.G==='h'?[233,249]:[240,242];
+    this.q('.f1').setAttribute('d',`M226,320 L${gx[0]},328 L226,336 Z`); this.q('.f2').setAttribute('d',`M256,320 L${gx[1]},328 L256,336 Z`);
+    this.svg.classList.toggle('voiced',c.G==='v');
+    const fo=this.q('.fo'), fn=this.q('.fn');
+    fo.classList.toggle('off',!c.flow.o); fn.classList.toggle('off',!c.flow.n);
+    fo.classList.toggle('blocked',!!c.block);
+    let mk='';
+    if(c.block){const [x,y]=c.block; mk+=`<path class="block" d="M${x-6},${y-6} L${x+6},${y+6} M${x+6},${y-6} L${x-6},${y+6}"/>`;}
+    if(c.turb){const [x,y]=c.turb; mk+=`<path class="turb" d="M${x-14},${y+8} l4,-5 l4,5 l4,-5 l4,5 l4,-5 l4,5"/>`;}
+    if(c.lat){mk+=`<path class="turb" d="M95,178 q-8,-10 -22,-6 M95,190 q-8,10 -22,6"/>`;}
+    this.q('.mk').innerHTML=mk;
+    this.q('.note').textContent=c.note||'';
+    const ring=this.q('.hlring');
+    if(c.hl && HL[c.hl]){const [x,y,r]=HL[c.hl]; ring.setAttribute('cx',x); ring.setAttribute('cy',y); ring.setAttribute('r',r+4); ring.classList.add('on');}
+    else ring.classList.remove('on');
+  }
+  set(target,anim=true){
+    const from=JSON.parse(JSON.stringify(this.cur)); const to=Object.assign(NEUTRAL(),target);
+    cancelAnimationFrame(this.raf); clearInterval(this.wig);
+    if(!anim||REDUCED){ this.cur=to; this.draw(to); this.after(to); return; }
+    const t0=performance.now(), D=300;
+    const L=(a,b,k)=>a+(b-a)*k;
+    const fl=from.lx!=null?from.lx:54-6*from.P, fly=from.ly!=null?from.ly:177+from.O+from.J*.35;
+    const tl=to.lx!=null?to.lx:54-6*to.P, tly=to.ly!=null?to.ly:177+to.O+to.J*.35;
+    const step=now=>{
+      let k=Math.min(1,(now-t0)/D); k=k<.5?2*k*k:1-((-2*k+2)**2)/2;
+      const c=Object.assign({},to,{J:L(from.J,to.J,k),P:L(from.P,to.P,k),O:L(from.O,to.O,k),V:L(from.V,to.V,k),
+        T:to.T.map((p,i)=>[L(from.T[i][0],p[0],k),L(from.T[i][1],p[1],k)]),lx:L(fl,tl,k),ly:L(fly,tly,k)});
+      if(k<1){ c.block=null;c.turb=null; } this.draw(c);
+      if(k<1) this.raf=requestAnimationFrame(step); else { this.cur=to; this.draw(to); this.after(to); }
+    };
+    this.raf=requestAnimationFrame(step);
+  }
+  after(c){
+    if(REDUCED) return;
+    if(c.manner==='trill'||c.manner==='tap'){
+      let n=0; const base=c.T[0].slice(); const max=c.manner==='trill'?10:2;
+      this.wig=setInterval(()=>{ n++; const d=JSON.parse(JSON.stringify(this.cur)); d.T[0]=[base[0],base[1]+(n%2?7:0)]; this.draw(d); if(n>=max){clearInterval(this.wig); this.draw(this.cur);} },70);
+    }
+    if(c.manner==='affricate'){
+      const d=JSON.parse(JSON.stringify(this.cur)); const cc=CBY[c.sym]||{}; const i=c.sym==='pf'?-1:(cc.p==='postalveolar'?1:0);
+      this.wig=setTimeout(()=>{ if(i>=0){d.T[i][1]+=4;} else {d.ly+=1.5;} d.turb=d.block; d.block=null; d.note='closure → friction'; this.draw(d); },650);
+    }
+  }
+  showCons(sym){ this.set(consCfg(sym)); }
+  showVowel(v){ this.set(vowelCfg(v.h,v.b,v.r,v.nas)); }
+  highlight(part){ const c=JSON.parse(JSON.stringify(this.cur)); c.hl=part; this.cur=c; this.draw(c); }
+}
+
+/* ===================== UTILITIES ===================== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function ipaWrap(h){
+  return h.replace(/\[([^\[\]<>{}"]{1,24})\]/g,'<span class="ipa">[$1]</span>')
+          .replace(/(^|[\s(“])\/([^\/\s<>"]{1,16})\//g,'$1<span class="ipa">/$2/</span>');
+}
+function proc(h){
+  h=h.replace(/\{\{([^}|]+)(?:\|([^}]+))?\}\}/g,(m,k,d)=>{const zh=GLOSS[k]||GLOSS[k.toLowerCase()]||''; return `<span class="term" tabindex="0" data-zh="${esc(zh)}">${esc(d||k)}</span>`;});
+  return ipaWrap(h);
+}
+const txt=s=>ipaWrap(esc(s));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}};
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
+
+/* ===================== I18N ===================== */
+const I18N={
+ sub:['Introduction to Linguistics — phonetics','語言學概論：語音學'],
+ myLog:['My log','學習紀錄'], lessons:['Lessons','課程'], tools:['Tools','工具'], consTool:['Consonants','子音探索'], vowTool:['Vowels','母音探索'],
+ signOut:['Switch student','切換學生'], learn:['Learn','學習'], practice:['Practice','練習'], all:['All lessons','所有課程'],
+ loginH:['Sign in with your student ID','請以學號登入'], loginP:['Your answers are recorded under your student ID and your TA can see them. Use My log and My answers to review your progress.','你的作答會以學號記錄，助教看得到。可以從「學習紀錄」和「My answers」複習。'],
+ sid:['Student ID','學號'], sname:['Name','姓名'], start:['Start','開始'], sidNeed:['A student ID is one letter followed by 8 digits, e.g. B13012345.','學號是一個英文字母加 8 位數字，例如 B13012345。'], nameNeed:['Please enter your name.','請輸入姓名。'],
+ heroH:['See where speech sounds are made','看見語音如何產生'], heroP:['Fifteen short lessons on the sounds of English, with a look at French, German, Spanish, Italian and Russian. Tap a symbol to watch the vocal tract make it and hear it.','十五個短單元介紹英語語音，並延伸到法、德、西、義、俄語。點選符號，觀察發音器官的動作並聆聽聲音。'],
+ cont:['Continue with lesson','繼續學習：第'], begin:['Start lesson 1','從第 1 課開始'], goals:['In this lesson you will','本課目標'], zhsum:['中文摘要','中文摘要'],
+ toPractice:['Go to practice','前往練習'], prev:['Previous lesson','上一課'], next:['Next lesson','下一課'],
+ items:['items','題'], best:['Best','最佳'], tries:['tries','次'], notYet:['Not tried yet','尚未作答'], startSet:['Start','開始'], retry:['Try again','再試一次'],
+ check:['Check','檢查'], nextQ:['Next','下一題'], finish:['See results','看結果'], listen:['Listen','聆聽'], tryAgain:['Not quite — try once more.','還不對，再試一次。'],
+ correct:['Correct.','答對了。'], wrong:['The answer is','正確答案是'], half:['Correct on the second try.','第二次答對。'],
+ matchHow:['Tap an item on the left, then its partner on the right.','先點左欄，再點右欄中對應的項目。'],
+ yourAns:['Your answer','你的答案'], ans:['Answer','答案'], score:['Score','得分'], review:['Review','檢討'], backSets:['Back to the sets','回到練習列表'], nextSet:['Next set','下一組'],
+ copied:['Copied.','已複製。'], copyFail:['Copy failed — select the text and copy it yourself.','複製失敗，請自行選取並複製。'],
+ noTTS:['This browser cannot speak words aloud.','此瀏覽器不支援語音朗讀。'], noVoice:['No % voice is installed in this browser; a default voice is used.','此瀏覽器沒有安裝 % 語音，改用預設語音。'],
+ played:['Synthesised sound; then the word is spoken by your browser.','先播放合成音，再由瀏覽器朗讀例字。']
+};
+let S={lang:LS.get('phonlab.lang','en'),user:null,view:'home',lid:null,tab:'learn',quiz:null,enter:0};
+const t=k=>(I18N[k]||[k,k])[S.lang==='zh'?1:0];
+const bi=k=>{const v=I18N[k];return v?`${v[0]}<span class="muted zh small"> ${v[1]}</span>`:k;};
+
+/* ===================== USERS ===================== */
+const uKey=id=>'phonlab.u.'+id;
+function loadUser(id){return LS.get(uKey(id),null);}
+function saveUser(){ if(S.user) LS.set(uKey(S.user.id),S.user); }
+function newUser(id,name,cls){return {id,name,cls,created:new Date().toISOString(),attempts:[],best:{},tries:{},time:{},last:null};}
+function trackLeave(){ if(S.user && S.lid && S.enter){ const sec=Math.round((Date.now()-S.enter)/1000); if(sec>0&&sec<4*3600){ S.user.time[S.lid]=(S.user.time[S.lid]||0)+sec; saveUser(); } } S.enter=0; }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) trackLeave(); else if(S.view==='lesson'||S.view==='quiz') S.enter=Date.now(); });
+
+/* ===================== SHELL ===================== */
+function header(){
+  const u=S.user;
+  return `<header class="top"><div class="top-in">
+   <button class="brand" data-go="home" aria-label="Home"><b>Phonetics Lab</b><span>${t('sub')}</span></button>
+   <div class="grow"></div>
+   ${u?`<nav class="toolsnav"><button class="btn sm ghost" data-go="cons"><span class="sym">[k]</span> <span class="lbl-long">${t('consTool')}</span></button><button class="btn sm ghost" data-go="vow"><span class="sym">[i]</span> <span class="lbl-long">${t('vowTool')}</span></button></nav>`:''}
+   <div class="seg" role="group" aria-label="Interface language"><button data-lang="en" aria-pressed="${S.lang==='en'}">EN</button><button data-lang="zh" aria-pressed="${S.lang==='zh'}">中</button></div>
+   ${u?`<button class="btn sm" data-act="hist">My answers</button><button class="btn sm" data-act="log" title="${esc(u.id)}"><b>${t('myLog')}</b> <span class="muted small">${esc(u.id)}</span></button><span class="sync small" id="sync"></span>`:''}
+  </div></header>`;
+}
+function render(){
+  const app=$('#app');
+  if(S.view!=='lesson' && S.view!=='quiz') trackLeave();
+  if(!S.user){ app.innerHTML=header()+`<main>${loginView()}</main>`; bindLogin(); return; }
+  let body='';
+  if(S.view==='home') body=homeView();
+  else if(S.view==='lesson') body=lessonView();
+  else if(S.view==='quiz') body=quizView();
+  else if(S.view==='cons'||S.view==='vow') body=`<div class="crumbs"><button class="btn sm" data-go="home">← ${t('all')}</button></div><h1>${S.view==='cons'?'Consonant explorer <span class="muted zh small">子音探索</span>':'Vowel explorer <span class="muted zh small">母音探索</span>'}</h1><div class="demo" data-demo="${S.view==='cons'?'cons':'vowels'}" data-dx='{"langs":["en","fr","de","es","it","ru"],"start":"en"}'></div>`;
+  app.innerHTML=header()+`<main>${body}</main>`;
+  mountDemos(app);
+  if(S.view==='home') mountHero();
+  if(S.view==='quiz') mountQuiz();
+  window.scrollTo({top:0,behavior:'instant'});
+  renderSync();
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g){ e.preventDefault(); go(g.dataset.go); return; }
+  const l=e.target.closest('[data-lang]'); if(l){ S.lang=l.dataset.lang; LS.set('phonlab.lang',S.lang); document.documentElement.lang=S.lang==='zh'?'zh-Hant':'en'; if(S.view==='quiz'){ $$('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===S.lang)); } else render(); return; }
+  const a=e.target.closest('[data-act]'); if(a){ const k=a.dataset.act; if(k==='log') openLog(); else if(k==='hist') showHistory(); return; }
+  const s=e.target.closest('[data-say]'); if(s){ TTS.say(s.dataset.say,s.dataset.lg||'en-US'); return; }
+  const p=e.target.closest('[data-play]'); if(p){ playSym(p.dataset.play); return; }
+});
+function go(dest){
+  Synth.stopHold();
+  if(dest==='home'){ S.view='home'; S.lid=null; }
+  else if(dest==='cons'||dest==='vow'){ S.view=dest; S.lid=null; }
+  else if(dest.startsWith('L')){ trackLeave(); const [lid,tab]=dest.split(':'); S.view='lesson'; S.lid=lid; S.tab=tab||'learn'; S.enter=Date.now(); S.user.last=lid; S.user.visits=S.user.visits||{}; S.user.visits[lid]=(S.user.visits[lid]||0)+1; saveUser(); }
+  render();
+}
+function playSym(sym){
+  if(CBY[sym]) return playCons(sym);
+  if(VBY[sym]||DIPH.find(d=>d.s===sym)) return playVowel(sym);
+  return 0;
+}
+
+/* ===================== LOGIN ===================== */
+function loginView(){
+  return `<section class="login"><div><h1>Phonetics Lab<br><span class="zh" style="font-size:.7em">語音學實驗室</span></h1><p>${S.lang==='zh'?I18N.loginP[1]:I18N.loginP[0]}</p><div id="loginTract" style="max-width:300px"></div></div>
+  <form id="loginF" autocomplete="on"><h2>${t('loginH')}</h2>
+   <label class="field"><span>${t('sid')}</span><input name="sid" required autocomplete="username" inputmode="text" maxlength="9" placeholder="B13012345"></label>
+   <label class="field"><span>${t('sname')}</span><input name="sname" required maxlength="30" autocomplete="name"></label>
+   <p class="small muted" id="loginMsg"></p>
+   <button class="btn pri" type="submit">${t('start')}</button></form></section>`;
+}
+function bindLogin(){
+  const tr=new Tract($('#loginTract')); let i=0; const seq=['p','s','k','m','l','i','u','ɑ'];
+  const cyc=()=>{ if(!document.body.contains(tr.el)) return; const s=seq[i++%seq.length]; if(CBY[s]) tr.showCons(s); else tr.showVowel(VBY[s]); setTimeout(cyc,1400); };
+  if(!REDUCED) setTimeout(cyc,500);
+  const last=LS.get('ling_student',null); if(last){ $('#loginF').elements.sid.value=last.sid||''; $('#loginF').elements.sname.value=last.name||''; }
+  $('#loginF').addEventListener('submit',e=>{
+    e.preventDefault(); const f=e.target.elements; const id=f.sid.value.trim().toUpperCase(), nm=f.sname.value.trim();
+    if(!/^[A-Z][0-9]{8}$/.test(id)){ $('#loginMsg').textContent=t('sidNeed'); return; }
+    if(!nm){ $('#loginMsg').textContent=t('nameNeed'); return; }
+    let u=loadUser(id); if(!u) u=newUser(id,nm,''); else u.name=nm;
+    S.user=u; saveUser(); LS.set('phonlab.current',id); LS.set('ling_student',{sid:id,name:nm}); S.view='home'; render();
+  });
+}
+
+/* ===================== HOME ===================== */
+function setDots(lid){
+  return `<span class="dots" aria-hidden="true">${[0,1,2].map(i=>{const b=S.user.best[lid+'-'+i];return `<span class="dot ${b==null?'':b>=80?'f':'p'}"></span>`;}).join('')}</span>`;
+}
+function lessonNum(lid){return LESSONS.findIndex(l=>l.id===lid)+1;}
+function homeView(){
+  const u=S.user; const nextL=LESSONS.find(l=>[0,1,2].some(i=>u.best[l.id+'-'+i]==null))||LESSONS[0];
+  const lastL=u.last?LBY[u.last]:null;
+  return `<section class="hero"><div id="heroTract"></div><div>
+    <h1>${t('heroH')}</h1><p>${t('heroP')}</p>
+    <div class="tryrow" role="group" aria-label="Try a sound">${['p','b','m','f','θ','s','ʃ','k','ŋ','l','ɹ','i','u','ɑ','æ'].map(s=>`<button class="symbtn" data-hero="${s}">${s}</button>`).join('')}</div>
+    <p class="tractcap" id="heroCap" aria-live="polite"></p>
+    <button class="btn pri" data-go="${(lastL||nextL).id}">${lastL?`${t('cont')} ${lessonNum(lastL.id)}${S.lang==='zh'?' 課':''}: ${esc(lastL.t)}`:t('begin')}</button>
+  </div></section>`+
+  PARTS.map(p=>`<div class="part"><h2>${esc(p.t)}</h2><span class="zh">${p.zh}</span></div><ol class="lessons">${p.ls.map(lid=>{const l=LBY[lid];const n=lessonNum(lid);
+   return `<li><button class="lrow" data-go="${lid}"><span class="lnum">${n}</span><span><span class="ltitle">${esc(l.t)}<small class="zh">${l.zh}</small></span><br><span class="lsub">${esc(l.goals[0])} (about ${l.min} min)</span></span>${setDots(lid)}</button></li>`;}).join('')}</ol>`).join('');
+}
+function mountHero(){
+  const tr=new Tract($('#heroTract'));
+  $$('[data-hero]').forEach(b=>b.addEventListener('click',()=>{
+    $$('[data-hero]').forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true');
+    const s=b.dataset.hero; const c=CBY[s], v=VBY[s];
+    if(c){ tr.showCons(s); playCons(s); } else { tr.showVowel(v); playVowel(s); }
+    const w=(c||v).w.en||[]; const d=c?cdesc(c):vdesc(v,true);
+    $('#heroCap').innerHTML=`<span class="ipa" style="font-size:1.4em">[${s}]</span> ${esc(d)}${w.length?` — <button class="say" data-say="${esc(w[0])}">${esc(w[0])}</button>`:''}`;
+  }));
+}
+
+/* ===================== LESSON ===================== */
+function lessonView(){
+  const l=LBY[S.lid], n=lessonNum(l.id), idx=n-1;
+  const tabs=`<div class="tabs" role="tablist"><button role="tab" aria-selected="${S.tab==='learn'}" data-go="${l.id}:learn">1. ${t('learn')}</button><button role="tab" aria-selected="${S.tab==='practice'}" data-go="${l.id}:practice">2. ${t('practice')}</button></div>`;
+  const head=`<div class="crumbs"><button class="btn sm" data-go="home">← ${t('all')}</button></div><div class="lhead"><span class="num">${n}</span><div><h1>${esc(l.t)}</h1><div class="zh muted">${l.zh}</div></div></div>`;
+  let body='';
+  if(S.tab==='learn'){
+    body=`<div class="goals"><b>${t('goals')}</b><ul>${l.goals.map(g=>`<li>${txt(g)}</li>`).join('')}</ul></div>`+
+      l.secs.map((s,i)=>`<section class="sec"><h2>${esc(s.h)}</h2><div class="prose">${proc(s.html)}</div>
+        <details class="zhbox" ${S.lang==='zh'?'open':''}><summary>${t('zhsum')}</summary><div class="zhsum zh">${ipaWrap(esc(s.zh))}</div></details>
+        ${s.demo?`<div class="demo" data-demo="${s.demo}" data-dx='${JSON.stringify(s.dx||{})}'></div>`:''}</section>`).join('')+
+      `<div class="next-nav"><button class="btn pri" data-go="${l.id}:practice">${t('toPractice')}</button>${navBtns(idx)}</div>`;
+  } else body=practiceList(l)+`<div class="next-nav"><span></span>${navBtns(idx)}</div>`;
+  return head+tabs+body;
+}
+function navBtns(idx){
+  const p=LESSONS[idx-1], n=LESSONS[idx+1];
+  return `<span style="display:flex;gap:.5rem;flex-wrap:wrap">${p?`<button class="btn" data-go="${p.id}">← ${t('prev')}</button>`:''}${n?`<button class="btn" data-go="${n.id}">${t('next')} →</button>`:''}</span>`;
+}
+
+/* ===================== DEMOS ===================== */
+function mountDemos(root){ $$('[data-demo]',root).forEach(el=>{ const fn=DEMOS[el.dataset.demo]; let dx={}; try{dx=JSON.parse(el.dataset.dx||'{}');}catch(e){} if(fn) fn(el,dx); }); }
+const sayBtn=(w,lg)=>`<button class="say" data-say="${esc(w)}" data-lg="${LANGS[lg].tts}">${esc(w)}${lg!=='en'?`<span class="lg">${LANGS[lg].n}</span>`:''}</button>`;
+const DEMOS={};
+
+DEMOS.spell=(el,dx)=>{
+  const W = dx.set==='trans'
+   ? ['sing:s:s i:ɪ ng:ŋ','finger:f:f i:ɪ ng:ŋ+ɡ er:ɚ','thin:th:θ i:ɪ n:n','then:th:ð e:ɛ n:n','cats:c:k a:æ t:t s:s','dogs:d:d o:ɑ g:ɡ s:z','buses:b:b u:ʌ s:s es:ɪ+z','wished:w:w i:ɪ sh:ʃ ed:t','loved:l:l o:ʌ v:v ed:d','wanted:w:w a:ɑ n:n t:t ed:ɪ+d','exam:e:ɪ x:ɡ+z a:æ m:m','cute:c:k u:j+u t:t e:','about:a:ə b:b ou:aʊ t:t']
+   : ['thought:th:θ ough:ɔ t:t','knight:kn:n igh:aɪ t:t','box:b:b o:ɑ x:k+s','phone:ph:f o:o n:n e:','through:th:θ r:ɹ ough:u','tough:t:t ou:ʌ gh:f','queen:qu:k+w ee:i n:n','sixth:s:s i:ɪ x:k+s th:θ','laughed:l:l augh:æ+f ed:t','psychology:ps:s y:aɪ ch:k o:ɑ l:l o:ə g:dʒ y:i'];
+  const words=W.map(s=>{const [w,...rest]=s.split(':'); const body=s.slice(w.length+1); return {w,ch:body.split(' ').map(c=>{const [l,snd]=c.split(':');return {l,s:snd?snd.split('+'):[]};})};});
+  el.innerHTML=`<h3>Letters and sounds <span class="muted zh small">字母與語音</span></h3><p class="how">Choose a word. Tap each chunk to reveal the sound(s) it spells, or reveal all.</p>
+   <div class="opts" id="sw"></div><div id="sb" style="margin-top:1rem"></div>`;
+  const sw=$('#sw',el), sb=$('#sb',el);
+  const show=i=>{
+    $$('.opt',sw).forEach((b,k)=>b.setAttribute('aria-pressed',k===i)); const w=words[i];
+    const nL=w.ch.reduce((a,c)=>a+c.l.length,0), nS=w.ch.reduce((a,c)=>a+c.s.length,0);
+    sb.innerHTML=`<div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:stretch">${w.ch.map((c,k)=>`<button class="mi" data-k="${k}" style="text-align:center;min-width:3.2rem"><div style="font-size:1.3rem;letter-spacing:.05em">${esc(c.l)}</div><div class="ipa" style="font-size:1.4rem;min-height:1.6em;visibility:hidden">${c.s.length?c.s.join(' '):'∅'}</div></button>`).join('')}</div>
+     <p style="margin-top:.8rem"><button class="btn sm" id="sall">Reveal all</button> <button class="say" data-say="${esc(w.w)}">${esc(w.w)}</button>
+     <span class="hidden" id="scount"> — ${nL} letters, <b>${nS} sounds</b>: <span class="ipa">[${w.ch.flatMap(c=>c.s).join('')}]</span></span></p>`;
+    $$('[data-k]',sb).forEach(b=>b.addEventListener('click',()=>{ b.lastElementChild.style.visibility='visible'; const c=w.ch[b.dataset.k]; if(c.s.length===1) playSym(c.s[0]); }));
+    $('#sall',sb).addEventListener('click',()=>{ $$('[data-k] .ipa',sb).forEach(x=>x.style.visibility='visible'); $('#scount',sb).classList.remove('hidden'); });
+  };
+  sw.innerHTML=words.map((w,i)=>`<button class="opt" data-i="${i}">${esc(w.w)}</button>`).join('');
+  $$('.opt',sw).forEach(b=>b.addEventListener('click',()=>show(+b.dataset.i))); show(0);
+};
+
+DEMOS.board=(el)=>{
+  const cons=EN_CONS.filter(s=>s!=='ʔ'), vows=EN_VOW.concat(['aɪ','aʊ','ɔɪ']);
+  const tile=s=>{const o=CBY[s]||VBY[s]||DIPH.find(d=>d.s===s); const w=(o.w.en||[])[0]||''; return `<button class="mi" data-b="${s}" data-w="${esc(w)}" style="text-align:center;min-width:4.4rem"><div class="ipa" style="font-size:1.6rem">${s}</div><div class="small muted">${esc(w)}</div></button>`;};
+  el.innerHTML=`<h3>English symbol board <span class="muted zh small">英語音標板</span></h3><p class="how">${t('played')}</p>
+   <b class="small muted">Consonants</b><div style="display:flex;flex-wrap:wrap;gap:.35rem;margin:.3rem 0 .8rem">${cons.map(tile).join('')}</div>
+   <b class="small muted">Vowels and diphthongs</b><div style="display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.3rem">${vows.map(tile).join('')}</div>`;
+  $$('[data-b]',el).forEach(b=>b.addEventListener('click',()=>{ const ms=playSym(b.dataset.b)||0; const w=b.dataset.w; if(w) setTimeout(()=>TTS.say(w,'en-US'),ms+150); }));
+};
+
+DEMOS.parts=(el)=>{
+  el.innerHTML=`<h3>Parts of the vocal tract <span class="muted zh small">聲道部位</span></h3><p class="how">Choose a part to find it on the diagram.</p>
+   <div class="demo-grid"><div class="tr"></div><div><div class="opts">${PARTS_INFO.map(p=>`<button class="opt" data-p="${p[0]}">${esc(p[1])}</button>`).join('')}</div><div class="result" style="display:block" aria-live="polite"><span class="muted">Nothing selected yet.</span></div></div></div>`;
+  const tr=new Tract($('.tr',el)); tr.set(Object.assign(NEUTRAL(),{flow:{o:1,n:1}}),false);
+  $$('[data-p]',el).forEach(b=>b.addEventListener('click',()=>{
+    $$('[data-p]',el).forEach(x=>x.setAttribute('aria-pressed',x===b)); const p=PARTS_INFO.find(x=>x[0]===b.dataset.p);
+    tr.highlight(p[0]);
+    $('.result',el).innerHTML=`<div class="desc">${esc(p[1])} <span class="zh">${p[2]}</span></div><div class="small muted">${p[3]==='active'?'Active articulator: it moves.':p[3]==='passive'?'Passive articulator: it stays still and is a target.':p[3]==='passive*'?'Usually treated as passive for place names, though it can be raised and lowered.':'Part of the airway.'}</div>`;
+  }));
+};
+
+DEMOS.velum=(el)=>{
+  el.innerHTML=`<h3>Oral [b] vs nasal [m] <span class="muted zh small">口音與鼻音</span></h3><p class="how">Same lips, same tongue — watch the velum and the airflow.</p>
+   <div class="demo-grid"><div class="tr"></div><div><div class="opts"><button class="symbtn" data-s="b">b</button><button class="symbtn" data-s="m">m</button><button class="symbtn" data-s="d">d</button><button class="symbtn" data-s="n">n</button><button class="symbtn" data-s="ɡ">ɡ</button><button class="symbtn" data-s="ŋ">ŋ</button></div><p class="cap" aria-live="polite" style="margin-top:.8rem"></p></div></div>`;
+  const tr=new Tract($('.tr',el));
+  $$('[data-s]',el).forEach(b=>b.addEventListener('click',()=>{ const s=b.dataset.s, c=CBY[s]; tr.showCons(s); playCons(s);
+    $('.cap',el).innerHTML=`<span class="ipa">[${s}]</span>: velum <b>${c.m==='nasal'?'lowered — air through the nose':'raised — air blocked from the nose'}</b>.`; }));
+};
+
+function isoFric(sym){ const c=CBY[sym]; const [ff,fq,fa]=FRIC[c.p]; return Synth.play([{d:.6,F:LOCUS[c.p],v:c.v?.25:0,m:c.v?.3:0,n:c.v?fa*.55:fa,nf:ff,nq:fq,r:.05}]); }
+DEMOS.voicing=(el)=>{
+  const pairs=[['s','z'],['f','v'],['θ','ð'],['ʃ','ʒ']];
+  el.innerHTML=`<h3>Switch voicing on and off <span class="muted zh small">切換聲帶振動</span></h3><p class="how">Pick a pair, then toggle voicing. The vocal folds close and vibrate for the voiced sound; the mouth stays the same.</p>
+   <div class="demo-grid"><div class="tr"></div><div>
+   <div class="ctlgroup"><b>Pair</b><div class="opts">${pairs.map((p,i)=>`<button class="opt" data-i="${i}">[${p[0]}] – [${p[1]}]</button>`).join('')}</div></div>
+   <div class="ctlgroup"><b>Vocal folds</b><div class="seg"><button data-v="0">voiceless — apart</button><button data-v="1">voiced — vibrating</button></div></div>
+   <div class="result"><div class="bigsym"></div><div><div class="desc"></div><div class="ex"></div></div></div><p class="small muted">Tip: with fingers on your throat, say the sound along with the demo.</p></div></div>`;
+  const tr=new Tract($('.tr',el)); let pi=0, v=0;
+  const upd=(sound=true)=>{ const s=pairs[pi][v]; const c=CBY[s];
+    $$('[data-i]',el).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===pi)); $$('[data-v]',el).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v));
+    tr.showCons(s); if(sound) isoFric(s);
+    $('.bigsym',el).textContent=s; $('.desc',el).textContent=cdesc(c); $('.ex',el).innerHTML=(c.w.en||[]).map(w=>sayBtn(w,'en')).join(''); };
+  $$('[data-i]',el).forEach(b=>b.addEventListener('click',()=>{pi=+b.dataset.i; upd();}));
+  $$('[data-v]',el).forEach(b=>b.addEventListener('click',()=>{v=+b.dataset.v; upd();}));
+  upd(false);
+};
+
+DEMOS.places=(el)=>{
+  const P=PLACE_ORDER.filter(p=>p!=='uvular');
+  el.innerHTML=`<h3>Places of articulation <span class="muted zh small">發音部位</span></h3><p class="how">Choose a place, then tap a sound made there.</p>
+   <div class="demo-grid"><div class="tr"></div><div><div class="opts">${P.map(p=>`<button class="opt" data-p="${p}">${PLACES[p][0]} <span class="zh small">${PLACES[p][1]}</span></button>`).join('')}</div>
+   <div class="result" style="display:block;margin-top:.8rem"><div class="desc"></div><div class="small muted art"></div><div class="tryrow syms"></div><div class="cap small" aria-live="polite"></div></div></div></div>`;
+  const tr=new Tract($('.tr',el));
+  const ART={bilabial:'lower lip + upper lip',labiodental:'lower lip + upper teeth',interdental:'tongue tip + upper teeth (between the teeth)',alveolar:'tongue tip or blade + alveolar ridge',postalveolar:'tongue blade + area behind the alveolar ridge',palatal:'tongue body + hard palate',velar:'tongue back + velum',glottal:'vocal folds'};
+  const showS=s=>{ tr.showCons(s); playCons(s); const c=CBY[s]; $('.cap',el).innerHTML=`<span class="ipa">[${s}]</span> ${esc(cdesc(c))} ${(c.w.en||[]).slice(0,1).map(w=>sayBtn(w,'en')).join('')}`; };
+  const pickP=p=>{ $$('[data-p]',el).forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));
+    const ss=CONS.filter(c=>c.w.en && (c.p===p || (c.p==='labial-velar'&&(p==='bilabial'||p==='velar')))).map(c=>c.s);
+    $('.desc',el).textContent=`${PLACES[p][0]} (${PLACES[p][1]})`; $('.art',el).textContent=ART[p];
+    $('.syms',el).innerHTML=ss.map(s=>`<button class="symbtn" data-s="${s}">${s}</button>`).join('');
+    $$('[data-s]',el).forEach(b=>b.addEventListener('click',()=>showS(b.dataset.s)));
+    const first=ss.find(s=>s!=='w')||ss[0]; tr.showCons(first); $('.cap',el).textContent='';
+  };
+  $$('[data-p]',el).forEach(b=>b.addEventListener('click',()=>pickP(b.dataset.p))); pickP('bilabial');
+};
+
+DEMOS.manners=(el)=>DEMOS.cons(el,{langs:['en','es','it','de','fr','ru'],fixedPlace:'alveolar',title:'Manners at one place: alveolar',zh:'同一部位（齒齦）的不同發音方法'});
+
+/* --- consonant explorer --- */
+const IMPOSSIBLE=(p,m,v)=>(p==='glottal'&&['nasal','trill','tap','lateral','approx'].includes(m))||(p==='glottal'&&m==='stop'&&v)||(['velar'].includes(p)&&['trill','tap'].includes(m))||(['bilabial','labiodental'].includes(p)&&m==='lateral');
+function findCons(v,p,m){ return CONS.find(c=>c.v===v&&c.m===m&&(c.p===p||(c.p==='labial-velar'&&(p==='bilabial'||p==='velar')&&m==='approx'))); }
+DEMOS.cons=(el,dx)=>{
+  const langs=dx.langs||['en']; let lang=dx.start||langs[0]; const fixed=dx.fixedPlace;
+  let st={v:0,p:fixed||'velar',m:'stop'};
+  const places=fixed?[fixed]:PLACE_ORDER;
+  el.innerHTML=`<h3>${esc(dx.title||'Consonant explorer')} <span class="muted zh small">${dx.zh||'子音探索'}</span></h3><p class="how">Choose voicing, ${fixed?'':'place and '}manner. The sound is played between two vowels, as [aCa].</p>
+   ${langs.length>1&&!fixed?`<div class="langs">${['all',...langs].map(l=>`<button class="opt" data-lang2="${l}">${l==='all'?'All':LANGS[l].n} <span class="zh small">${l==='all'?'全部':LANGS[l].zh}</span></button>`).join('')}</div>`:''}
+   <div class="demo-grid"><div class="tr"></div><div>
+    <div class="ctlgroup"><b>Voicing</b><div class="seg"><button data-cv="0">voiceless</button><button data-cv="1">voiced</button></div></div>
+    ${fixed?'':`<div class="ctlgroup"><b>Place</b><div class="opts">${places.map(p=>`<button class="opt" data-cp="${p}">${PLACES[p][0]}</button>`).join('')}</div></div>`}
+    <div class="ctlgroup"><b>Manner</b><div class="opts">${MANNER_ORDER.map(m=>`<button class="opt" data-cm="${m}">${MANNERS[m][0]}</button>`).join('')}</div></div>
+    <div class="result" aria-live="polite"><div class="bigsym"></div><div style="flex:1"><div class="desc"></div><div class="small zh muted dz"></div><div class="small nt"></div><div class="ex"></div></div></div>
+    <button class="btn pri sm hear">▶ Hear [aCa]</button>
+   </div></div>
+   ${fixed?'':`<div class="tablewrap" style="margin-top:1rem"><table class="ctab"><tr><th></th>${places.map(p=>`<th>${PLACES[p][0]}</th>`).join('')}</tr>${MANNER_ORDER.map(m=>`<tr><th style="text-align:left">${MANNERS[m][0]}</th>${places.map(p=>{
+     const ss=[0,1].map(v=>{const c=CONS.find(c=>c.v===v&&c.m===m&&c.p===p);return c?`<button class="cs" data-cs="${c.s}" title="${esc(cdesc(c))}">${c.s}</button>`:'<span class="cs" style="visibility:hidden">·</span>';}).join('');
+     const imp=IMPOSSIBLE(p,m,0)&&IMPOSSIBLE(p,m,1);
+     return `<td class="${imp?'imp':''}">${ss}</td>`;}).join('')}</tr>`).join('')}
+     <tr><th style="text-align:left">labial-velar</th><td colspan="${places.length}" style="text-align:left;padding-left:.6rem"><button class="cs" data-cs="w" title="voiced labial-velar approximant">w</button> <span class="small muted">rounded lips and raised tongue back at once</span></td></tr></table></div>`}`;
+  const tr=new Tract($('.tr',el));
+  const paint=(sound)=>{
+    $$('[data-cv]',el).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.cv===st.v));
+    $$('[data-cp]',el).forEach(b=>b.setAttribute('aria-pressed',b.dataset.cp===st.p));
+    $$('[data-cm]',el).forEach(b=>b.setAttribute('aria-pressed',b.dataset.cm===st.m));
+    $$('[data-lang2]',el).forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang2===lang));
+    $$('[data-cs]',el).forEach(b=>{const c=CBY[b.dataset.cs]; b.classList.toggle('dim',lang!=='all'&&!c.w[lang]); });
+    const c=findCons(st.v,st.p,st.m);
+    $$('[data-cs]',el).forEach(b=>b.classList.toggle('sel',!!c&&b.dataset.cs===c.s));
+    const hear=$('.hear',el);
+    if(c){
+      $('.bigsym',el).textContent=c.s; $('.desc',el).textContent=cdesc(c); $('.dz',el).textContent=cdescZh(c);
+      $('.nt',el).textContent=c.note||'';
+      const ls=(lang==='all'?Object.keys(c.w):[lang,...Object.keys(c.w).filter(l=>l!==lang)]).filter(l=>c.w[l]&&(langs.includes(l)));
+      $('.ex',el).innerHTML=ls.length?ls.flatMap(l=>c.w[l].slice(0,2).map(w=>sayBtn(w,l))).join(''):'<span class="small muted">No example in the six languages of this app.</span>';
+      tr.showCons(c.s); hear.disabled=false; hear.textContent=`▶ Hear [a${c.s}a]`; if(sound) playCons(c.s);
+    } else {
+      $('.bigsym',el).textContent='–'; $('.ex',el).innerHTML=''; $('.dz',el).textContent=''; hear.disabled=true; hear.textContent='▶ Hear [aCa]';
+      const imp=IMPOSSIBLE(st.p,st.m,st.v);
+      const other=findCons(1-st.v,st.p,st.m);
+      $('.desc',el).textContent=`${st.v?'voiced':'voiceless'} ${PLACES[st.p][0]} ${MANNERS[st.m][0]}`;
+      $('.nt',el).innerHTML=imp?'This combination is judged impossible: the articulators cannot do it.':other?`Not in our six languages. The ${other.v?'voiced':'voiceless'} version <button class="cs" data-jump="${other.s}">${other.s}</button> is.`:'No sound in the six languages of this app has this combination.';
+      $$('[data-jump]',el).forEach(b=>b.addEventListener('click',()=>{st.v=CBY[b.dataset.jump].v; paint(true);}));
+    }
+  };
+  $$('[data-cv]',el).forEach(b=>b.addEventListener('click',()=>{st.v=+b.dataset.cv; paint(true);}));
+  $$('[data-cp]',el).forEach(b=>b.addEventListener('click',()=>{st.p=b.dataset.cp; paint(true);}));
+  $$('[data-cm]',el).forEach(b=>b.addEventListener('click',()=>{st.m=b.dataset.cm; paint(true);}));
+  $$('[data-lang2]',el).forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang2; paint(false);}));
+  $$('[data-cs]',el).forEach(b=>b.addEventListener('click',()=>{const c=CBY[b.dataset.cs]; st={v:c.v,p:c.p==='labial-velar'?'bilabial':c.p,m:c.m}; paint(true);}));
+  $('.hear',el).addEventListener('click',()=>{const c=findCons(st.v,st.p,st.m); if(c){ tr.showCons(c.s); playCons(c.s);} });
+  if(fixed) st={v:0,p:fixed,m:'stop'};
+  paint(false);
+};
+
+/* --- vowel chart & explorer --- */
+const VX={top:34,bot:322,fx:70,bx:470,shift:140};
+function vxy(h,b){ const y=VX.top+(1-h)*(VX.bot-VX.top); const xf=VX.fx+(1-h)*VX.shift; return [xf+b*(VX.bx-xf),y]; }
+function vinv(x,y){ let h=1-(y-VX.top)/(VX.bot-VX.top); h=Math.max(0,Math.min(1,h)); const xf=VX.fx+(1-h)*VX.shift; let b=(x-xf)/(VX.bx-xf); b=Math.max(0,Math.min(1,b)); return [h,b]; }
+function vpos(v){ let [x,y]=vxy(v.h,v.b); if(v.b>.35&&v.b<.65) return [x,y]; x+= v.r?14:-14; if(v.nas) y+=0; return [x,y]; }
+DEMOS.vowels=(el,dx)=>vowelChart(el,dx,false);
+DEMOS.engvowels=(el)=>vowelChart(el,{langs:['en'],diph:true},true);
+function vowelChart(el,dx,fixedEn){
+  const langs=dx.langs||['en']; let lang=dx.start||langs[0]; let round=0, nas=0;
+  el.innerHTML=`<h3>${fixedEn?'American English vowels':'Vowel explorer'} <span class="muted zh small">${fixedEn?'美式英語母音':'母音探索'}</span></h3>
+   <p class="how">${fixedEn?'Click a vowel or a diphthong label.':'Press and drag inside the chart to hear and see a continuous vowel. Click a symbol to hear it and a word that contains it.'}</p>
+   ${langs.length>1?`<div class="langs">${['all',...langs].map(l=>`<button class="opt" data-vl="${l}">${l==='all'?'All':LANGS[l].n} <span class="zh small">${l==='all'?'全部':LANGS[l].zh}</span></button>`).join('')}</div>`:''}
+   <div class="demo-grid"><div class="tr"></div><div>
+    <svg class="vchart" viewBox="0 0 540 360" aria-label="Vowel quadrilateral"></svg>
+    ${fixedEn?'':`<div class="ctlgroup" style="margin-top:.4rem"><b>Lips</b><div class="seg"><button data-rd="0">spread</button><button data-rd="1">rounded</button></div>
+      ${langs.includes('fr')?` <span class="seg" style="margin-left:.5rem"><button data-ns="0">oral</button><button data-ns="1">nasal</button></span>`:''}</div>`}
+    <div class="result" aria-live="polite"><div class="bigsym">–</div><div style="flex:1"><div class="desc">${fixedEn?'Choose a vowel.':'Drag in the chart or choose a symbol.'}</div><div class="nt small"></div><div class="ex"></div></div></div>
+   </div></div>`;
+  const tr=new Tract($('.tr',el)); tr.showVowel(VBY['ə']);
+  const svg=$('.vchart',el);
+  const corner=[vxy(1,0),vxy(1,1),vxy(0,1),vxy(0,0)];
+  const lines=[.66,.33].map(h=>{const a=vxy(h,0),b=vxy(h,1);return `<line class="gl" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;}).join('')+(()=>{const a=vxy(1,.5),b=vxy(0,.5);return `<line class="gl" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;})();
+  const list=fixedEn?EN_VOW.map(s=>VBY[s]):VOW;
+  const lab=(l,s)=>`<text class="axis" ${l}>${s}</text>`;
+  let diph='';
+  if(dx.diph) diph=DIPH.slice(0,3).map((d,i)=>{const a=vpos(VBY[d.a]),z=vpos(VBY[d.z]); const off=[-6,8,-10][i];
+    return `<path class="diph" d="M${a[0]},${a[1]+off-12} Q${(a[0]+z[0])/2},${(a[1]+z[1])/2+20} ${z[0]+6},${z[1]+10}"/><text data-vs="${d.s}" x="${(a[0]+z[0])/2-10}" y="${(a[1]+z[1])/2+38}" style="font-size:18px;fill:var(--voice)">${d.s}</text>`;}).join('');
+  svg.innerHTML=`<defs><marker id="arw" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--voice)"/></marker></defs>
+    <polygon class="quad" points="${corner.map(p=>p.join(',')).join(' ')}"/>${lines}
+    ${lab('x="70" y="20"','front')}${lab('x="250" y="20"','central')}${lab('x="445" y="20"','back')}${lab('x="490" y="40"','high')}${lab('x="490" y="185"','mid')}${lab('x="490" y="328"','low')}
+    ${diph}${list.map(v=>{const [x,y]=vpos(v);return `<text data-vs="${v.s}" x="${x}" y="${y+8}" text-anchor="middle">${v.s}</text>`;}).join('')}
+    <circle class="cursor" r="8" cx="-20" cy="-20"/>`;
+  const cur=$('.cursor',svg);
+  const info=(v,o={})=>{ $('.bigsym',el).textContent=v.s; $('.desc',el).textContent=o.desc||(v.a?`diphthong: from [${v.a}] towards [${v.z}]`:vdesc(v,fixedEn||lang==='en')); $('.nt',el).textContent=o.nt!=null?o.nt:(v.note||'');
+    const ws=v.w; const ls=(lang==='all'?Object.keys(ws):[lang,...Object.keys(ws).filter(l=>l!==lang)]).filter(l=>ws[l]&&langs.includes(l));
+    $('.ex',el).innerHTML=o.noex?'':ls.flatMap(l=>ws[l].slice(0,2).map(w=>sayBtn(w,l))).join(''); };
+  const paint=()=>{
+    $$('[data-vl]',el).forEach(b=>b.setAttribute('aria-pressed',b.dataset.vl===lang));
+    $$('[data-rd]',el).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.rd===round));
+    $$('[data-ns]',el).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ns===nas));
+    $$('text[data-vs]',svg).forEach(tx=>{const v=VBY[tx.dataset.vs]; if(v) tx.classList.toggle('dim',lang!=='all'&&!v.w[lang]);});
+  };
+  $$('text[data-vs]',svg).forEach(tx=>tx.addEventListener('click',e=>{ e.stopPropagation(); const s=tx.dataset.vs; const v=VBY[s]||DIPH.find(d=>d.s===s);
+    if(VBY[s]){ tr.showVowel(v); const [x,y]=vpos(v); cur.setAttribute('cx',x); cur.setAttribute('cy',y); round=v.r; nas=v.nas; paint(); playVowel(s); info(v); }
+    else { tr.showVowel(VBY[v.a]); setTimeout(()=>tr.showVowel(VBY[v.z]),200); playVowel(s); info(v); } }));
+  $$('[data-vl]',el).forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.vl; paint();}));
+  $$('[data-rd]',el).forEach(b=>b.addEventListener('click',()=>{round=+b.dataset.rd; paint();}));
+  $$('[data-ns]',el).forEach(b=>b.addEventListener('click',()=>{nas=+b.dataset.ns; paint();}));
+  if(!fixedEn){
+    let drag=false;
+    const pt=e=>{const r=svg.getBoundingClientRect(); return [(e.clientX-r.left)*540/r.width,(e.clientY-r.top)*360/r.height];};
+    const near=(h,b)=>{let best=null,bd=9;(lang==='all'?VOW:VOW.filter(v=>v.w[lang]||lang==='all')).forEach(v=>{const d=(v.h-h)**2+(v.b-b)**2*1.4+(v.r!==round?.05:0)+(v.nas!==nas?.08:0); if(d<bd){bd=d;best=v;}}); return best;};
+    const upd=e=>{ const [x,y]=pt(e); const [h,b]=vinv(x,y); const [cx,cy]=vxy(h,b); cur.setAttribute('cx',cx); cur.setAttribute('cy',cy);
+      const F=vowelF(h,b,round); if(nas) F[0]+=40; Synth.moveHold(F,{nas}); tr.set(vowelCfg(h,b,round,nas),false);
+      const v=near(h,b); if(v) info(v,{desc:`${heightName(h)} ${backName(b)} ${round?'rounded':'unrounded'}${nas?' nasal':''} — closest symbol [${v.s}]`,nt:'',noex:true}); };
+    svg.addEventListener('pointerdown',e=>{ if(e.target.closest('text')) return; drag=true; svg.setPointerCapture(e.pointerId); const [x,y]=pt(e); const [h,b]=vinv(x,y); Synth.startHold(vowelF(h,b,round),{nas}); upd(e); });
+    svg.addEventListener('pointermove',e=>{ if(drag) upd(e); });
+    const end=()=>{ if(drag){ drag=false; Synth.stopHold(); } };
+    svg.addEventListener('pointerup',end); svg.addEventListener('pointercancel',end); svg.addEventListener('lostpointercapture',end);
+  }
+  paint();
+}
+
+DEMOS.round=(el)=>{
+  const pairs=[['i','y'],['e','ø'],['ɛ','œ']];
+  el.innerHTML=`<h3>From front unrounded to front rounded <span class="muted zh small">前展唇→前圓唇</span></h3><p class="how">Keep the tongue still and only round the lips.</p>
+   <div class="demo-grid"><div class="tr"></div><div><div class="opts">${pairs.map(([a,b])=>`<button class="symbtn" data-r="${a}">${a}</button><button class="symbtn" data-r="${b}">${b}</button><span style="width:.8rem"></span>`).join('')}</div>
+   <div class="result" style="margin-top:.8rem"><div class="bigsym">–</div><div><div class="desc"></div><div class="ex"></div></div></div></div></div>`;
+  const tr=new Tract($('.tr',el));
+  $$('[data-r]',el).forEach(b=>b.addEventListener('click',()=>{ const v=VBY[b.dataset.r]; $$('[data-r]',el).forEach(x=>x.setAttribute('aria-pressed',x===b)); tr.showVowel(v); playVowel(v.s);
+    $('.bigsym',el).textContent=v.s; $('.desc',el).textContent=vdesc(v,false);
+    $('.ex',el).innerHTML=Object.keys(v.w).filter(l=>l!=='en').flatMap(l=>v.w[l].slice(0,2).map(w=>sayBtn(w,l))).join('')+(v.s==='y'?`<button class="say" data-say="魚" data-lg="zh-TW">魚 yú<span class="lg">Mandarin</span></button>`:''); }));
+};
+
+DEMOS.stress=(el)=>{
+  const pairs=[['record','I bought a new record.','Please record the lecture.'],['permit','You need a permit.','We do not permit phones in class.'],['present','Thank you for the present.','She will present her paper today.'],['object','What is that object?','I object to that plan.'],['contract','Sign the contract.','Metal will contract in the cold.']];
+  el.innerHTML=`<h3>Stress and pitch <span class="muted zh small">重音與音高</span></h3><p class="how">Listen to each word as a noun and as a verb. Which syllable is louder and longer?</p>
+   <div class="tablewrap"><table class="review"><tr><th>Word</th><th>Noun</th><th>Verb</th></tr>${pairs.map(p=>`<tr><td><b>${p[0]}</b></td><td><button class="say" data-say="${esc(p[1])}">${esc(p[1])}</button></td><td><button class="say" data-say="${esc(p[2])}">${esc(p[2])}</button></td></tr>`).join('')}</table></div>
+   <h3 style="margin-top:1rem">Intonation vs tone</h3><div class="ex"><button class="say" data-say="You’re coming.">You’re coming. (falling)</button><button class="say" data-say="You’re coming?">You’re coming? (rising)</button></div>
+   <div class="ex" style="margin-top:.5rem">${[['媽','mā'],['麻','má'],['馬','mǎ'],['罵','mà']].map(([c,p])=>`<button class="say" data-say="${c}" data-lg="zh-TW">${c} ${p}<span class="lg">Mandarin</span></button>`).join('')}</div>`;
+};
+
+DEMOS.vot=(el)=>{
+  el.innerHTML=`<h3>Voice onset time <span class="muted zh small">嗓音起始時間</span></h3><p class="how">Move the slider, then play. The bar shows when voicing (amber) starts relative to the release (the line).</p>
+   <input type="range" class="vot" min="-100" max="100" step="5" value="60" aria-label="Voice onset time in milliseconds">
+   <svg class="votbar" viewBox="0 0 600 90"></svg>
+   <div class="result"><div class="bigsym"></div><div><div class="desc"></div><div class="small muted nt"></div></div></div>
+   <button class="btn pri sm play">▶ Play</button> <span class="ex" style="display:inline-flex">${sayBtn('pin','en')}${sayBtn('bin','en')}${sayBtn('padre','es')}${sayBtn('vino','es')}</span>`;
+  const r=$('.vot',el), svg=$('.votbar',el);
+  const draw=()=>{ const v=+r.value; const X=ms=>300+ms*2;
+    let cat,sym,nt;
+    if(v<-15){sym='b';cat=`${v} ms: voicing starts before the release (prevoiced).`;nt='Spanish, French and Italian /b/; English speakers rarely do this.';}
+    else if(v<=25){sym='p / b';cat=`${v} ms: short lag, unaspirated.`;nt='English hears this as /b/; Spanish, French and Mandarin ㄅ treat it as /p/.';}
+    else {sym='pʰ';cat=`${v} ms: long lag, aspirated.`;nt='English /p/ at the start of a stressed syllable; Mandarin ㄆ.';}
+    $('.bigsym',el).textContent=sym; $('.desc',el).textContent=cat; $('.nt',el).textContent=nt;
+    svg.innerHTML=`<rect x="40" y="30" width="${X(0)-40}" height="24" fill="var(--panel2)" stroke="var(--line)"/><text x="40" y="22" font-size="13" fill="var(--muted)">closure</text>
+     <line x1="${X(0)}" y1="14" x2="${X(0)}" y2="70" stroke="var(--ink)" stroke-width="2"/><text x="${X(0)+4}" y="84" font-size="13" fill="var(--muted)">release</text>
+     ${v>0?`<rect x="${X(0)}" y="30" width="${v*2}" height="24" fill="var(--air)" opacity=".35"/><text x="${X(0)+4}" y="22" font-size="13" fill="var(--air)">aspiration</text>`:''}
+     <rect x="${X(Math.min(v,100))}" y="34" width="${560-X(Math.min(v,100))}" height="16" fill="var(--voice)" opacity=".85"/><text x="${Math.max(X(v),300)+70}" y="84" font-size="13" fill="var(--voice)">voicing</text>`;
+  };
+  r.addEventListener('input',draw); $('.play',el).addEventListener('click',()=>playVOT(+r.value)); draw();
+};
+
+/* ===================== GENERATED ITEMS ===================== */
+function consPool(p){ if(p==='en') return CONS.filter(c=>c.w.en); if(p==='euonly') return CONS.filter(c=>!c.w.en&&Object.keys(c.w).length); return CONS.filter(c=>Object.keys(c.w).length); }
+function vowPool(p){ if(p==='en') return EN_VOW.map(s=>VBY[s]); if(p==='euonly') return VOW.filter(v=>!v.w.en&&v.s!=='ʏ'); return VOW.filter(v=>v.s!=='ʏ'); }
+const featDiff=(a,b)=>(a.v!==b.v)+(a.p!==b.p)+(a.m!==b.m);
+function distract(c,pool,n=3){
+  const all=CONS.filter(x=>x.s!==c.s&&cdesc(x)!==cdesc(c));
+  const near=shuffle(all.filter(x=>featDiff(x,c)===1&&(pool.includes(x)||Object.keys(x.w).length)));
+  const rest=shuffle(all.filter(x=>!near.includes(x)&&pool.includes(x)));
+  const out=[]; for(const x of near.concat(rest)){ if(out.length>=n) break; if(!out.some(o=>cdesc(o)===cdesc(x))) out.push(x); } return out;
+}
+function genItems(g){
+  const out=[]; const used=new Set();
+  const cp=consPool(g.pool), vp=vowPool(g.pool);
+  const take=(arr)=>{ for(let k=0;k<30;k++){ const x=pick(arr); if(!used.has(x.s)){ used.add(x.s); return x; } } return pick(arr); };
+  const one=kind=>{
+    if(kind==='sym2desc'){ const c=take(cp); const d=distract(c,cp); const w=Object.entries(c.w)[0];
+      return M(`Which description fits [${c.s}]?`,[cdesc(c),...d.map(cdesc)],`[${c.s}] is a ${cdesc(c)} (${cdescZh(c)}).`,w?{sayL:[w[1][0],w[0]]}:{}); }
+    if(kind==='desc2sym'){ const c=take(cp); const d=distract(c,cp);
+      return M(`Which symbol stands for a ${cdesc(c)}?`,[`[${c.s}]`,...d.map(x=>`[${x.s}]`)],`[${c.s}]: ${cdesc(c)} (${cdescZh(c)}).`); }
+    if(kind==='vdesc'){ const lf=g.pool==='en'; let v=take(vp); const D=x=>vdesc(x,lf);
+      const others=shuffle(VOW.filter(x=>x.s!==v.s&&D(x)!==D(v)&&(vp.includes(x)||EN_VOW.includes(x.s))));
+      const opts=[]; for(const x of others){ if(opts.length>=3) break; if(!opts.includes(D(x))) opts.push(D(x)); }
+      const w=Object.entries(v.w).find(([l])=>lf?l==='en':l!=='en')||Object.entries(v.w)[0];
+      return M(`Which description fits the vowel [${v.s}]?`,[D(v),...opts],`[${v.s}] is ${D(v)}${w?`, as in ${w[1][0]}`:''}.`,w?{sayL:[w[1][0],w[0]]}:{}); }
+    if(kind==='odd'){
+      for(let tries=0;tries<80;tries++){
+        const f=pick(['v','p','m']); const val=pick(cp)[f]; const grp=shuffle(cp.filter(c=>c[f]===val)); if(grp.length<3) continue;
+        const three=grp.slice(0,3); const odd=pick(cp.filter(c=>c[f]!==val)); const four=[...three,odd];
+        let amb=false; ['v','p','m'].forEach(f2=>{ four.forEach(x=>{ const restX=four.filter(y=>y!==x); if(x!==odd&&restX.every(y=>y[f2]===restX[0][f2])&&x[f2]!==restX[0][f2]) amb=true; }); });
+        if(amb) continue;
+        const name=f==='v'?(val?'voiced':'voiceless'):f==='p'?PLACES[val][0]:MANNERS[val][0];
+        const oname=f==='v'?(odd.v?'voiced':'voiceless'):f==='p'?PLACES[odd.p][0]:MANNERS[odd.m][0];
+        return M(`Which sound does not belong with the others? ${shuffle(four).map(x=>`[${x.s}]`).join(' ')}`,[`[${odd.s}]`,...three.map(x=>`[${x.s}]`)],`The others are all ${name}; [${odd.s}] is ${oname}.`);
+      }
+    }
+    return one('sym2desc');
+  };
+  for(let i=0;i<g.n;i++){
+    const kind=g.gen==='mixed'?['sym2desc','desc2sym','vdesc','odd','sym2desc','vdesc','desc2sym','odd','sym2desc','vdesc'][i%10]:g.gen;
+    out.push(Object.assign(one(kind),{gen:true}));
+  }
+  return out;
+}
+function expandSet(set){ return set.items.flatMap(it=>it.type==='gen'?genItems(it):[it]); }
+
+/* ===================== PRACTICE LIST ===================== */
+function practiceList(l){
+  return `<p class="muted">Three sets of increasing difficulty. You get two tries on each item; a correct second try earns half a point. You may repeat a set: your best score is kept and every try is logged.</p>
+  <div class="sets">${l.sets.map((s,i)=>{const k=l.id+'-'+i, b=S.user.best[k], tr=S.user.tries[k]||0; const n=expandSet(s).length;
+   return `<div class="setcard"><span class="stars" aria-label="difficulty ${s.st} of 3">${'★'.repeat(s.st)}${'☆'.repeat(3-s.st)}</span><h3>${esc(s.n)}</h3><span class="zh muted small">${s.zh}</span>
+    <span class="sc">${n} ${t('items')} — ${b==null?t('notYet'):`${t('best')} ${b}% (${tr} ${t('tries')})`}</span>
+    <button class="btn ${b==null?'pri':''}" data-q="${i}">${b==null?t('startSet'):t('retry')}</button></div>`;}).join('')}</div>`;
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-q]'); if(!b||S.view!=='lesson') return; startQuiz(S.lid,+b.dataset.q); });
+
+/* ===================== QUIZ ===================== */
+function startQuiz(lid,si){
+  const l=LBY[lid], set=l.sets[si];
+  const items=expandSet(set).map(it=>{ const x=Object.assign({},it); if(x.type==='mc'){ x.order=shuffle(x.o.map((_,i)=>i)); } if(x.type==='match'){ x.right=shuffle(x.m.map((_,i)=>i)); x.left=shuffle(x.m.map((_,i)=>i)); } return x; });
+  S.quiz={lid,si,items,i:0,res:[],t0:Date.now(),tries:0,done:false,miss:0,picked:null,locked:false};
+  S.view='quiz'; S.enter=S.enter||Date.now(); render();
+}
+function plain(s){return String(s).replace(/\s+/g,' ').trim();}
+function quizView(){
+  const Q=S.quiz, l=LBY[Q.lid], set=l.sets[Q.si];
+  const head=`<div class="crumbs"><button class="btn sm" data-go="${l.id}:practice">← ${esc(l.t)}</button><span class="stars">${'★'.repeat(set.st)}</span><b>${esc(set.n)}</b><span class="zh muted small">${set.zh}</span></div>`;
+  if(Q.done) return head+resultsView();
+  const it=Q.items[Q.i];
+  return head+`<div class="quiz"><div class="small muted">${Q.i+1} / ${Q.items.length}</div><div class="bar"><i style="width:${Q.i/Q.items.length*100}%"></i></div><div class="qcard" id="qc"></div></div>`;
+}
+function audioBtn(it){
+  if(it.say) return `<button class="say" data-say="${esc(it.say)}">${t('listen')}</button>`;
+  if(it.sayL) return `<button class="say" data-say="${esc(it.sayL[0])}" data-lg="${LANGS[it.sayL[1]].tts}">${t('listen')}<span class="lg">${LANGS[it.sayL[1]].n}</span></button>`;
+  return '';
+}
+function mountQuiz(){
+  const Q=S.quiz; if(Q.done){ bindResults(); return; }
+  const it=Q.items[Q.i], qc=$('#qc'); Q.tries=0; Q.miss=0; Q.picked=null; Q.locked=false; Q.matched=new Set(); Q.first=null;
+  let fig=''; if(it.fig) fig=`<div class="fig" id="qfig"></div>`;
+  const qtext=`<p class="qtext">${txt(it.q)}</p>`;
+  const foot=`<div class="fb" id="fb" aria-live="polite"></div><div class="qfoot"><span>${audioBtn(it)}</span><button class="btn pri hidden" id="nextB">${Q.i===Q.items.length-1?t('finish'):t('nextQ')}</button></div>`;
+  if(it.type==='mc'){
+    qc.innerHTML=fig+qtext+`<div class="choices">${it.order.map(k=>`<button class="choice" data-k="${k}">${txt(it.o[k])}</button>`).join('')}</div>`+foot;
+    $$('.choice',qc).forEach(b=>b.addEventListener('click',()=>answerMC(+b.dataset.k,b)));
+  } else if(it.type==='fill'){
+    const ipa=!!it.ipa;
+    qc.innerHTML=fig+qtext+`<div class="fillrow"><input id="fin" class="${ipa?'ipa-in':''}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"><button class="btn pri" id="chk">${t('check')}</button></div>${ipa?ipaKbd():''}`+foot;
+    const inp=$('#fin'); inp.focus();
+    $('#chk').addEventListener('click',answerFill); inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); if(Q.locked) $('#nextB').click(); else answerFill(); } });
+    $$('[data-k2]',qc).forEach(b=>b.addEventListener('click',()=>{ const s=b.dataset.k2; const p=inp.selectionStart??inp.value.length; inp.value=inp.value.slice(0,p)+s+inp.value.slice(inp.selectionEnd??p); inp.focus(); inp.selectionStart=inp.selectionEnd=p+s.length; }));
+  } else if(it.type==='match'){
+    qc.innerHTML=qtext+`<p class="small muted">${t('matchHow')}</p><div class="match"><div class="mcol">${it.left.map(k=>`<button class="mi" data-l="${k}">${txt(it.m[k][0])}</button>`).join('')}</div><div class="mcol">${it.right.map(k=>`<button class="mi" data-r="${k}">${txt(it.m[k][1])}</button>`).join('')}</div></div>`+foot;
+    $$('[data-l]',qc).forEach(b=>b.addEventListener('click',()=>{ if(b.classList.contains('done')) return; $$('[data-l]',qc).forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); Q.picked=+b.dataset.l; }));
+    $$('[data-r]',qc).forEach(b=>b.addEventListener('click',()=>answerMatch(+b.dataset.r,b)));
+  }
+  if(it.fig){ const tr=new Tract($('#qfig')); const f=it.fig; let cfg;
+    if(f.hl){ cfg=Object.assign(NEUTRAL(),{flow:{o:0,n:0},hl:f.hl}); } else if(f.c){ cfg=consCfg(f.c); cfg.note=''; } else if(f.v){ const v=VBY[f.v]; cfg=vowelCfg(v.h,v.b,v.r,v.nas); }
+    tr.set(cfg,false); }
+  $('#nextB').addEventListener('click',nextItem);
+  qc.insertAdjacentHTML('beforeend',reportHTML());
+  mountReport(qc,{qid:qidOf(Q),prompt:plain(it.q),response:'',attempt:attemptOf(Q)});
+}
+function ipaKbd(){
+  const rows=[['p','b','t','d','k','ɡ','ʔ','f','v','θ','ð','s','z','ʃ','ʒ','h','x','ç','ʁ','tʃ','dʒ','ts','m','n','ŋ','ɲ','l','ɹ','r','ɾ','j','w','ʎ','ɥ','β','ɣ'],
+    ['i','ɪ','e','ɛ','æ','a','ɑ','ɒ','ɔ','o','ʊ','u','ʌ','ə','ɚ','ɝ','y','ʏ','ø','œ','ɨ','aɪ','aʊ','ɔɪ'],['ˈ','ˌ','ː','ʰ','\u0303','\u0329','ʲ','ɫ']];
+  return `<div class="kbd" aria-label="IPA keyboard">${rows.map(r=>r.map(s=>`<button type="button" data-k2="${s}" title="${s}">${s.length===1&&/[\u0300-\u036f]/.test(s)?'◌'+s:s}</button>`).join('')).join('<span class="sep"></span>')}</div>`;
+}
+function fbShow(cls,html){ const fb=$('#fb'); fb.className='fb show '+cls; fb.innerHTML=html; }
+function finishItem(pts,max,resp,ans){
+  const Q=S.quiz, it=Q.items[Q.i]; Q.locked=true;
+  Q.res.push({n:Q.i+1,type:it.type,q:plain(it.q),resp,ans,pts,max});
+  record(Q,it,resp,ans,pts>=max);
+  const nb=$('#nextB'); nb.classList.remove('hidden'); nb.focus();
+}
+function answerMC(k,btn){
+  const Q=S.quiz, it=Q.items[Q.i]; if(Q.locked) return; Q.tries++;
+  const two=it.o.length>2;
+  if(k===0){ btn.classList.add('ok'); $$('.choice').forEach(b=>b.disabled=true);
+    fbShow('ok',`<b>${Q.tries===1?t('correct'):t('half')}</b> ${txt(it.e||'')}`); finishItem(Q.tries===1?1:.5,1,plain(it.o[k]),plain(it.o[0])); return; }
+  btn.classList.add('no'); btn.disabled=true; Q.first=Q.first||plain(it.o[k]);
+  if(Q.tries<2&&two){ fbShow('try',t('tryAgain')); return; }
+  $$('.choice').forEach(b=>{ b.disabled=true; if(+b.dataset.k===0) b.classList.add('ok'); });
+  fbShow('no',`<b>${t('wrong')}</b> ${txt(it.o[0])}. ${txt(it.e||'')}`); finishItem(0,1,(Q.first&&Q.first!==plain(it.o[k])?Q.first+' / ':'')+plain(it.o[k]),plain(it.o[0]));
+  Q.first=null;
+}
+const NUMW={zero:'0',one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',ten:'10'};
+function normPlain(s){ s=s.normalize('NFC').toLowerCase().trim().replace(/[.。!]+$/,'').replace(/\s+/g,' '); return NUMW[s]||s; }
+function normIPA(s,mode){
+  s=s.normalize('NFC').replace(/[\[\]\/\s.ˈˌ'’]/g,'').replace(/ʧ/g,'tʃ').replace(/ʤ/g,'dʒ').replace(/g/g,'ɡ').replace(/:/g,'ː').replace(/͡|‿/g,'');
+  if(mode==='en'||mode==='narrow'){
+    s=s.replace(/ɹ̩|ɝ|ɚ|ɜɹ|ʌɹ/g,'əɹ').replace(/ɜ/g,'ə').replace(/r/g,'ɹ').replace(/eɪ/g,'e').replace(/oʊ/g,'o').replace(/əʊ/g,'o').replace(/ɒ/g,'ɑ');
+    if(mode==='en') s=s.replace(/ː/g,'');
+  }
+  return s;
+}
+function fillOK(it,v){
+  if(it.ipa){ const mode=it.ipa===1||it.ipa==='strict'?'strict':it.ipa; const nv=normIPA(v,mode); return it.a.some(a=>normIPA(a,mode)===nv); }
+  const nv=normPlain(v); return it.a.some(a=>normPlain(a)===nv);
+}
+function answerFill(){
+  const Q=S.quiz, it=Q.items[Q.i]; if(Q.locked) return; const inp=$('#fin'); const v=inp.value.trim(); if(!v){ inp.focus(); return; }
+  Q.tries++;
+  if(fillOK(it,v)){ inp.style.borderColor='var(--ok)'; inp.readOnly=true; fbShow('ok',`<b>${Q.tries===1?t('correct'):t('half')}</b> ${txt(it.e||'')}`); finishItem(Q.tries===1?1:.5,1,v,it.a[0]); return; }
+  if(Q.tries<2){ Q.first=v; inp.style.borderColor='var(--bad)'; fbShow('try',t('tryAgain')+(it.ipa?' <span class="small">Check each sound — and remember that spelling can mislead.</span>':'')); inp.select(); return; }
+  inp.readOnly=true; inp.style.borderColor='var(--bad)';
+  const shown=it.ipa?`<span class="ipa">[${esc(it.a[0])}]</span>`:esc(it.a[0]);
+  fbShow('no',`<b>${t('wrong')}</b> ${shown}. ${txt(it.e||'')}`); finishItem(0,1,Q.first+' / '+v,it.a[0]); Q.first=null;
+}
+function answerMatch(r,btn){
+  const Q=S.quiz, it=Q.items[Q.i]; if(Q.locked||btn.classList.contains('done')) return;
+  if(Q.picked==null){ btn.classList.add('shake'); setTimeout(()=>btn.classList.remove('shake'),400); return; }
+  const lb=$(`[data-l="${Q.picked}"]`);
+  if(r===Q.picked){ [lb,btn].forEach(x=>{x.classList.remove('sel'); x.classList.add('done','choice','ok'); x.disabled=true;}); Q.matched.add(r); Q.picked=null;
+    if(Q.matched.size===it.m.length){ const n=it.m.length, pts=Math.max(0,n-Q.miss);
+      fbShow(Q.miss?'try':'ok',`<b>${pts}/${n}</b> — ${Q.miss} wrong ${Q.miss===1?'match':'matches'} before finishing. ${txt(it.e||'')}`); finishItem(pts,n,`${Q.miss} mismatches`,'all pairs'); } }
+  else { Q.miss++; (Q.wrongs=Q.wrongs||[]).push(`${plain(it.m[Q.picked][0])}→${plain(it.m[r][1])}`); [lb,btn].forEach(x=>{x.classList.add('shake'); setTimeout(()=>x.classList.remove('shake'),400);}); }
+}
+function nextItem(){
+  const Q=S.quiz; if(Q.i<Q.items.length-1){ Q.i++; render(); return; }
+  Q.done=true; recordAttempt(); render();
+}
+function recordAttempt(){
+  const Q=S.quiz, u=S.user, k=Q.lid+'-'+Q.si;
+  const pts=Q.res.reduce((a,r)=>a+r.pts,0), max=Q.res.reduce((a,r)=>a+r.max,0), pct=max?Math.round(pts/max*100):0;
+  u.tries[k]=(u.tries[k]||0)+1; u.best[k]=Math.max(u.best[k]??-1,pct);
+  u.attempts.push({t:new Date().toISOString(),l:Q.lid,s:Q.si,try:u.tries[k],pts,max,pct,sec:Math.round((Date.now()-Q.t0)/1000),items:Q.res});
+  Q.pct=pct; Q.pts=pts; Q.max=max; saveUser();
+}
+function resultsView(){
+  const Q=S.quiz, l=LBY[Q.lid];
+  const msg=Q.pct>=90?'Excellent — you have this.':Q.pct>=70?'Good work. Look over the items you missed.':Q.pct>=50?'Getting there. Re-read the lesson section, then try again.':'Go back to the Learn tab and the demos, then try again.';
+  return `<div class="quiz"><div class="qcard"><h2>${t('score')}: ${Q.pts}/${Q.max} (${Q.pct}%)</h2><p>${msg}</p>
+   <div class="qfoot" style="justify-content:flex-start"><button class="btn pri" id="again">${t('retry')}</button><button class="btn" data-go="${l.id}:practice">${t('backSets')}</button>${Q.si<2?`<button class="btn" id="nset">${t('nextSet')} →</button>`:''}<button class="btn" data-act="log">${t('myLog')}</button></div></div>
+   <h3 style="margin-top:1.2rem">${t('review')}</h3><div class="tablewrap"><table class="review"><tr><th>#</th><th>Item</th><th>${t('yourAns')}</th><th>${t('ans')}</th><th></th></tr>
+   ${Q.res.map(r=>`<tr><td>${r.n}</td><td>${txt(r.q)}</td><td>${txt(r.resp)}</td><td>${txt(r.ans)}</td><td><span class="tag ${r.pts>=r.max?'ok':r.pts>0?'half':'no'}">${r.pts}/${r.max}</span></td></tr>`).join('')}</table></div></div>`;
+}
+function bindResults(){ const Q=S.quiz; $('#again')&&$('#again').addEventListener('click',()=>startQuiz(Q.lid,Q.si)); $('#nset')&&$('#nset').addEventListener('click',()=>startQuiz(Q.lid,Q.si+1)); }
+
+/* ===================== GRADE SHEET: 作答記錄、回報、My answers ===================== */
+/* 每章一份 Sheet，build_site.py 把 __ENDPOINT__ 換成這一章的 Apps Script 網址；沒換就只存在本機。
+   每題答完（第二次機會用完或答對）送一筆：qid = 課-組-題號（L05-2-03），level = 課號，correct = 第一次就答對才算 1，
+   reasoning 欄放「完整題目 --- 標準答案」（這頁沒有推理欄位）。題目是隨機生成的，history 只回傳 reasoning，所以題目要放在這裡。
+   四頁共用的回報／上傳佇列邏輯，改的時候四頁一起改。 */
+const ENDPOINT = "__ENDPOINT__";
+const QUIZ_ID = "ch03_phonetics";
+const ONLINE = /^https:\/\//.test(ENDPOINT);
+const QKEY = `ling_queue_${QUIZ_ID}`, DLKEY = `ling_deadletter_${QUIZ_ID}`;
+const pad2 = n => String(n).padStart(2,'0');
+const attemptOf = Q => (S.user.tries[Q.lid+'-'+Q.si]||0)+1;
+const qidOf = Q => `${Q.lid}-${Q.si+1}-${pad2(Q.i+1)}`;
+let seq = 0, flushing = false, misconfig = false;
+function record(Q,it,resp,ans,ok){
+  if(!ONLINE||!S.user) return;
+  const t0=Date.now(), qid=qidOf(Q), at=attemptOf(Q);
+  const p={event_id:`${S.user.id}|${QUIZ_ID}|${qid}|${at}|${t0}-${seq++}`, client_time:new Date(t0).toISOString(), quiz:QUIZ_ID,
+    student_id:S.user.id, name:S.user.name||'', part:'L', level:lessonNum(Q.lid), qid, prompt:plain(it.q).slice(0,120),
+    response:String(resp).slice(0,300), correct:ok?1:0, attempt:at, reasoning:plain(it.q).slice(0,400)+'\n---\nKey: '+String(ans).slice(0,200)};
+  const q=LS.get(QKEY,[]); q.push(p); LS.set(QKEY,q); flush();
+}
+function jsonp(p,ms=15000){
+  return new Promise((res,rej)=>{
+    const cb='cb_'+Math.random().toString(36).slice(2), sc=document.createElement('script');
+    const tm=setTimeout(()=>{cleanup();rej({server:false,error:'timeout'});},ms);
+    function cleanup(){clearTimeout(tm);delete window[cb];sc.remove();}
+    window[cb]=r=>{cleanup(); if(r&&r.ok) res(r); else rej({server:!(r&&r.retry),error:(r&&r.error)||'rejected'});};
+    sc.onerror=()=>{cleanup();rej({server:false,error:'network'});};
+    sc.src=ENDPOINT+'?callback='+cb+'&data='+encodeURIComponent(JSON.stringify(p));
+    document.body.appendChild(sc);
+  });
+}
+async function flush(){
+  if(!ONLINE||flushing) return;
+  flushing=true; renderSync();
+  let q=LS.get(QKEY,[]);
+  while(q.length){
+    const sent=q[0];
+    try{ await jsonp(sent); misconfig=false; }
+    catch(e){
+      if(e&&e.error==='unknown quiz'){ misconfig=true; break; }
+      if(e&&e.server){ const dl=LS.get(DLKEY,[]); dl.push({payload:sent,error:e.error}); LS.set(DLKEY,dl); }
+      else break;
+    }
+    q=LS.get(QKEY,[]).filter(x=>x.event_id!==sent.event_id); LS.set(QKEY,q);
+  }
+  flushing=false; renderSync();
+}
+function renderSync(){
+  const el=document.getElementById('sync'); if(!el) return;
+  if(!ONLINE){ el.innerHTML='<span style="color:var(--voice)">Saved on this device only</span>'; return; }
+  const n=LS.get(QKEY,[]).length, dl=LS.get(DLKEY,[]).length;
+  let h=misconfig?`<span style="color:var(--voice)">The grade sheet is not ready yet. Your ${n} answer(s) are kept on this device. Please tell your TA.</span>`
+    :n?`<span style="color:var(--voice)">Uploading, ${n} left</span>`:'<span style="color:var(--ok)">Answers recorded</span>';
+  if(dl) h+=` <span style="color:var(--voice)">${dl} answer(s) were not accepted. Please tell your TA.</span>`;
+  el.innerHTML=h;
+}
+const RPKEY=()=>`ling_reported_${QUIZ_ID}_${S.user.id}`;
+const reportHTML=()=>ONLINE?'<div class="report" data-report></div>':'';
+function mountReport(root,info){   // info: {qid, prompt, response, attempt}
+  const box=root.querySelector('[data-report]'); if(!box||!S.user) return;
+  const sent=LS.get(RPKEY(),{})[info.qid];
+  box.innerHTML=`${sent?'<p class="hint">Thanks. Your TA will check this question.</p>':''}<button class="linkbtn" data-open>${sent?'Report another problem':'Something wrong with this question? Tell your TA'}</button>`;
+  box.querySelector('[data-open]').onclick=()=>{
+    box.innerHTML=`<div><label class="field"><span style="font-weight:400">What is wrong? For example, a typo, an unclear question, or an answer you think is marked wrong.</span><textarea id="rnote" rows="3" maxlength="500"></textarea></label>
+      <div class="qfoot" style="justify-content:flex-start"><button class="btn" data-cancel>Cancel</button><button class="btn pri" data-send>Send to TA</button></div></div>`;
+    const note=box.querySelector('#rnote'), send=box.querySelector('[data-send]');
+    note.focus();
+    box.querySelector('[data-cancel]').onclick=()=>mountReport(root,info);
+    send.onclick=async()=>{
+      const n=note.value.trim(); if(!n){ note.focus(); return; }
+      send.disabled=true; send.textContent='Sending…';
+      const p={action:'report',event_id:`${S.user.id}|${QUIZ_ID}|${info.qid}|report|${Date.now()}`,quiz:QUIZ_ID,student_id:S.user.id,name:S.user.name||'',
+        qid:info.qid,attempt:info.attempt||'',prompt:String(info.prompt||'').slice(0,200),response:String(info.response||'').slice(0,200),note:n};
+      try{ await jsonp(p); const r=LS.get(RPKEY(),{}); r[info.qid]=(r[info.qid]||0)+1; LS.set(RPKEY(),r); mountReport(root,info); }
+      catch(e){ send.disabled=false; send.textContent="Couldn't send. Try again"; }
+    };
+  };
+}
+function modal(html){ const m=document.createElement('div'); m.className='modal'; m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(m);
+  m.addEventListener('click',e=>{ if(e.target===m||e.target.closest('[data-close]')) m.remove(); }); document.addEventListener('keydown',function k(e){ if(e.key==='Escape'){ m.remove(); document.removeEventListener('keydown',k);} }); return m; }
+async function showHistory(){
+  const m=modal(`<div class="mhead"><h2>My answers</h2><button class="btn sm" data-close>✕</button></div><p class="small muted" id="hstat">${ONLINE?'Loading your answers…':'Answers are only saved on the live site.'}</p><div id="hlist"></div>`);
+  if(!ONLINE) return;
+  let rows;
+  try{ rows=(await jsonp({action:'history',quiz:QUIZ_ID,student_id:S.user.id},30000)).rows||[]; }
+  catch(e){ $('#hstat',m).textContent="Couldn't load your answers. Check your connection and try again."; return; }
+  const by={};
+  rows.forEach(r=>{ const x=/^(L\d+)-(\d)-(\d+)$/.exec(r.qid); if(!x) return; const parts=String(r.reasoning||'').split('\n---\nKey: '); r.q=parts[0]; r.key=parts[1]||''; const k=x[1]+'-'+x[2]; (by[k]=by[k]||[]).push(Object.assign({lid:x[1],si:+x[2],n:+x[3]},r)); });
+  const ks=Object.keys(by).sort();
+  const pending=LS.get(QKEY,[]).length;
+  $('#hstat',m).textContent=(ks.length?'Your answers from the grade sheet, one table per practice set. Only your first try at each item counts as correct.':'No answers recorded yet for this student ID.')
+    +(pending?` ${pending} answer(s) from this device are still uploading.`:'');
+  $('#hlist',m).innerHTML=ks.map(k=>{ const a=by[k], l=LBY[a[0].lid]; const tries={}; a.forEach(r=>{ tries[r.attempt]=1; });
+    return `<h3 style="margin:1rem 0 .3rem">${lessonNum(l.id)}. ${esc(l.t)} <span class="small muted">· set ${a[0].si}</span></h3><div class="tablewrap"><table class="review"><tr><th>Try</th><th>#</th><th>Item</th><th>Your answer</th><th>Key</th><th></th></tr>
+    ${a.map(r=>`<tr><td>${esc(r.attempt)}</td><td>${r.n}</td><td>${txt(r.q||'')}</td><td>${txt(r.response||'')}</td><td>${r.correct===1?'':txt(r.key||'')}</td><td><span class="tag ${r.correct===1?'ok':'no'}">${r.correct===1?'✓':'✗'}</span></td></tr>`).join('')}</table></div>`; }).join('');
+}
+function totalMin(u){ return Math.round(Object.values(u.time||{}).reduce((a,b)=>a+b,0)/60); }
+function openLog(){
+  const u=S.user;
+  const doneSets=Object.keys(u.best).length, avg=doneSets?Math.round(Object.values(u.best).reduce((a,b)=>a+b,0)/doneSets):0;
+  const m=modal(`<div class="mhead"><h2>${t('myLog')} <span class="muted small">${esc(u.id)}${u.name?' — '+esc(u.name):''}</span></h2><button class="btn sm" data-close>✕</button></div>
+   <p>${doneSets} of 45 sets done, average best score ${avg}%, ${u.attempts.length} tries, about ${totalMin(u)} minutes in lessons. This table only shows what is saved in this browser; <b>My answers</b> shows what is on the grade sheet.</p>
+   <div class="tablewrap"><table class="review"><tr><th>Lesson</th><th>Set 1</th><th>Set 2</th><th>Set 3</th><th>Time</th></tr>${LESSONS.map((l,i)=>`<tr><td>${i+1}. ${esc(l.t)}</td>${[0,1,2].map(k=>{const b=u.best[l.id+'-'+k];return `<td>${b==null?'—':`<span class="tag ${b>=80?'ok':b>=50?'half':'no'}">${b}%</span> <span class="small muted">×${u.tries[l.id+'-'+k]}</span>`}</td>`;}).join('')}<td>${Math.round((u.time[l.id]||0)/60)} min</td></tr>`).join('')}</table></div>
+   <div class="qfoot"><button class="btn sm" id="sw">${t('signOut')}</button></div>`);
+  $('#sw',m).onclick=()=>{ trackLeave(); m.remove(); S.user=null; S.view='home'; render(); };
+}
+
+/* ===================== INIT ===================== */
+(function init(){
+  document.documentElement.lang=S.lang==='zh'?'zh-Hant':'en';
+  const cur=LS.get('phonlab.current',null); if(cur){ const u=loadUser(cur); if(u) S.user=u; }
+  window.addEventListener('pagehide',trackLeave);
+  render();
+  flush(); setInterval(flush,20000); window.addEventListener('online',flush);
+})();
+</script>

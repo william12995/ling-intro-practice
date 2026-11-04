@@ -159,3 +159,22 @@ C:\Python313\python.exe clasp_deploy\deploy_clasp.py ch02_cfg
 - `S1-01`～`S1-04`：學生用詞組測試法論證自己文法畫出的樹，不計分（correct 空白）。`response` 是剖析結果摘要（同 S2），`reasoning` 是論證（至少 20 字元）。文法要畫得出樹才能送出。10-13 以前是「兩棵樹選一棵」的計分題，已拿掉，`Code.gs` 的 FIXED 也不再替 ch02_cfg 列 S1 欄。
 - `S2-01`～`S2-05`：學生寫的文法，不計分（correct 空白）。`reasoning` 是文法全文，`response` 是剖析結果摘要（幾棵樹和括號寫法、no tree、missing words、grammar error；第 5 題是 `x/7 checks pass`）。第 5 題只有這一筆，學生按 Submit my grammar 才送。
 - 練習題（Mary saw Bob）不送。
+
+## 9. 語音學頁（資料夾 ch03_phonetics，quiz id ch03_phonetics）：第五份 Sheet
+
+2026-11-04 老師給了一份用 Claude 做的語音學 APP（15 課、每課 3 組練習，沒有自動記成績），搬進來接上跟其他四頁一樣的 Sheet、回報、My answers。內容和題目沿用老師的版本；原本「把紀錄寄給老師」那一套（成績碼、Gmail、教師解碼）拿掉了，改成登入要學號（一個字母加 8 位數字）和姓名。Sheet「語言學概論 語音學練習成績」，clasp 設定在 `clasp_deploy/ch03_phonetics/`，網址在 `endpoints.json`。改了 `apps_script/Code.gs` 之後這樣更新後端：
+
+```
+C:\Python313\python.exe clasp_deploy\deploy_clasp.py ch03_phonetics
+```
+
+新建的部署第一次要擁有者（rino881209@gmail.com）自己開一次網址按授權，沒授權前網址回 403。
+
+每題答完送一筆：
+
+- `qid` 是 `L05-2-03`（第 5 課、第 2 組、第 3 題），`level` 是課號，所以 summary 的欄位是 S1–S15（每課一欄的「首次答對」）。
+- `correct` 是 1 或 0：第一次就答對才算 1（第二次才答對算 0；頁面上第二次答對給半分，Sheet 不記半分）。配對題全部配對零錯誤才算 1。
+- 這頁沒有推理欄位，`reasoning` 放「完整題目 + `---` + Key: 標準答案」。很多題是隨機生成的（每次抽的音不同），`history` 只回傳 reasoning，所以題目一定要放在這裡。
+- 同一組練習重做，`attempt` 加 1。送出後學生馬上看得到解說，所以成績看 summary 的「首次答對」。
+- 隨機生成的題目題號是位置，不是固定題目：同一個 `L05-2-03` 每次可能是不同的音。要統計「哪一題最難」得看 `prompt`，不能只看 qid。
+

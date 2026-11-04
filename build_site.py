@@ -27,6 +27,8 @@ PAGES = [  # (quiz id＝endpoints.json 的 key, src, 輸出路徑, 首頁上顯�
     ("ch02_syntax", "ch02_syntax/tree_lab.src.html", "ch02_syntax/index.html", "Syntax: build the tree"),
     # 10-12 老師要求：學生寫詞組結構律和 lexicon（NLTK 格式），選哪棵樹對再論證
     ("ch02_cfg", "ch02-2_cfg/cfg_lab.src.html", "ch02-2_cfg/index.html", "Syntax: write a phrase structure grammar"),
+    # 11-04 老師給的語音學 APP（claude.ai artifact）搬進來，接上跟其他頁一樣的成績 Sheet；題目和內容是老師版本，沒改
+    ("ch03_phonetics", "ch03_phonetics/phonetics_lab.src.html", "ch03_phonetics/index.html", "Phonetics Lab"),
 ]
 MOVED = {"ch03_morph_tree": "ch01-2_morph_tree"}  # 舊網址 → 新網址，舊連結已經發給學生，留轉址頁
 
