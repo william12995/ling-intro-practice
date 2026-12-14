@@ -16,10 +16,12 @@
 ch01_morphology 不走這裡：它的 clasp 設定是 repo 根目錄的 .clasp.json（rootDir=apps_script），
 那份 Sheet 沒有 config.gs，靠 Code.gs 的預設值收 ch01。不要把別章的檔案放進 apps_script/，會被一起推到 ch01。
 """
+import json
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -37,12 +39,23 @@ def main():
     d = HERE / quiz
     clasp = shutil.which("clasp") or "clasp"
     if create:
-        if (d / ".clasp.json").exists():
-            sys.exit(f"{d} 已經有 .clasp.json，這章建過了；更新後端不用 --create")
+        if (d / "deployment.txt").exists():
+            sys.exit(f"{d} 已經有 deployment.txt，這章建過了；更新後端不用 --create")
         d.mkdir(exist_ok=True)
-        (d / "src").mkdir(exist_ok=True)
-        subprocess.run([clasp, "create-script", "--title", f"{quiz} backend", "--parentId", create,
-                        "--rootDir", "src"], check=True, cwd=d)
+        if (d / ".clasp.json").exists():
+            print(f"{d / '.clasp.json'} 已經在了（上次建到一半），直接推程式、建部署")
+        else:
+            # clasp 會往上層資料夾找 .clasp.json，在 repo 裡建會撞到根目錄那份（ch01），所以到 repo 外的暫存資料夾建
+            with tempfile.TemporaryDirectory() as tmp:
+                subprocess.run([clasp, "create-script", "--title", f"{quiz} backend", "--parentId", create,
+                                "--rootDir", "src"], check=True, cwd=tmp)
+                made = Path(tmp) / ".clasp.json"
+                if not made.exists():
+                    sys.exit("clasp 沒有建出 .clasp.json，看上面 clasp 印的訊息")
+                conf = json.loads(made.read_text(encoding="utf-8"))
+            conf["rootDir"] = "src"
+            (d / ".clasp.json").write_text(json.dumps(conf, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            print(f"已建 Apps Script（scriptId {conf.get('scriptId')}），設定存進 {d / '.clasp.json'}")
     if not (d / ".clasp.json").exists():
         sys.exit(f"{d} 沒有 .clasp.json，這章還沒用 clasp 建過")
     src = d / "src"

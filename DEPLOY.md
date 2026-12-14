@@ -222,6 +222,7 @@ Sheet「語言學概論 音韻學練習成績」已經建在 rino881209@gmail.co
    ```
    C:\Python313\python.exe clasp_deploy\deploy_clasp.py ch04_phonology --create 1vEmyLXE8Y9QYDmWROKQF_kslP9hjbj-N1RiSlvgDB3w
    ```
+   跑完會多出 `clasp_deploy/ch04_phonology/.clasp.json` 和 `deployment.txt`，跟其他章一樣 commit 進來。中途失敗的話直接再跑一次同一行，已經建好的 Apps Script 不會重建。
    不想用 clasp 的話照第 1 節手動做：Sheet → 擴充功能 → Apps Script，貼 `apps_script/Code.gs`，指令碼屬性 `QUIZZES` 設 `ch04_phonology`，部署成網頁應用程式（執行身分：我；存取：任何人）。
 2. 用瀏覽器開印出來的網址按授權，看到 `callback({"ok":true,"ping":true})`。
 3. `python build_site.py --endpoint ch04_phonology=<網址>`，兩頁會一起產生並加進首頁，再 push。
