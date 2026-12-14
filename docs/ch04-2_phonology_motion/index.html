@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phonology in Motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 12-14 高老師的 Phonology in Motion（claude.ai artifact）搬進來：九個站的內容、動畫、樣式都是老師的版本。
+   改的地方：學號登入（跟其他頁共用 ling_student）、上方加回 Phonology Lab 和單元總覽的連結、
+   研究用操作紀錄（trace 分頁，欄位見 DEPLOY.md 第 10、11 節）。這頁沒有計分題，成績只看 Phonology Lab。 */
+/* VOICE everyday learning: bright, clear, patient
+   IDEA a sound workshop: switches, gates and conveyor belts that turn /stored/ forms into [spoken] ones
+   PICTURE the mind-to-mouth rule machine, then a metro map of nine hands-on stations
+   COLOUR white ground, deep sea-teal band; crimson = stored /forms/, teal = spoken [forms], amber = rules (same code as the Phonology Lab)
+   TYPE Gentium Plus for titles and IPA + Atkinson Hyperlegible + Noto Sans TC
+   LAYOUT sticky station strip; one station at a time; demo first, text beside it on wide screens, stacked on phones */
+[hidden]{display:none!important}
+:root{color-scheme:light dark;
+--bg:light-dark(#FFFFFF,#0F171D);--paper:light-dark(#F2F6F7,#17222A);--paper2:light-dark(#E6EEF1,#1E2C35);
+--ink:light-dark(#15222D,#E3EBEF);--muted:light-dark(#536576,#9AACB8);--line:light-dark(#C9D4DB,#2E3D48);
+--deep:light-dark(#0F4C5C,#0B3340);--ondeep:#F1F8F9;--deep2:light-dark(#0B3B48,#082630);
+--ur:light-dark(#B4445B,#E58196);--sr:light-dark(#1C7488,#5DC0D4);--rule:light-dark(#A86F08,#E8AE45);--ind:light-dark(#4B57A6,#A3ACEB);
+--ok:light-dark(#23845A,#5CC08F);--okbg:light-dark(#DFF1E7,#173527);--bad:light-dark(#B83A32,#EE7D74);--badbg:light-dark(#FAE3E1,#3D1F1D);
+--tint:light-dark(#F7E8EB,#3A2229);--tintsr:light-dark(#DCEFF3,#173640);--tintr:light-dark(#FBF0D9,#3A2E14);
+--ipa:"Gentium Plus","Charis SIL","Doulos SIL","Noto Serif",serif;--sans:"Atkinson Hyperlegible","Noto Sans TC",system-ui,sans-serif;--zh:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--rule);outline-offset:2px;border-radius:6px}
+h1,h2,h3,h4{font-family:var(--ipa);line-height:1.1;letter-spacing:-.01em;text-wrap:balance;margin:0}
+.ipa{font-family:var(--ipa)}.ur{color:var(--ur)}.sr{color:var(--sr)}.rl{color:var(--rule)}.zh{font-family:var(--zh)}.mut{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 登入畫面、上方的學號和連結（12-14 加） */
+.login{position:fixed;inset:0;z-index:95;background:var(--bg);overflow:auto;padding:2rem 16px}
+.login .box{max-width:900px;margin:0 auto;display:grid;grid-template-columns:1.1fr 1fr;gap:2rem;align-items:center}
+.login h1{font-size:clamp(2.2rem,5vw,3.2rem)}
+.login h1 small{display:block;font-family:var(--zh);font-size:.45em;color:var(--muted);font-weight:400;margin-top:.3rem}
+.login form{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:1.4rem;display:grid;gap:.8rem}
+.login label{display:grid;gap:.2rem;font-weight:700;font-size:.92rem}
+.login input{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:.5rem .7rem;font-weight:400;min-height:44px}
+.login .err{color:var(--bad);font-size:.9rem;min-height:1.2em;margin:0}
+@media (max-width:760px){.login .box{grid-template-columns:1fr}}
+.blinks{display:flex;gap:6px;align-items:center;flex:none}
+.blinks a,.blinks button{font-size:.85rem;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 10px;min-height:36px;display:inline-flex;align-items:center;white-space:nowrap}
+@media (max-width:720px){.blinks .wide{display:none}}
+</style>
+
+</head>
+<body>
+<div class="login" id="login" hidden>
+ <div class="box">
+  <div>
+   <h1>Phonology in Motion<small>音韻學動畫教室</small></h1>
+   <p>Nine hands-on stations that go with the Phonology Lab. Sign in with the same student ID you use on the other practice pages. What you do at each station is recorded under your student ID.</p>
+   <p class="zh mut">請用跟其他練習頁一樣的學號登入。各站的操作會以學號記錄。</p>
+  </div>
+  <form id="loginF" autocomplete="on">
+   <h2 style="font-size:1.4rem">Sign in with your student ID <span class="zh mut" style="font-size:.7em">以學號登入</span></h2>
+   <label for="lg-sid">Student ID 學號<input id="lg-sid" name="sid" maxlength="12" autocomplete="username" placeholder="B12345678" required></label>
+   <label for="lg-name">Name 姓名<input id="lg-name" name="sname" maxlength="40" autocomplete="name" required></label>
+   <p class="err" id="lgErr"></p>
+   <button class="btn pri" type="submit">Start 開始</button>
+  </form>
+ </div>
+</div>
+
+<style>
+.bar{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1240px;margin:0 auto;padding:8px 16px;display:flex;gap:14px;align-items:center}
+.brand{font-family:var(--ipa);font-weight:700;font-size:1.2rem;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.brand span{font-family:var(--zh);font-weight:400;font-size:.75rem;color:var(--muted);margin-left:6px}
+.strip{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:4px 2px;flex:1;position:relative}
+.strip a{flex:none;display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--muted);padding:6px 10px;border-radius:999px;font-size:.9rem;border:1px solid transparent;min-height:40px}
+.strip a b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2.5px solid var(--z,var(--line));font-family:var(--ipa);color:var(--ink);background:var(--bg)}
+.strip a.done b{background:var(--z);color:#fff}
+.strip a[aria-current=page]{border-color:var(--line);background:var(--paper);color:var(--ink)}
+@media (max-width:720px){.brand span{display:none}.strip a span{display:none}.strip a[aria-current=page] span{display:inline}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:90;font-size:.95rem}
+</style>
+<header class="bar"><div class="in">
+ <a class="brand" href="#map">Phonology in Motion<span>音韻學動畫教室</span></a>
+ <nav class="strip" id="strip" aria-label="Stations"></nav>
+ <div class="blinks"><a href="../ch04_phonology/">Phonology Lab</a><a class="wide" href="../">All units</a><button id="whoBtn" title="Switch student 切換學生"></button></div>
+</div></header>
+
+<main id="app">
+
+<!-- ======================= MAP ======================= -->
+<style>
+.hero{background:var(--deep);color:var(--ondeep)}
+.hero .in{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) 16px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero h1{font-size:clamp(2.2rem,5vw,3.3rem)}
+.hero h1 small{display:block;font-family:var(--zh);font-weight:400;font-size:.42em;opacity:.8;margin-top:8px}
+.hero p{max-width:52ch;opacity:.92}
+.hero .key{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.95rem;margin-top:14px}
+.hero .key span{display:inline-flex;gap:6px;align-items:center}
+.hero .key i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.hm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.hm .pane{background:var(--deep2);border-radius:18px;padding:18px 14px;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:10px;position:relative}
+.hm .lb{font-size:.85rem;opacity:.8}
+.hm .form{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-family:var(--ipa);font-size:clamp(1.4rem,3vw,2rem);min-height:2.4em}
+.hm .ur .t{background:#F7E8EB;color:#8E2F45;border-color:#E4BFC8}
+.hm .srp .t{background:#DCEFF3;color:#11566A;border-color:#A9D5DF}
+.hm .gearbox{display:grid;justify-items:center;gap:8px;text-align:center;width:clamp(120px,16vw,170px)}
+.hm .gear{width:74px;height:74px}
+.hm .gear.spin{animation:spin 1.2s linear}
+.hm .rn{font-size:.85rem;background:#FBF0D9;color:#6B4600;border-radius:8px;padding:6px 8px;line-height:1.3}
+.hm .word{font-size:1rem;opacity:.85}
+.hm .arrow{font-size:1.6rem;opacity:.7}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:900px){.hero .in{grid-template-columns:1fr}}
+@media (max-width:600px){.hm{grid-template-columns:1fr}.hm .gearbox{width:auto;grid-template-columns:auto 1fr;justify-items:start;text-align:left}.hm .pane{min-height:0}}
+.t{display:inline-grid;place-items:center;min-width:1.55em;height:1.85em;padding:0 .18em;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-family:var(--ipa);line-height:1;transition:background .3s,border-color .3s,color .3s}
+.t.chg{background:var(--tintr);border-color:var(--rule);color:var(--rule)}
+.t.bd{border-style:dashed;color:var(--muted);background:transparent}
+.brk{font-family:var(--ipa);opacity:.75}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) 16px}
+.metro{position:relative;display:grid;gap:0}
+.zone{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;border-top:1px solid var(--line);padding:14px 0}
+.zone h3{font-size:1.15rem;color:var(--z)}
+.zone h3 small{display:block;font-family:var(--zh);font-size:.75em;color:var(--muted);font-weight:400;margin-top:4px}
+.stops{position:relative;display:grid;gap:10px;padding-left:34px}
+.stops::before{content:"";position:absolute;left:14px;top:8px;bottom:8px;width:8px;border-radius:4px;background:var(--z)}
+.stop{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;text-decoration:none;color:var(--ink);background:var(--paper);border-radius:14px;padding:12px 14px}
+.stop:hover{background:var(--paper2)}
+.stop::before{content:attr(data-n);position:absolute;left:-34px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:var(--bg);border:4px solid var(--z);display:grid;place-items:center;font-family:var(--ipa);font-weight:700;font-size:1rem}
+.stop.done::before{background:var(--z);color:#fff}
+.stop h4{font-size:1.15rem}.stop h4 span{font-family:var(--zh);font-weight:400;font-size:.8em;color:var(--muted);margin-left:6px}
+.stop p{margin:2px 0 0;font-size:.95rem;color:var(--muted)}
+.stop .go{font-size:.85rem;color:var(--muted);white-space:nowrap;text-align:right}
+@media (max-width:720px){.zone{grid-template-columns:1fr}.stop{grid-template-columns:1fr}.stop .go{text-align:left}}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:22px}
+.lk{border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--ink)}
+.lk b{font-family:var(--ipa);font-size:1.1rem}.lk span{display:block;color:var(--muted);font-size:.92rem}
+</style>
+<section class="station" id="st-map" hidden>
+ <div class="hero"><div class="in">
+  <div>
+   <h1>Phonology in Motion<small>音韻學動畫教室：看見規則怎麼運作</small></h1>
+   <p>The lecture slides name the ideas and the Phonology Lab explains them. Here you can watch them work. Each station turns one idea into a machine you can switch, run and test.</p>
+   <div class="key"><span><i style="background:#E58196"></i>/stored form/ 底層</span><span><i style="background:#E8AE45"></i>rule 規則</span><span><i style="background:#5DC0D4"></i>[spoken form] 表層</span></div>
+  </div>
+  <div class="hm" aria-label="Animated rule machine: a stored form passes through a rule and comes out as a spoken form">
+   <div class="pane ur"><span class="lb">In the mind 心中儲存</span><div class="form" id="hUR"></div><span class="word" id="hW"></span></div>
+   <div class="gearbox">
+    <svg class="gear" id="hGear" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="#E8AE45"><circle r="26"/>
+     <g id="teeth"></g></g><circle r="9" fill="#0B3B48"/></svg>
+    <div class="rn" id="hRule"></div>
+   </div>
+   <div class="pane srp"><span class="lb">In the mouth 說出口</span><div class="form" id="hSR"></div><button class="say-l" id="hSay" style="align-self:flex-start">▶ listen</button></div>
+  </div>
+ </div></div>
+ <div class="wrap">
+  <h2 style="font-size:clamp(1.6rem,3vw,2.2rem)">Nine stations, one line <span class="zh mut" style="font-size:.6em;font-weight:400">九個站，一條路線</span></h2>
+  <p class="mut" style="max-width:70ch">Ride the line in order, or jump to the station you need. Each stop matches a part of the Phonology Lab and a group of lecture slides. A stop turns solid when you finish its hands-on task. Finished stops are kept in this browser.</p>
+  <div class="metro" id="metro"></div>
+  <div class="links">
+   <a class="lk" href="../ch04_phonology/"><b>Phonology Lab 音韻學實驗室</b><span>The full notes and guided exercises. Your exercise answers go to the course grade sheet.</span></a>
+   <a class="lk" href="https://docs.google.com/presentation/d/1iiU4da7ZVOKR9Z2Es11aCc8WjLJtpg7_/edit?usp=sharing" target="_blank" rel="noopener"><b>Lecture slides 課堂投影片</b><span>Fifty slides that follow the same ten parts.</span></a>
+   <a class="lk" href="../"><b>All units 所有單元</b><span>Back to the list of practice pages.</span></a>
+  </div>
+ </div>
+</section>
+
+<!-- shared station chrome -->
+<style>
+.shead{background:var(--paper);border-bottom:1px solid var(--line)}
+.shead .in{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,36px) 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:12px 32px;align-items:end}
+.shead h2{font-size:clamp(1.8rem,4vw,2.6rem)}
+.shead h2 small{display:block;font-family:var(--zh);font-weight:400;font-size:.45em;color:var(--muted);margin-top:6px}
+.shead .num{font-family:var(--ipa);color:var(--z);font-weight:700;font-size:1rem;margin-bottom:6px}
+.shead p{margin:0;color:var(--ink);max-width:62ch}
+.big{border-left:5px solid var(--z);padding:4px 0 4px 14px;font-size:1.02rem}
+.big b{display:block;font-size:.82rem;color:var(--z);font-weight:700}
+@media (max-width:800px){.shead .in{grid-template-columns:1fr}}
+.blk{max-width:1240px;margin:0 auto;padding:22px 16px 6px}
+.blk>h3{font-size:1.45rem;margin-bottom:4px}
+.blk>h3 small{font-family:var(--zh);font-weight:400;font-size:.65em;color:var(--muted);margin-left:8px}
+.how{color:var(--muted);margin:2px 0 12px;max-width:72ch}
+.panel{background:var(--paper);border-radius:18px;padding:16px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:4px 12px;font-size:.95rem}
+.chip.ipa{font-size:1.15rem}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:hover{border-color:var(--sr)}
+.btn{min-height:44px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 16px;font-weight:700}
+.btn.pri{background:var(--deep);color:var(--ondeep);border-color:var(--deep)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fb{border-radius:12px;padding:10px 12px;margin-top:10px;font-size:.97rem}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}.fb.inf{background:var(--tintsr)}.fb.rl{background:var(--tintr)}
+.say-l{border:1px solid currentColor;background:transparent;border-radius:999px;padding:2px 12px;font-size:.88rem;color:inherit;min-height:32px}
+.next{max-width:1240px;margin:26px auto 40px;padding:0 16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.next a{text-decoration:none;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px}
+.lab-link{font-size:.9rem;color:var(--muted)}
+.lab-link a{color:var(--sr)}
+/* flowchart */
+.flow{position:relative}
+.flow svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.wire{stroke:var(--line);stroke-width:3;fill:none}
+.wire.lit{stroke:var(--rule);stroke-width:4}
+.wl{font-size:13px;font-weight:700;fill:var(--muted);paint-order:stroke;stroke:var(--paper);stroke-width:5px}
+.nd{position:relative;z-index:1;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 12px;text-align:center;transition:border-color .3s,background .3s}
+.nd.lit{border-color:var(--rule);background:var(--tintr)}
+.nd.gate{border-radius:999px}
+.tok{position:absolute;left:0;top:0;z-index:5;background:var(--deep);color:var(--ondeep);border-radius:10px;padding:4px 10px;font-family:var(--ipa);font-size:1.1rem;white-space:nowrap;transition:transform .6s cubic-bezier(.5,0,.3,1);box-shadow:0 4px 10px rgba(0,0,0,.18)}
+</style>
+
+<!-- ======================= 1 SUFFIX ======================= -->
+<style>
+.sfgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:". start ." "b1 g1 ." ". g2 ." "b2 . b3";gap:44px 16px;padding:26px 6px 10px}
+.sfgrid .nd{align-self:center}
+.bin{border-radius:14px 14px 22px 22px;border-width:2.5px;min-height:84px;display:grid;align-content:center;gap:2px}
+.bin .bl{font-family:var(--ipa);font-size:1.6rem;color:var(--sr);font-weight:700}
+.bin .bc{font-size:.85rem;color:var(--muted)}
+.gate b{font-weight:700}
+.gate small{display:block;color:var(--muted);font-size:.88rem;font-family:var(--ipa)}
+.res{font-family:var(--ipa);font-size:1.5rem}
+.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}
+.kp button{min-height:42px;border:1.5px solid var(--line);background:var(--bg);border-radius:8px;font-family:var(--ipa);font-size:1.15rem}
+.score{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.92rem}
+</style>
+<section class="station" id="st-suffix" hidden style="--z:var(--sr)">
+ <div class="shead"><div class="in"><div><div class="num">Station 1 · Lab Part 1 · Slides 5–8</div><h2>Suffix sorter<small>字尾分類機：同位詞素</small></h2></div>
+ <div class="big"><b>Big idea 重點</b>One plural morpheme, three pronunciations. Two yes/no questions about the last sound decide which one you hear.</div></div></div>
+ <div class="blk">
+  <h3>Predict, then watch the word travel <small>先預測，再看詞走流程</small></h3>
+  <p class="how">Pick a word, guess which bin its ending falls into, and watch it pass through the two gates. Then invent your own word with any last sound: this is the wug test.</p>
+  <div class="two">
+   <div class="panel">
+    <div class="flow" id="sfFlow">
+     <svg class="wires"></svg>
+     <div class="sfgrid">
+      <div class="nd" data-n="start" style="grid-area:start"><span id="sfStart" class="ipa" style="font-size:1.2rem">choose a word</span></div>
+      <div class="nd gate" data-n="g1" style="grid-area:g1"><b id="sfQ1">1. Is the last sound a sibilant?</b><small id="sfQ1s">[s z ʃ ʒ ʧ ʤ]</small></div>
+      <div class="nd gate" data-n="g2" style="grid-area:g2"><b>2. Is it voiceless?</b><small>[p t k f θ s ʃ ʧ]</small></div>
+      <div class="nd bin" data-n="b1" style="grid-area:b1"><span class="bl" id="sfB1">[əz]</span><span class="bc" id="sfC1">0 words</span></div>
+      <div class="nd bin" data-n="b2" style="grid-area:b2"><span class="bl" id="sfB2">[s]</span><span class="bc" id="sfC2">0 words</span></div>
+      <div class="nd bin" data-n="b3" style="grid-area:b3"><span class="bl" id="sfB3">[z]</span><span class="bc" id="sfC3">0 words</span></div>
+     </div>
+     <div class="tok" hidden></div>
+    </div>
+   </div>
+   <div>
+    <div class="row" id="sfMode" style="margin-bottom:10px"></div>
+    <div class="chips" id="sfWords"></div>
+    <div id="sfPred" style="margin-top:14px"></div>
+    <div id="sfOut" aria-live="polite"></div>
+    <p class="score" id="sfScore"></p>
+    <h4 style="margin-top:18px;font-size:1.1rem">The wug test: invent a word <span class="zh mut" style="font-size:.8em;font-weight:400">自創新詞</span></h4>
+    <p class="how" style="margin:4px 0 8px">Choose the last sound of a word nobody has heard. You still know its ending.</p>
+    <div class="kp" id="sfKp"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ======================= 2 PHONEMES ======================= -->
+<style>
+.swap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
+.frame{display:flex;gap:6px;align-items:center;font-size:clamp(2rem,6vw,3.2rem);justify-content:center;padding:14px 0}
+.frame .t{border-radius:12px}
+.frame .slot{border:3px solid var(--rule);background:var(--tintr);color:var(--rule)}
+.meaning{background:var(--bg);border-radius:16px;padding:16px;text-align:center;border:2px solid var(--line);min-height:140px;display:grid;align-content:center}
+.meaning .w{font-size:clamp(1.8rem,5vw,2.6rem);font-family:var(--ipa);font-weight:700}
+.meaning .g{color:var(--muted)}
+@media (max-width:600px){.swap{grid-template-columns:1fr}}
+.cost{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.ring{width:150px;height:150px;border-radius:50%;border:6px solid var(--ur);display:grid;place-items:center;font-family:var(--ipa);font-size:3rem;color:var(--ur);background:var(--tint);position:relative}
+.ring .al{position:absolute;right:-26px;bottom:-10px;width:74px;height:74px;border-radius:50%;background:var(--sr);color:#fff;display:grid;place-items:center;font-size:2rem;border:4px solid var(--bg)}
+.puffs{position:absolute;right:-60px;top:20px;width:50px;height:40px;opacity:0}
+.puffs.go{animation:puff 1.1s ease-out 2}
+@keyframes puff{0%{opacity:0;transform:translateX(-10px) scale(.4)}30%{opacity:.9}100%{opacity:0;transform:translateX(18px) scale(1.2)}}
+.cword{display:flex;gap:4px;font-size:1.8rem;margin:8px 0}
+@media (max-width:560px){.cost{grid-template-columns:1fr;justify-items:center}}
+.terr{width:100%;border-collapse:separate;border-spacing:0 6px}
+.terr th{font-size:.85rem;color:var(--muted);text-align:left;padding:0 8px;font-weight:700}
+.terr th.s{font-family:var(--ipa);font-size:1.4rem;color:var(--sr);text-align:center}
+.terr td{background:var(--bg);padding:8px;vertical-align:middle}
+.terr td:first-child{border-radius:10px 0 0 10px;font-family:var(--ipa);width:34%}
+.terr td:last-child{border-radius:0 10px 10px 0}
+.terr td.cell{text-align:center;min-width:90px}
+.terr tr.share td{background:var(--tintr)}
+.tk{display:inline-block;margin:2px;padding:2px 8px;border-radius:999px;background:var(--tintsr);color:var(--sr);font-size:.9rem;font-weight:700}
+</style>
+<section class="station" id="st-phoneme" hidden style="--z:var(--sr)">
+ <div class="shead"><div class="in"><div><div class="num">Station 2 · Lab Part 2 · Slides 9–13</div><h2>One phoneme, many costumes<small>音位與同位音</small></h2></div>
+ <div class="big"><b>Big idea 重點</b>Swap one sound. If the meaning changes, the two sounds are different phonemes. If it does not, they may be costumes (allophones) of one phoneme.</div></div></div>
+ <div class="blk">
+  <h3>The swap machine <small>換音機：最小對比詞</small></h3>
+  <p class="how">Change the first sound and watch the meaning card. Then switch to Mandarin and try the same two sounds, [p] and [pʰ].</p>
+  <div class="panel">
+   <div class="row" id="swLang" style="margin-bottom:8px"></div>
+   <div class="swap">
+    <div><div class="frame" id="swFrame"></div><div class="chips" id="swOpts" style="justify-content:center"></div></div>
+    <div class="meaning" id="swMean"></div>
+   </div>
+   <div id="swNote" aria-live="polite"></div>
+  </div>
+ </div>
+ <div class="blk">
+  <h3>The /t/ wardrobe <small>/t/ 的衣櫃：可預測的變體</small></h3>
+  <p class="how">English /t/ is one phoneme in the mind, but it puts on a different costume in each environment. Choose an environment.</p>
+  <div class="panel cost">
+   <div class="ring"><span>/t/</span><span class="al" id="tcAl">tʰ</span>
+    <svg class="puffs" id="tcPuff" viewBox="0 0 50 40" aria-hidden="true"><g fill="var(--sr)" opacity=".7"><circle cx="12" cy="22" r="9"/><circle cx="25" cy="14" r="9"/><circle cx="34" cy="24" r="8"/></g></svg></div>
+   <div><div class="chips" id="tcEnv"></div><div class="cword" id="tcWord"></div><div id="tcDesc"></div></div>
+  </div>
+ </div>
+ <div class="blk">
+  <h3>Sound territories <small>分布地圖：互補分布</small></h3>
+  <p class="how">Each token lands in the environment where it was heard. Do the two sounds ever share an environment? Decide, then check.</p>
+  <div class="panel">
+   <div class="row" id="trSets" style="margin-bottom:8px"></div>
+   <div style="overflow-x:auto"><table class="terr" id="trTab"></table></div>
+   <div class="row" id="trAsk" style="margin-top:8px"></div>
+   <div id="trOut" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ======================= 3 FEATURES ======================= -->
+<style>
+.mix{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+@media (max-width:860px){.mix{grid-template-columns:1fr}}
+.vt{width:100%;max-width:470px;display:block;margin:0 auto}
+.vt text{font-size:13px;fill:var(--muted);paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+.vt .skin{fill:none;stroke:var(--muted);stroke-width:2;opacity:.6}
+.vt .cav{fill:var(--paper2)}
+.vt .wall{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.vt .tooth{fill:var(--bg);stroke:var(--muted)}
+.vt .lip{fill:var(--ur);opacity:.85}
+.vt .velum{stroke:var(--ur);stroke-width:11;stroke-linecap:round;fill:none}
+.vt .tg{fill:var(--ur);opacity:0;transition:opacity .35s,transform .35s}
+.vt .tg.on{opacity:.9}
+.vt .tg.gap{transform:translateY(7px)}
+.vt #vel{transform-box:view-box;transform-origin:196px 146px;transform:rotate(27deg);transition:transform .45s}
+.vt #vel.low{transform:rotate(-25deg)}
+.vt #lipLo{transition:transform .4s}
+.vt #lipLo.closed{transform:translate(0,-12px)}
+.vt #lipLo.dent{transform:translate(-18px,-14px)}
+.vt .air{fill:none;stroke:var(--sr);stroke-width:4;stroke-dasharray:7 9;stroke-linecap:round;opacity:0;transition:opacity .3s}
+.vt .air.on{opacity:1;animation:flowd .7s linear infinite}
+.vt .air.held{opacity:.75;stroke:var(--rule);animation:none}
+@keyframes flowd{to{stroke-dashoffset:-16}}
+.vt .wave{fill:none;stroke:var(--rule);stroke-width:3;opacity:.2}
+.vt .wave.on{opacity:1;animation:buzz .18s linear infinite}
+@keyframes buzz{50%{transform:translateY(2px)}}
+.vt .fold{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.vt #turb circle{fill:var(--rule)}
+.vt #turb.on circle{animation:turb .5s linear infinite}
+.vt #turb circle:nth-child(2){animation-delay:.15s}.vt #turb circle:nth-child(3){animation-delay:.3s}
+@keyframes turb{0%{transform:translate(0,0);opacity:1}100%{transform:translate(18px,-6px);opacity:0}}
+.vt #burst{fill:none;stroke:var(--rule);stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+.vt #burst.on{animation:burst 1.4s ease-out infinite}
+@keyframes burst{0%,55%{opacity:0;transform:scale(.3)}70%{opacity:1}100%{opacity:0;transform:scale(2.2)}}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px;min-height:48px;width:100%;text-align:left}
+.sw .k{width:46px;height:26px;border-radius:13px;background:var(--line);position:relative;flex:none;transition:background .25s}
+.sw .k::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .25s}
+.sw[aria-checked=true] .k{background:var(--sr)}
+.sw[aria-checked=true] .k::after{transform:translateX(20px)}
+.sw small{display:block;color:var(--muted);font-size:.82rem}
+.ctl{display:grid;gap:8px}
+.place{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.place button{min-height:48px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;font-size:.9rem;line-height:1.2}
+.place button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.out3{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--bg);border-radius:14px;padding:12px;margin-top:10px}
+.out3 .snd{font-family:var(--ipa);font-size:3.4rem;color:var(--sr);line-height:1;min-width:1.4em;text-align:center}
+.mat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:10px}
+.mat span{background:var(--bg);border-radius:8px;padding:4px 6px;font-size:.85rem;display:flex;justify-content:space-between;gap:4px}
+.mat span b{font-family:var(--ipa);font-size:1rem}
+.mat span.pl b{color:var(--sr)}.mat span.mi b{color:var(--ur)}
+.mat span.flash{background:var(--tintr)}
+@media (max-width:480px){.mat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.odd{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.odd button{width:64px;height:64px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-family:var(--ipa);font-size:1.8rem}
+.odd button.ok{border-color:var(--ok);background:var(--okbg)}.odd button.no{border-color:var(--bad);background:var(--badbg)}
+</style>
+<section class="station" id="st-features" hidden style="--z:var(--sr)">
+ <div class="shead"><div class="in"><div><div class="num">Station 3 · Lab Part 3 · Slides 14–18</div><h2>Feature mixing board<small>區別特徵：一個音是一組開關</small></h2></div>
+ <div class="big"><b>Big idea 重點</b>A phoneme is a bundle of yes/no features. Flip one switch and you get a different sound: [b] → [p] is one switch, [b] → [m] is another.</div></div></div>
+ <div class="blk">
+  <h3>Build a consonant with switches <small>用開關組合子音</small></h3>
+  <p class="how">Each switch moves a part of the vocal tract. Watch the velum, tongue, lips and vocal folds, and read the feature matrix change.</p>
+  <div class="panel mix">
+   <svg class="vt" viewBox="0 0 400 380" role="img" aria-label="Side view of the vocal tract showing the current consonant">
+    <path class="cav" d="M148 104 Q230 82 318 102 L344 132 Q320 140 300 138 Q246 128 196 140 Q170 144 148 132 Z"/>
+    <path class="cav" d="M196 150 Q250 128 294 150 L306 166 L340 172 L340 196 L306 206 Q260 236 230 280 L222 340 L146 340 L144 180 Q160 158 196 150 Z"/>
+    <path class="skin" d="M40 60 Q120 18 230 30 Q300 40 318 80 L350 128 Q352 138 336 140 L334 156 M338 210 Q336 232 312 244 Q272 254 250 290 L246 380 M40 60 Q24 200 96 380"/>
+    <path class="air" id="airN" d="M150 335 L150 205 Q146 150 162 126 Q200 106 260 106 Q320 108 356 136"/>
+    <path class="air" id="airM" d="M150 335 L150 200"/>
+    <path class="tg" id="tgL" d="M178 340 Q168 250 190 210 Q225 180 270 188 Q300 195 306 210 Q300 222 280 228 Q240 240 225 280 L220 340 Z"/>
+    <path class="tg" id="tgC" d="M178 340 Q168 250 192 205 Q230 178 268 172 Q285 160 292 152 Q303 158 302 172 Q298 200 280 215 Q240 238 225 280 L220 340 Z"/>
+    <path class="tg" id="tgD" d="M178 340 Q156 230 172 175 Q186 146 212 150 Q250 165 282 190 Q305 200 306 212 Q300 222 280 228 Q240 240 225 280 L220 340 Z"/>
+    <path class="wall" d="M148 104 Q134 140 140 200 Q144 270 146 340"/>
+    <path class="wall" d="M196 146 Q250 124 292 148 Q300 156 302 164"/>
+    <rect class="tooth" x="298" y="162" width="9" height="14" rx="2"/>
+    <rect class="tooth" x="296" y="200" width="9" height="12" rx="2"/>
+    <g id="vel"><path class="velum" d="M196 146 Q172 155 145 171"/></g>
+    <path class="lip" d="M322 158 Q344 160 346 170 Q340 180 324 178 Z"/>
+    <g id="lipLo"><path class="lip" d="M322 192 Q340 190 346 198 Q342 210 324 208 Z"/></g>
+    <g id="turb"><circle r="3"/><circle r="2.5" cy="5"/><circle r="2" cy="-5"/></g>
+    <circle id="burst" r="8"/>
+    <path class="fold" d="M128 336 L150 330 M172 336 L152 330"/>
+    <path class="wave" id="wave" d="M86 330 q5 -9 10 0 t10 0 t10 0"/>
+    <text x="226" y="98">nasal cavity</text><text x="150" y="122" text-anchor="end">velum</text>
+    <text x="258" y="122">alveolar ridge</text><text x="238" y="262">tongue</text>
+    <text x="352" y="196">lips</text><text x="160" y="362">vocal folds</text>
+   </svg>
+   <div>
+    <div class="ctl">
+     <button class="sw" role="switch" id="swV" aria-checked="true"><span><b>voiced</b> 有聲性<small>vocal folds vibrate</small></span><span class="k"></span></button>
+     <button class="sw" role="switch" id="swN" aria-checked="false"><span><b>nasal</b> 鼻音性<small>velum lowers, air goes through the nose</small></span><span class="k"></span></button>
+     <button class="sw" role="switch" id="swC" aria-checked="false"><span><b>continuant</b> 連續性<small>air keeps flowing through the mouth</small></span><span class="k"></span></button>
+     <div class="place" id="swP"><button data-p="lab">labial<br><span class="zh">唇</span></button><button data-p="cor">coronal<br><span class="zh">舌冠</span></button><button data-p="dor">dorsal<br><span class="zh">舌背</span></button></div>
+    </div>
+    <div class="out3"><span class="snd" id="mxS">b</span><span id="mxD"></span></div>
+    <div class="mat" id="mxM"></div>
+   </div>
+  </div>
+ </div>
+ <div class="blk">
+  <div class="two">
+   <div>
+    <h3>Switch challenges <small>開關挑戰</small></h3>
+    <p class="how">Turn the first sound into the second with as few switches as possible. The board above starts at the first sound.</p>
+    <div class="panel"><div class="res" id="chT"></div><div id="chOut" aria-live="polite"></div><div class="row" style="margin-top:10px"><button class="btn pri" id="chGo">Load this challenge</button><button class="btn" id="chNext">Next challenge</button></div></div>
+   </div>
+   <div>
+    <h3>Odd one out <small>找出不同類</small></h3>
+    <p class="how">Three sounds form a natural class. Tap the one that does not belong.</p>
+    <div class="panel"><div class="odd" id="odd"></div><div id="oddOut" aria-live="polite"></div><div class="row"><button class="btn" id="oddNext">Next set</button><span class="score" id="oddSc"></span></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ======================= 4 RULES ======================= -->
+<style>
+.rtiles{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:1.2rem}
+.rtiles .p{border-radius:10px;padding:6px 10px;background:var(--bg);border:2px solid var(--line);font-family:var(--ipa);transition:background .3s,border-color .3s}
+.rtiles .p.lit{background:var(--tintr);border-color:var(--rule)}
+.rtiles .op{font-family:var(--ipa);color:var(--muted);font-size:1.3rem}
+.reading{margin:10px 0;font-size:1.05rem;min-height:1.6em}
+.reading span{transition:background .3s;border-radius:4px;padding:0 2px}
+.reading span.lit{background:var(--tintr)}
+.scan{display:flex;gap:6px;flex-wrap:wrap;font-size:1.9rem;margin:14px 0 6px}
+.scan .t{transition:transform .25s,background .25s,border-color .25s,opacity .25s}
+.scan .t.cur{border-color:var(--ink);border-width:3px;transform:translateY(-6px)}
+.scan .t.skip{opacity:.4}
+.scan .t.envC,.scan .t.envD{background:var(--tintsr);border-color:var(--sr)}
+.scan .t.nomatch{background:var(--badbg);border-color:var(--bad)}
+.status{min-height:2.8em;color:var(--ink)}
+.bld{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bld label{display:grid;gap:4px;font-size:.85rem;color:var(--muted);font-weight:700}
+.bld select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 8px;font-family:var(--ipa);font-size:1.05rem}
+@media (max-width:640px){.bld{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ptab{width:100%;border-collapse:collapse;font-size:.98rem}
+.ptab td,.ptab th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.ptab th{font-size:.82rem;color:var(--muted)}
+.ptab td{font-family:var(--ipa);font-size:1.1rem}
+.ptab td.m{font-family:var(--sans);font-weight:700;font-size:.9rem}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gc{background:var(--paper);border-radius:16px;padding:14px;display:grid;gap:8px}
+.gc h4{font-size:1.15rem}.gc h4 span{font-family:var(--zh);font-weight:400;color:var(--muted);font-size:.8em;margin-left:6px}
+.gc .w{display:flex;gap:4px;font-size:1.6rem;min-height:2.2em;align-items:center;overflow:hidden}
+.gc .w .t{transition:none}
+.gc p{margin:0;font-size:.92rem;color:var(--muted)}
+</style>
+<section class="station" id="st-rules" hidden style="--z:var(--rule)">
+ <div class="shead"><div class="in"><div><div class="num">Station 4 · Lab Part 4 · Slides 19–25</div><h2>Rule reader<small>音韻規則：讀懂 A → B / C __ D</small></h2></div>
+ <div class="big"><b>Big idea 重點</b>A rule is a search-and-replace: look for A, check what stands before it (C) and after it (D), and only then change A into B.</div></div></div>
+ <div class="blk">
+  <h3>Watch a rule scan a word <small>看規則掃描一個詞</small></h3>
+  <p class="how">Choose a rule and a word, then press Scan. The frame visits each sound in turn and asks the rule's three questions. V́ marks a stressed vowel and # the edge of a word.</p>
+  <div class="panel">
+   <div class="chips" id="rdRules"></div>
+   <div class="rtiles" id="rdTiles" style="margin-top:14px"></div>
+   <div class="reading" id="rdRead"></div>
+   <div class="row"><span class="mut" style="font-size:.9rem">Word:</span><span class="chips" id="rdWords"></span></div>
+   <div class="scan" id="rdScan"></div>
+   <div class="status" id="rdStat" aria-live="polite"></div>
+   <div class="row"><button class="btn pri" id="rdGo">Scan</button><button class="btn" id="rdReadB">Read the rule aloud</button><button class="btn" id="rdReset">Reset</button></div>
+  </div>
+ </div>
+ <div class="blk">
+  <h3>Rule workshop: write the rule yourself <small>規則工作坊：自己寫規則</small></h3>
+  <p class="how">Each puzzle gives stored forms and what speakers say. Set A, B, C and D, then Test. The machine applies your rule to every form. Your rule is right when every row matches, including the rows that should not change.</p>
+  <div class="panel">
+   <div class="chips" id="pzList"></div>
+   <p id="pzIntro" style="margin:10px 0"></p>
+   <div class="bld" id="pzBld"></div>
+   <div class="rtiles" id="pzRule" style="margin:12px 0 4px"></div>
+   <div class="reading mut" id="pzRead"></div>
+   <div style="overflow-x:auto"><table class="ptab" id="pzTab"></table></div>
+   <div class="row" style="margin-top:10px"><button class="btn pri" id="pzTest">Test my rule</button><button class="btn" id="pzHint">Hint</button></div>
+   <div id="pzOut" aria-live="polite"></div>
+  </div>
+ </div>
+ <div class="blk">
+  <h3>Six kinds of change <small>六種規則類型</small></h3>
+  <p class="how">Press Play on each card. Every kind of rule has its own movement.</p>
+  <div class="gal" id="gal"></div>
+ </div>
+</section>
+
+<!-- ======================= 5 FACTORY ======================= -->
+<style>
+.conv{position:relative;padding-top:86px}
+.belt{display:flex;flex-wrap:wrap;gap:46px 14px;align-items:stretch;position:relative}
+.belt::before{content:"";position:absolute;left:0;right:0;top:-18px;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--line) 0 14px,transparent 14px 22px)}
+.mc{flex:1 1 130px;border:2.5px solid var(--line);background:var(--bg);border-radius:14px;padding:10px;display:grid;gap:4px;align-content:start;position:relative;transition:border-color .3s,background .3s}
+.mc.io{flex:0 0 74px;background:var(--paper2);border-style:dashed;text-align:center;align-content:center;font-weight:700;color:var(--muted)}
+.mc b{font-size:.95rem}.mc .zh{font-size:.8rem;color:var(--muted)}
+.mc .f{font-family:var(--ipa);font-size:.85rem;color:var(--rule)}
+.mc.work{border-color:var(--rule);background:var(--tintr)}
+.mc .stamp{position:absolute;right:8px;top:-12px;background:var(--bg);border:2px solid var(--muted);color:var(--muted);border-radius:6px;padding:0 6px;font-size:.78rem;font-weight:700;transform:rotate(6deg);opacity:0;transition:opacity .2s}
+.mc .stamp.on{opacity:1}
+.mc .stamp.yes{border-color:var(--rule);color:var(--rule)}
+.gearS{width:26px;height:26px;position:absolute;right:8px;bottom:8px;opacity:.5}
+.mc.work .gearS{animation:spin .9s linear infinite;opacity:1}
+.tray{position:absolute;left:0;top:0;z-index:6;background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:6px 8px;display:flex;gap:3px;align-items:center;font-size:1.35rem;transition:transform .7s cubic-bezier(.5,0,.3,1);box-shadow:0 6px 14px rgba(0,0,0,.15)}
+.tray .t{height:1.7em;min-width:1.4em}
+.flog{display:grid;gap:6px;margin-top:14px}
+.flog div{background:var(--bg);border-radius:10px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.flog .ipa{font-size:1.2rem}
+.merge{width:100%;max-width:420px;height:auto;display:block}
+.merge text{font-family:var(--ipa);font-size:18px}
+</style>
+<section class="station" id="st-factory" hidden style="--z:var(--rule)">
+ <div class="shead"><div class="in"><div><div class="num">Station 5 · Lab Parts 4–5 · Slides 24–28</div><h2>Mind-to-mouth factory<small>底層到表層的工廠：推導、規則順序、中和</small></h2></div>
+ <div class="big"><b>Big idea 重點</b>A stored /form/ rides a conveyor belt through rule machines and comes out as a [spoken form]. The order of the machines can matter.</div></div></div>
+ <div class="blk">
+  <div class="panel">
+   <div class="row" id="fxSets"></div>
+   <p class="how" id="fxHow" style="margin-top:10px"></p>
+   <div class="row" style="margin-bottom:6px"><span class="mut" style="font-size:.9rem">Load a word:</span><span class="chips" id="fxWords"></span><button class="btn" id="fxSwap" hidden>Swap the machines</button></div>
+   <div class="conv" id="fxConv"><div class="belt" id="fxBelt"></div><div class="tray" id="fxTray" hidden></div></div>
+   <div class="flog" id="fxLog"></div>
+   <div id="fxOut" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ======================= 6 WORDS ======================= -->
+<style>
+.syl{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1.1fr);gap:10px}
+.slotz{border:2.5px dashed var(--line);border-radius:14px;padding:10px;min-height:96px;background:var(--bg);text-align:left;display:grid;align-content:start;gap:6px}
+.slotz[aria-pressed=true]{border-style:solid;border-color:var(--sr)}
+.slotz .h{font-size:.85rem;color:var(--muted);font-weight:700}
+.slotz .tt{display:flex;gap:4px;flex-wrap:wrap;font-size:1.7rem;min-height:1.9em}
+.slotz.nuc .tt .t{background:var(--tint);border-color:var(--ur)}
+.son{display:flex;align-items:flex-end;gap:6px;height:150px;padding:8px;background:var(--bg);border-radius:14px;margin-top:10px}
+.son div{flex:1;max-width:60px;display:grid;justify-items:center;gap:4px;height:100%;align-content:end}
+.son i{display:block;width:100%;height:0;border-radius:8px 8px 3px 3px;background:var(--sr);transition:height .5s cubic-bezier(.4,1.6,.5,1)}
+.son i.v{background:var(--ur)}.son i.bad{background:var(--bad)}
+.son span{font-family:var(--ipa);font-size:1.2rem}
+.verdict{border-radius:14px;padding:12px 14px;margin-top:10px;font-size:1.02rem}
+.tasks{display:grid;gap:6px;margin-top:8px}
+.tasks div{display:flex;gap:8px;align-items:flex-start;font-size:.95rem}
+.tasks i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);margin-top:3px}
+.tasks .ok i{background:var(--ok);border-color:var(--ok)}
+@media (max-width:560px){.syl{grid-template-columns:1fr}}
+</style>
+<section class="station" id="st-words" hidden style="--z:var(--ur)">
+ <div class="shead"><div class="in"><div><div class="num">Station 6 · Lab Parts 6–7 · Slides 29–33</div><h2>Word builder<small>音位配列：可能的詞與不可能的詞</small></h2></div>
+ <div class="big"><b>Big idea 重點</b>English lets only some consonant clusters start a syllable. A non-word that obeys the rules is an accidental gap; one that breaks them is a systematic gap.</div></div></div>
+ <div class="blk">
+  <div class="two">
+   <div class="panel">
+    <div class="syl">
+     <button class="slotz" id="wbOn" aria-pressed="true"><span class="h">Onset 音節首 (tap to fill)</span><span class="tt" id="wbOnT"></span></button>
+     <div class="slotz nuc"><span class="h">Nucleus 音節核</span><span class="tt" id="wbNuT"></span></div>
+     <button class="slotz" id="wbCo" aria-pressed="false"><span class="h">Coda 音節尾 (tap to fill)</span><span class="tt" id="wbCoT"></span></button>
+    </div>
+    <p class="how" style="margin:8px 0 4px">Tap a slot, then tap consonants to add them. Tap a sound inside a slot to remove it.</p>
+    <div class="kp" id="wbKp"></div>
+    <div class="chips" id="wbVow" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:8px"><span class="mut" style="font-size:.9rem">Try:</span><span class="chips" id="wbPre"></span><button class="btn" id="wbClr">Clear</button></div>
+   </div>
+   <div>
+    <div class="verdict" id="wbV" aria-live="polite"></div>
+    <div class="son" id="wbSon" aria-label="Sonority of each sound"></div>
+    <p class="mut" style="font-size:.9rem;margin:6px 0 0">A helpful picture, beyond the textbook chapter: bars show how loud and open each sound is (sonority 響度). Good onsets usually climb toward the vowel and codas fall away from it. Clusters that start with [s], like [st] and [spr], are the familiar exception.</p>
+    <h4 style="margin-top:16px;font-size:1.1rem">Tasks 任務</h4>
+    <div class="tasks" id="wbTasks"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ======================= 7 PROSODY ======================= -->
+<style>
+.sb{position:relative;display:flex;gap:6px;justify-content:center;padding:90px 0 10px;flex-wrap:nowrap}
+.sb .sy{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 10px;min-width:56px;text-align:center;font-size:1.3rem;transition:transform .25s,background .25s}
+.sb .sy small{display:block;font-family:var(--ipa);color:var(--muted);font-size:.85rem}
+.sb .sy.hit{transform:scale(1.25);background:var(--tint);border-color:var(--ur)}
+.sb .sy.soft{transform:scale(.95)}
+.sb .sy.pick{border-color:var(--rule);border-width:3px}
+.ball{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--rule);box-shadow:0 3px 6px rgba(0,0,0,.2)}
+.pitch{width:100%;height:180px;display:block}
+.pitch path.c{fill:none;stroke:var(--sr);stroke-width:5;stroke-linecap:round}
+.pitch text{font-size:15px;fill:var(--ink)}
+.pitch line{stroke:var(--line)}
+.tone{width:100%;height:240px;display:block}
+.tone text{font-size:14px;fill:var(--muted)}
+.tone .cv{fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.tone .old{stroke:var(--ur);opacity:.35;stroke-dasharray:6 6}
+.tone .py{font-family:var(--ipa);font-size:24px;fill:var(--ink)}
+.tone .hz{font-family:var(--zh);font-size:22px;fill:var(--ink)}
+</style>
+<section class="station" id="st-prosody" hidden style="--z:var(--ur)">
+ <div class="shead"><div class="in"><div><div class="num">Station 7 · Lab Part 7 · Slides 32–35</div><h2>Stress and pitch<small>韻律：重音、語調、變調</small></h2></div>
+ <div class="big"><b>Big idea 重點</b>Stress picks one syllable to make strong. Pitch over a phrase is intonation. In a tone language, pitch belongs to each syllable, and tones follow rules too.</div></div></div>
+ <div class="blk">
+  <h3>Bouncing stress <small>彈跳的重音</small></h3>
+  <p class="how">Choose a word. Tap the syllable you think is stressed, then press Bounce. The ball jumps highest on the stressed syllable; watch unstressed vowels shrink to [ə].</p>
+  <div class="panel">
+   <div class="chips" id="sbW"></div>
+   <div class="sb" id="sb"><div class="ball" id="ball"></div></div>
+   <div class="row"><button class="btn pri" id="sbGo">Bounce</button><span id="sbSay"></span></div>
+   <div id="sbOut" aria-live="polite"></div>
+  </div>
+ </div>
+ <div class="blk">
+  <div class="two">
+   <div>
+    <h3>Intonation: the same words, two tunes <small>語調</small></h3>
+    <p class="how">Pitch rises or falls across the whole phrase.</p>
+    <div class="panel"><svg class="pitch" id="pt"></svg><div class="row"><button class="btn" data-pt="s">You're coming.</button><button class="btn" data-pt="q">You're coming?</button></div><p id="ptOut" class="mut" style="margin:8px 0 0"></p></div>
+   </div>
+   <div>
+    <h3>Mandarin third-tone sandhi <small>三聲變調</small></h3>
+    <p class="how">Lines show pitch on a 1–5 scale. Predict whether the first tone changes, then watch.</p>
+    <div class="panel"><div class="chips" id="tsW"></div><svg class="tone" id="ts"></svg><div class="row" id="tsAsk"></div><div id="tsOut" aria-live="polite"></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ======================= 8 SLIPS ======================= -->
+<style>
+.phr{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:clamp(1.6rem,5vw,2.4rem);padding:40px 0 16px;font-family:var(--ipa)}
+.phr .on{display:inline-block;color:var(--ur);font-weight:700;border-bottom:3px solid var(--ur)}
+.phr .art{color:var(--rule);font-weight:700}
+.said{text-align:center;color:var(--muted);min-height:1.6em}
+.said b{color:var(--ink)}
+.slipq{display:grid;gap:10px}
+.slipq .q{background:var(--bg);border-radius:12px;padding:10px 12px}
+</style>
+<section class="station" id="st-slips" hidden style="--z:var(--ind)">
+ <div class="shead"><div class="in"><div><div class="num">Station 8 · Lab Part 8 · Slide 36</div><h2>Slip lab<small>口誤實驗室</small></h2></div>
+ <div class="big"><b>Big idea 重點</b>Slips move whole units: segments, onsets or single features. And the rules still apply after the slip has happened.</div></div></div>
+ <div class="blk">
+  <h3>Spoonerism animator <small>首音互換</small></h3>
+  <p class="how">Choose a phrase and press Slip. The highlighted onsets trade places.</p>
+  <div class="panel">
+   <div class="chips" id="spW"></div>
+   <div class="phr" id="spP"></div>
+   <div class="said" id="spS"></div>
+   <div class="row" style="justify-content:center"><button class="btn pri" id="spGo">Slip</button><button class="btn" id="spR">Reset</button></div>
+  </div>
+ </div>
+ <div class="blk">
+  <div class="two">
+   <div>
+    <h3>The article follows the slip <small>規則在口誤之後套用</small></h3>
+    <p class="how">Intended: <i>an eating marathon</i>. The [m] jumps forward. Watch the article.</p>
+    <div class="panel"><div class="phr" id="amP"></div><div class="row" style="justify-content:center"><button class="btn pri" id="amGo">Play</button></div><div id="amOut" class="said"></div></div>
+   </div>
+   <div>
+    <h3>Predict the article <small>預測冠詞</small></h3>
+    <p class="how">A sound jumps to the next word. Which article does the speaker say?</p>
+    <div class="slipq" id="slQ"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ======================= 9 DETECTIVE ======================= -->
+<style>
+.cards{display:flex;flex-wrap:wrap;gap:6px}
+.card{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 10px;text-align:left;min-height:52px}
+.card b{font-family:var(--ipa);font-size:1.25rem;display:block;line-height:1.1}
+.card span{font-size:.82rem;color:var(--muted)}
+.card[aria-pressed=true]{border-color:var(--rule);background:var(--tintr)}
+.card.placed{opacity:.35;pointer-events:none}
+.card.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.board{display:grid;grid-template-columns:64px repeat(5,minmax(0,1fr));gap:4px;margin-top:12px}
+.board .hd{font-family:var(--ipa);text-align:center;font-weight:700;padding:6px 0}
+.board button.hd{min-height:44px;border:2px solid var(--sr);background:var(--tintsr);border-radius:10px;font-size:1.05rem;color:var(--sr)}
+.board .rh{font-family:var(--ipa);font-size:1.4rem;color:var(--sr);display:grid;place-items:center}
+.board .cl{background:var(--bg);border-radius:10px;min-height:52px;padding:4px;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start;justify-content:center}
+.board .cl .tk{font-family:var(--ipa)}
+.board .cl.hot{background:var(--tintr)}
+.dfgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"start ." "q1 phon" "q2 free" "q3 more" "allo .";gap:34px 30px;padding:20px 4px}
+.dfgrid .nd{font-size:.95rem}
+.dfgrid .end{border-style:solid;border-width:2.5px;font-weight:700}
+</style>
+<section class="station" id="st-detective" hidden style="--z:var(--ind)">
+ <div class="shead"><div class="in"><div><div class="num">Station 9 · Lab Part 9 · Slides 37–41</div><h2>Sound detective<small>音韻分析：音位還是同位音？</small></h2></div>
+ <div class="big"><b>Big idea 重點</b>No minimal pairs plus no shared environments means complementary distribution: the sounds are allophones of one phoneme, and a rule says where each appears.</div></div></div>
+ <div class="blk">
+  <h3>The decision flowchart <small>判斷流程圖</small></h3>
+  <p class="how">Pick a case and watch it travel through the questions.</p>
+  <div class="panel two">
+   <div class="flow" id="dfFlow"><svg class="wires"></svg>
+    <div class="dfgrid">
+     <div class="nd" data-n="start" style="grid-area:start"><b>Two similar sounds</b><br><span class="mut">兩個相似的音</span></div>
+     <div class="nd gate" data-n="q1" style="grid-area:q1">Is there a minimal pair?</div>
+     <div class="nd end" data-n="phon" style="grid-area:phon">Separate phonemes<br><span class="zh mut">不同音位</span></div>
+     <div class="nd gate" data-n="q2" style="grid-area:q2">Same place, same meaning?</div>
+     <div class="nd end" data-n="free" style="grid-area:free">Free variation<br><span class="zh mut">自由變異</span></div>
+     <div class="nd gate" data-n="q3" style="grid-area:q3">Environments never overlap?</div>
+     <div class="nd end" data-n="more" style="grid-area:more">Collect more data<br><span class="zh mut">蒐集更多資料</span></div>
+     <div class="nd end" data-n="allo" style="grid-area:allo">Allophones of one phoneme<br><span class="zh mut">同一音位的同位音</span></div>
+    </div><div class="tok" hidden></div></div>
+   <div><div class="chips" id="dfCases"></div><div id="dfOut" aria-live="polite"></div></div>
+  </div>
+ </div>
+ <div class="blk">
+  <h3>Case file: Japanese [h], [ç] and [ɸ] <small>案件：日語的三個音</small></h3>
+  <p class="how">Japanese has three similar breathy sounds. Tap a word card, then tap the vowel that follows the h-like sound. The token lands on the board in the row for its sound. Japanese [u] is closer to [ɯ]; it is written [u] here.</p>
+  <div class="panel">
+   <div class="cards" id="jpCards"></div>
+   <div class="board" id="jpBoard"></div>
+   <div id="jpOut" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<nav class="next" id="nextNav"></nav>
+</main>
+
+<script>
+/* ---------- 學號登入、研究用操作紀錄（12-14 加，老師要拿這一章的紀錄寫論文） ----------
+   跟 Phonology Lab 用同一個 quiz id（ch04_phonology）、同一份 Sheet。這頁沒有計分題，只送 trace 分頁（action=trace），
+   欄位和拖移版句法樹一樣（DEPLOY.md 第 10 節）。每段 = 學生停在某一站的一段時間：qid = M0（路線圖）…M9，
+   attempt = 第幾次進這一站，item_ver = 這一站程式內容的雜湊。事件名稱見 DEPLOY.md 第 11 節。
+   另外在這台電腦記下每站看了多久、做完沒（ling_phonology_motion），Phonology Lab 開每一節時會把它一起記下來。
+   後端是舊版（config 沒回 trace:true）時先留在這台電腦，後端更新後再補送。 */
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbzUQOZ1feXDe5s2Z7tsZw8nuhGuzvJIsAHYmAT5pRUGfe8j5An1pD0-IEa9deSBcYD1/exec";
+const QUIZ_ID = "ch04_phonology";
+const ONLINE = /^https:\/\//.test(ENDPOINT);
+const PAGE_VER = "2026-12-14";
+const TQKEY = `ling_trace_queue_${QUIZ_ID}`, TR_CHUNK = 80, URL_MAX = 7000;
+const MOTION_KEY = "ling_phonology_motion";
+const SLS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let SID=null, SNAME='', tr=null, via='', traceOk=null, trSending=false, trSeq=0;
+function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(16).padStart(8,'0'); }
+const urlLen = p => ENDPOINT.length + 80 + encodeURIComponent(JSON.stringify(p)).length;
+function jsonp(p,ms=15000){
+  return new Promise((res,rej)=>{
+    const cb='cb_'+Math.random().toString(36).slice(2), sc=document.createElement('script');
+    const tm=setTimeout(()=>{cleanup();rej({server:false,error:'timeout'});},ms);
+    function cleanup(){clearTimeout(tm);delete window[cb];sc.remove();}
+    window[cb]=r=>{cleanup(); if(r&&r.ok) res(r); else rej({server:!(r&&r.retry),error:(r&&r.error)||'rejected'});};
+    sc.onerror=()=>{cleanup();rej({server:false,error:'network'});};
+    sc.src=ENDPOINT+'?callback='+cb+'&data='+encodeURIComponent(JSON.stringify(p));
+    document.body.appendChild(sc);
+  });
+}
+document.addEventListener('pointerdown',()=>{ via='tap'; },true);
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') via='key'; },true);
+function trace(kind,...a){
+  if(!tr) return;
+  tr.ev.push([Date.now()-tr.start,kind,via,...a.map(x=>typeof x==='string'?x.slice(0,80):x)]); via='';
+  if(tr.ev.length>=TR_CHUNK) trEnd('chunk',true);
+}
+function motionRec(n){ const m=SLS.get(MOTION_KEY,{}); m[n]=m[n]||{ms:0,done:0,v:0}; return m; }
+function trStart(id,n,code){
+  if(!SID) return;
+  const now=Date.now(), m=motionRec(n); m[n].v++; SLS.set(MOTION_KEY,m);
+  tr={id, n, qid:`M${n}`, attempt:m[n].v, ver:hashStr(code||id), start:now, vis:document.hidden?0:now, active:0, ev:[]};
+  trace('open', m[n].done?'done_before':'new');
+}
+function trEnd(reason,cont){
+  if(!tr) return;
+  const now=Date.now(), t=tr;
+  if(t.vis){ t.active+=now-t.vis; t.vis=document.hidden?0:now; }
+  const m=motionRec(t.n); m[t.n].ms+=t.active; SLS.set(MOTION_KEY,m);
+  if((t.ev.length>1 || t.active>=5000) && SID && ONLINE){   // 只開了一下就離開的不送
+    const base={action:'trace', quiz:QUIZ_ID, student_id:SID, name:SNAME, qid:t.qid, attempt:t.attempt,
+      item_ver:t.ver, page_ver:PAGE_VER, reason, seg_start:new Date(t.start).toISOString(), seg_ms:now-t.start, active_ms:t.active};
+    const parts=[];
+    (function split(ev){ const p={...base, n_events:ev.length, events:JSON.stringify(ev)};
+      if(urlLen(p)>URL_MAX && ev.length>1){ const k=ev.length>>1; split(ev.slice(0,k)); split(ev.slice(k)); } else parts.push(p); })(t.ev);
+    const q=SLS.get(TQKEY,[]);
+    parts.forEach((p,i)=>q.push({...p, part:`${i+1}/${parts.length}`, client_time:new Date(now).toISOString(),
+      event_id:`${SID}|${QUIZ_ID}|trace|${t.qid}|${t.start}-${trSeq++}`}));
+    SLS.set(TQKEY,q);
+  }
+  tr = cont ? {...t, start:now, vis:document.hidden?0:now, active:0, ev:[]} : null;
+  setTimeout(trFlush,0);
+}
+async function trFlush(){
+  if(!ONLINE||trSending||!SLS.get(TQKEY,[]).length) return;
+  trSending=true;
+  try{
+    if(traceOk!==true){ try{ traceOk=!!(await jsonp({action:'config'})).trace; }catch(e){ traceOk=null; } }
+    let q=SLS.get(TQKEY,[]);
+    while(traceOk && q.length){
+      const sent=q[0];
+      try{ await jsonp(sent); }
+      catch(e){ if(e&&e.server){ const dl=SLS.get(TQKEY+'_rejected',[]); dl.push({payload:sent,error:e.error}); SLS.set(TQKEY+'_rejected',dl.slice(-200)); } else break; }
+      q=SLS.get(TQKEY,[]).filter(x=>x.event_id!==sent.event_id); SLS.set(TQKEY,q);
+    }
+  } finally { trSending=false; }
+}
+function stEnter(id,n,code){ if(tr && tr.id===id) return; trEnd('switch'); trStart(id,n,code); }
+function stDone(n){ const m=motionRec(n); m[n].done=1; SLS.set(MOTION_KEY,m); trace('done'); }
+document.addEventListener('visibilitychange',()=>{
+  if(!tr) return;
+  const now=Date.now();
+  if(document.hidden){ if(tr.vis){ tr.active+=now-tr.vis; tr.vis=0; } trace('hide'); }
+  else { tr.vis=now; trace('show'); }
+});
+addEventListener('pagehide',()=>trEnd('leave'));
+document.addEventListener('click',e=>{ const a=e.target.closest('a[href^="../"]'); if(a) trace('link',a.getAttribute('href')); });
+
+/* 登入：跟其他練習頁共用 ling_student，登入過就不用再登入 */
+function setWho(){ const b=document.getElementById('whoBtn'); b.textContent=SID||''; b.hidden=!SID; }
+function showLogin(){ const L=document.getElementById('login'); L.hidden=false; document.getElementById('lgErr').textContent=''; setTimeout(()=>{try{document.getElementById('lg-sid').focus()}catch(e){}},50); }
+function signedIn(){ document.getElementById('login').hidden=true; setWho(); window.dispatchEvent(new HashChangeEvent('hashchange')); }
+document.getElementById('loginF').addEventListener('submit',e=>{
+  e.preventDefault();
+  const id=document.getElementById('lg-sid').value.trim().toUpperCase().replace(/\s/g,''), nm=document.getElementById('lg-name').value.trim(), err=document.getElementById('lgErr');
+  if(!/^[A-Z][0-9]{8}$/.test(id)){ err.textContent='Enter your student ID, for example B12345678. 請輸入學號，例如 B12345678。'; return; }
+  if(!nm){ err.textContent='Enter your name. 請輸入姓名。'; return; }
+  SID=id; SNAME=nm; SLS.set('ling_student',{sid:id,name:nm}); signedIn();
+});
+document.getElementById('whoBtn').onclick=()=>{
+  if(!confirm('Switch student? 切換學生？')) return;
+  trEnd('logout'); SID=null; SNAME=''; SLS.set('ling_student',null); setWho(); showLogin();
+};
+(()=>{ const s=SLS.get('ling_student',null);
+  if(s && /^[A-Z][0-9]{8}$/.test(s.sid||'')){ SID=s.sid; SNAME=s.name||''; setWho(); } else { setWho(); showLogin(); } })();
+trFlush(); setInterval(trFlush,20000); addEventListener('online',trFlush);
+</script>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function say(text,lang){lang=lang||'en-US';try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=.85;const vs=speechSynthesis.getVoices()||[];const v=vs.find(v=>v.lang&&v.lang.replace('_','-').toLowerCase()===lang.toLowerCase())||vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){say(b.dataset.say,b.dataset.lang);trace('listen',b.dataset.say)}});
+const sayBtn=(t,lang,lab)=>`<button class="say-l" data-say="${esc(t)}"${lang?` data-lang="${lang}"`:''}>▶ ${lab||'listen'}</button>`;
+function anim(el,kf,opt){if(RM||!el||!el.animate)return Promise.resolve();return el.animate(kf,opt).finished.catch(()=>{})}
+async function flip(el,txt){await anim(el,[{transform:'rotateX(0)'},{transform:'rotateX(90deg)'}],{duration:200,easing:'ease-in'});el.textContent=txt;await anim(el,[{transform:'rotateX(-90deg)'},{transform:'rotateX(0)'}],{duration:200,easing:'ease-out'})}
+const pop=el=>anim(el,[{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:450});
+const tl=(segs,cls)=>segs.map((s,i)=>`<span class="t ${cls||''}" data-i="${i}">${esc(s)}</span>`).join('');
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+const fbk=(cls,html)=>`<div class="fb ${cls}">${html}</div>`;
+
+/* ---------- stations, progress, routing ---------- */
+const ST=[
+ {id:'map',n:'',t:'Route map',zh:'路線圖',z:'var(--deep)'},
+ {id:'suffix',n:1,t:'Suffix sorter',zh:'字尾分類機',z:'var(--sr)',d:'Send words through two gates and predict [z], [s] or [əz]. Invent a word for the wug test.',s:'Lab Part 1 · Slides 5–8'},
+ {id:'phoneme',n:2,t:'One phoneme, many costumes',zh:'音位與同位音',z:'var(--sr)',d:'Swap sounds to find minimal pairs, dress /t/ in its allophones, map sound territories.',s:'Lab Part 2 · Slides 9–13'},
+ {id:'features',n:3,t:'Feature mixing board',zh:'區別特徵',z:'var(--sr)',d:'Flip voiced, nasal and continuant switches and watch the vocal tract move.',s:'Lab Part 3 · Slides 14–18'},
+ {id:'rules',n:4,t:'Rule reader',zh:'音韻規則',z:'var(--rule)',d:'Watch A → B / C __ D scan a word, write rules yourself, play the six rule types.',s:'Lab Part 4 · Slides 19–25'},
+ {id:'factory',n:5,t:'Mind-to-mouth factory',zh:'底層與表層',z:'var(--rule)',d:'Run stored forms down a conveyor of rule machines; swap machines to break writer and rider.',s:'Lab Parts 4–5 · Slides 24–28'},
+ {id:'words',n:6,t:'Word builder',zh:'音位配列',z:'var(--ur)',d:'Build syllables and find accidental and systematic gaps.',s:'Lab Parts 6–7 · Slides 29–33'},
+ {id:'prosody',n:7,t:'Stress and pitch',zh:'韻律',z:'var(--ur)',d:'Bounce on stressed syllables, draw intonation and watch 你好 change tone.',s:'Lab Part 7 · Slides 32–35'},
+ {id:'slips',n:8,t:'Slip lab',zh:'口誤',z:'var(--ind)',d:'Animate spoonerisms and see the article rule apply after a slip.',s:'Lab Part 8 · Slide 36'},
+ {id:'detective',n:9,t:'Sound detective',zh:'音韻分析',z:'var(--ind)',d:'Follow the decision flowchart and solve a Japanese case file.',s:'Lab Part 9 · Slides 37–41'}];
+const ZONES=[{t:'Units and features',zh:'單位與特徵',z:'var(--sr)',s:[1,2,3]},{t:'Rules and representations',zh:'規則與表徵',z:'var(--rule)',s:[4,5]},{t:'Possible words and prosody',zh:'音位配列與韻律',z:'var(--ur)',s:[6,7]},{t:'Evidence and analysis',zh:'證據與分析',z:'var(--ind)',s:[8,9]}];
+const done=new Set(LS.get('pim.done',[]));
+function mark(id){const s=ST.find(x=>x.id===id);if(s)stDone(s.n);if(done.has(id))return;done.add(id);LS.set('pim.done',[...done]);renderStrip();renderMetro();toast('Station complete 本站完成')}
+function renderStrip(){const cur=location.hash.slice(1)||'map';$('#strip').innerHTML=ST.slice(1).map(s=>`<a href="#${s.id}" style="--z:${s.z}" class="${done.has(s.id)?'done':''}"${s.id===cur?' aria-current="page"':''}><b>${s.n}</b><span>${s.t}</span></a>`).join('')}
+function renderMetro(){$('#metro').innerHTML=ZONES.map(z=>`<div class="zone" style="--z:${z.z}"><h3>${z.t}<small>${z.zh}</small></h3><div class="stops">${z.s.map(n=>{const s=ST[n];return `<a class="stop${done.has(s.id)?' done':''}" data-n="${s.n}" href="#${s.id}"><div><h4>${s.t}<span>${s.zh}</span></h4><p>${s.d}</p></div><span class="go">${s.s}</span></a>`}).join('')}</div></div>`).join('')}
+const INIT={},inited={};
+function show(id){if(!ST.some(s=>s.id===id))id='map';$$('.station').forEach(s=>s.hidden=s.id!=='st-'+id);renderStrip();
+ const i=ST.findIndex(s=>s.id===id),p=ST[i-1],n=ST[i+1];
+ $('#nextNav').innerHTML=(p?`<a href="#${p.id}">← ${p.n?p.n+'. ':''}${p.t}</a>`:'<span></span>')+(n?`<a href="#${n.id}">${n.n}. ${n.t} →</a>`:`<a href="#map">Back to the route map</a>`);
+ stEnter(id,ST[i].n||0,INIT[id]?String(INIT[id]):id);
+ if(!inited[id]&&INIT[id]){inited[id]=1;try{INIT[id]()}catch(e){console.error(e)}}
+ const a=$('#strip [aria-current]');if(a)a.scrollIntoView({block:'nearest',inline:'center'});window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- generic flowchart with a travelling token ---------- */
+function makeFlow(box,edges){const svg=$('svg.wires',box),tok=$('.tok',box),node=id=>$(`[data-n="${id}"]`,box);
+ const rel=el=>{const b=box.getBoundingClientRect(),r=el.getBoundingClientRect();return {x:r.left-b.left,y:r.top-b.top,w:r.width,h:r.height,cx:r.left-b.left+r.width/2,cy:r.top-b.top+r.height/2}};
+ const ept=(r,dx,dy)=>{const hw=r.w/2+3,hh=r.h/2+3;const t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9);return [r.cx+dx*t,r.cy+dy*t]};
+ const mid='ah'+box.id;
+ function draw(){if(!box.offsetWidth)return;svg.setAttribute('viewBox',`0 0 ${box.clientWidth} ${box.clientHeight}`);const lit=$$('.wire.lit',svg).map(e=>e.dataset.e);
+  let h=`<defs><marker id="${mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>`,lb='';
+  edges.forEach(([a,b,l])=>{const A=rel(node(a)),B=rel(node(b)),dx=B.cx-A.cx,dy=B.cy-A.cy;const [x1,y1]=ept(A,dx,dy),[x2,y2]=ept(B,-dx,-dy);
+   h+=`<path class="wire${lit.includes(a+'-'+b)?' lit':''}" data-e="${a}-${b}" d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" marker-end="url(#${mid})"/>`;
+   if(l)lb+=`<text class="wl" x="${((x1+x2)/2).toFixed(1)}" y="${((y1+y2)/2).toFixed(1)}" dy="-6" text-anchor="middle">${l}</text>`});
+  svg.innerHTML=h+lb}
+ const ro=new ResizeObserver(draw);ro.observe(box);
+ function place(id){const r=rel(node(id));tok.style.transform=`translate(${(r.cx-tok.offsetWidth/2).toFixed(1)}px,${(r.y-tok.offsetHeight*.7).toFixed(1)}px)`}
+ function reset(){$$('.lit',box).forEach(e=>e.classList.remove('lit'));tok.hidden=true}
+ async function go(path,label,stale){reset();tok.textContent=label;tok.hidden=false;tok.style.transition='none';place(path[0]);void tok.offsetWidth;tok.style.transition='';
+  for(let i=0;i<path.length;i++){if(stale&&stale())return false;place(path[i]);node(path[i]).classList.add('lit');if(i>0){const e=$(`[data-e="${path[i-1]}-${path[i]}"]`,svg);if(e)e.classList.add('lit')}await sleep(i?800:300)}return true}
+ return {draw,go,reset}}
+
+/* ---------- hero machine ---------- */
+(()=>{const g=$('#teeth');g.innerHTML=Array.from({length:10},(_,i)=>`<rect x="-6" y="-38" width="12" height="16" rx="2" transform="rotate(${i*36})"/>`).join('');
+ const EX=[{w:'writer',ur:['r','aɪ','t','ə','r'],sr:['r','aɪ','ɾ','ə','r'],r:'Flapping: t → ɾ between vowels'},
+  {w:'pin',ur:['p','ɪ','n'],sr:['pʰ','ɪ̃','n'],r:'Aspiration + vowel nasalization'},
+  {w:'impossible',ur:['ɪ','n','p','ɑ','s','ə','b','l̩'],sr:['ɪ','m','p','ɑ','s','ə','b','l̩'],r:'n takes the place of p: n → m'},
+  {w:'你好',ur:['ni˨˩˦','xau˨˩˦'],sr:['ni˧˥','xau˨˩˦'],r:'Tone sandhi: T3 → T2 before T3',l:'zh-TW'},
+  {w:'Rad “wheel”',ur:['ʁ','aː','d'],sr:['ʁ','aː','t'],r:'German final devoicing: d → t at the end',l:'de-DE',s:'Rad'}];
+ let k=0;
+ async function cycle(){const e=EX[k%EX.length];k++;
+  $('#hUR').innerHTML=`<span class="brk">/</span>${tl(e.ur)}<span class="brk">/</span>`;$('#hW').textContent=e.w;$('#hRule').textContent=e.r;$('#hSR').innerHTML='';
+  $('#hSay').dataset.say=e.s||e.w.split(' ')[0];if(e.l)$('#hSay').dataset.lang=e.l;else delete $('#hSay').dataset.lang;
+  await sleep(700);const gr=$('#hGear');gr.classList.remove('spin');void gr.offsetWidth;gr.classList.add('spin');await sleep(900);
+  let h=`<span class="brk">[</span>`;$('#hSR').innerHTML=h+'<span class="brk">]</span>';
+  for(let i=0;i<e.sr.length;i++){h+=`<span class="t${e.sr[i]!==e.ur[i]?' chg':''}">${esc(e.sr[i])}</span>`;$('#hSR').innerHTML=h+'<span class="brk">]</span>';if(!RM)await sleep(110)}
+  $$('#hSR .chg').forEach(pop)}
+ (async()=>{await cycle();if(RM)return;setInterval(()=>{if(!$('#st-map').hidden&&!document.hidden)cycle()},4200)})();})();
+
+/* ================= 1 SUFFIX ================= */
+INIT.suffix=()=>{const SIB=['s','z','ʃ','ʒ','ʧ','ʤ'],VL=['p','t','k','f','θ','s','ʃ','ʧ','h'];
+ const M={plural:{u:'z',bins:['əz','s','z'],q:'1. Is the last sound a sibilant?',qs:'[s z ʃ ʒ ʧ ʤ]',one:SIB,
+  w:[['cat','kæt','cats'],['dog','dɔg','dogs'],['bus','bʌs','buses'],['cup','kʌp','cups'],['bee','bi','bees'],['bush','bʊʃ','bushes'],['judge','ʤʌʤ','judges'],['cliff','klɪf','cliffs'],['bell','bɛl','bells'],['rose','roz','roses'],['myth','mɪθ','myths'],['garage','gəraʒ','garages']]},
+  past:{u:'d',bins:['əd','t','d'],q:'1. Is the last sound an alveolar stop?',qs:'[t d]',one:['t','d'],
+  w:[['walk','wɔk','walked'],['love','lʌv','loved'],['want','wɑnt','wanted'],['need','nid','needed'],['kiss','kɪs','kissed'],['play','ple','played'],['rob','rɑb','robbed'],['wish','wɪʃ','wished'],['hate','het','hated'],['hug','hʌg','hugged']]}};
+ let mode='plural',sel=null,runId=0,score={r:0,n:0},runs=0;const cnt={plural:[0,0,0],past:[0,0,0]};
+ const flow=makeFlow($('#sfFlow'),[['start','g1',''],['g1','b1','yes'],['g1','g2','no'],['g2','b2','yes'],['g2','b3','no']]);
+ const last=t=>{const m=t.match(/aɪ|aʊ|ɔɪ|./gu);return m[m.length-1]};
+ function bins(){const d=M[mode];['1','2','3'].forEach((n,i)=>{$('#sfB'+n).textContent='['+d.bins[i]+']';$('#sfC'+n).textContent=cnt[mode][i]+(cnt[mode][i]===1?' word':' words')});$('#sfQ1').textContent=d.q;$('#sfQ1s').textContent=d.qs}
+ function render(){$('#sfMode').innerHTML=['plural','past'].map(m=>`<button class="chip" data-m="${m}" aria-pressed="${m===mode}">${m==='plural'?'Plural -s 複數':'Past tense -ed 過去式'}</button>`).join('');
+  $('#sfWords').innerHTML=M[mode].w.map(w=>`<button class="chip" data-w="${w[0]}" aria-pressed="${sel===w[0]}">${w[0]}</button>`).join('');
+  $('#sfKp').innerHTML='p b t d k g f v θ ð s z ʃ ʒ ʧ ʤ m n ŋ l r'.split(' ').map(c=>`<button data-k="${c}" aria-label="ends in ${c}">${c}</button>`).concat(['<button data-k="V" style="font-family:var(--sans);font-size:.85rem">vowel</button>']).join('');
+  bins();flow.reset();$('#sfStart').textContent='choose a word';$('#sfPred').innerHTML='';$('#sfOut').innerHTML=''}
+ function choose(w){sel=w[0];$$('#sfWords [data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===sel));flow.reset();
+  $('#sfStart').innerHTML=`<span class="ur">/${esc(w[1])}/</span> + <span class="ur">/${M[mode].u}/</span>`;$('#sfOut').innerHTML='';
+  $('#sfPred').innerHTML=`<p style="margin:0 0 6px"><b>Your prediction:</b> which ending will <i>${esc(w[2])}</i> get?</p><div class="row">${M[mode].bins.map((b,i)=>`<button class="btn" data-pr="${i}"><span class="ipa">[${b}]</span></button>`).join('')}<button class="btn" data-pr="-1">Just run it</button></div>`;
+  $$('#sfPred [data-pr]').forEach(b=>b.onclick=()=>run(w[1],w[0],w[2],+b.dataset.pr))}
+ async function run(ipa,word,spelled,pred){const id=++runId,d=M[mode],l=last(ipa);$('#sfPred').innerHTML='';
+  const q1=d.one.includes(l),vl=VL.includes(l),bin=q1?0:vl?1:2,path=q1?['start','g1','b1']:['start','g1','g2',vl?'b2':'b3'];
+  trace('act','suffix',mode,word||ipa,pred>=0?d.bins[pred]:'',d.bins[bin],pred>=0?(pred===bin?1:0):'');
+  const ok=await flow.go(path,`…${l} + ${d.u}`,()=>id!==runId);if(!ok)return;
+  cnt[mode][bin]++;bins();runs++;pop($('#sfB'+(bin+1)));
+  const why=q1?(mode==='plural'?`[${l}] is a sibilant, so a schwa keeps the two hissing sounds apart.`:`[${l}] is an alveolar stop, so a schwa keeps the two stops apart.`):vl?`[${l}] is voiceless, so the ending is voiceless too: voicing assimilation.`:`[${l}] is voiced, so the ending stays voiced.`;
+  let h=`<div class="res" style="margin-top:12px">${word?esc(spelled):'your new word'} <span class="sr">[${esc(ipa)}${d.bins[bin]}]</span> ${word?sayBtn(spelled):''}</div><p style="margin:4px 0">${why}</p>`;
+  if(pred>=0){score.n++;if(pred===bin)score.r++;h=fbk(pred===bin?'ok':'no',`<b>${pred===bin?'Right!':'Not this time.'}</b> You predicted [${d.bins[pred]}].`)+h}
+  $('#sfOut').innerHTML=h;$('#sfScore').textContent=score.n?`Predictions: ${score.r} of ${score.n} correct`:'';if(runs>=4)mark('suffix')}
+ $('#sfMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;sel=null;runId++;render()};
+ $('#sfWords').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;runId++;choose(M[mode].w.find(w=>w[0]===b.dataset.w))};
+ $('#sfKp').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,ipa=k==='V'?'blo':'wʌ'+k;sel=null;$$('#sfWords [data-w]').forEach(x=>x.setAttribute('aria-pressed','false'));
+  $('#sfStart').innerHTML=`a new word <span class="ur">/${esc(ipa)}/</span> + <span class="ur">/${M[mode].u}/</span>`;run(ipa,null,null,-1)};
+ render();choose(M.plural.w[0])};
+
+/* ================= 2 PHONEMES ================= */
+INIT.phoneme=()=>{
+ const SW={en:{l:'English 英語',fr:['æ','t'],o:[['pʰ','pat','拍'],['p','pat','拍'],['b','bat','蝙蝠；球棒'],['m','mat','墊子'],['r','rat','老鼠'],['s','sat','坐（過去式）'],['kʰ','cat','貓'],['f','fat','胖的'],['h','hat','帽子'],['v','vat','大桶'],['ð','that','那個'],['n','gnat','小蚊蚋'],['ʧ','chat','聊天']]},
+  zh:{l:'Mandarin 華語',fr:['a','u','˥'],o:[['p','包 bāo','bag 包'],['pʰ','拋 pāo','throw 拋'],['m','貓 māo','cat 貓'],['t','刀 dāo','knife 刀'],['tʰ','掏 tāo','dig out 掏'],['k','高 gāo','tall 高'],['ʂ','燒 shāo','burn 燒']]}};
+ let lang='en',cur=null,prev=null;
+ function rS(){const d=SW[lang];$('#swLang').innerHTML=Object.keys(SW).map(k=>`<button class="chip" data-l="${k}" aria-pressed="${k===lang}">${SW[k].l}</button>`).join('');
+  $('#swFrame').innerHTML=`<span class="brk">[</span><span class="t slot" id="swSlot">${esc(d.o[0][0])}</span>${tl(d.fr)}<span class="brk">]</span>`;
+  $('#swOpts').innerHTML=d.o.map((o,i)=>`<button class="chip ipa" data-o="${i}">${esc(o[0])}</button>`).join('');cur=0;prev=null;mean(false);$('#swNote').innerHTML=fbk('inf','Start with the first sound, then try another one.')}
+ function mean(an){const o=SW[lang].o[cur];$('#swMean').innerHTML=`<span class="w">${esc(o[1])}</span><span class="g">${esc(o[2])}</span><div>${lang==='zh'?sayBtn(o[1].split(' ')[0],'zh-TW'):sayBtn(o[1])}</div>`;if(an)pop($('#swMean .w'))}
+ async function pick(i){if(i===cur)return;prev=cur;cur=i;const d=SW[lang],a=d.o[prev],b=d.o[i];$$('#swOpts [data-o]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.o===i));
+  trace('act','swap',lang,a[0]+'>'+b[0],a[1]===b[1]?'same':'pair');
+  await flip($('#swSlot'),b[0]);const same=a[1]===b[1];mean(!same);
+  $('#swNote').innerHTML=same?fbk('ok',`<b>Same word.</b> [${esc(a[0])}] and [${esc(b[0])}] give the same meaning: <i>${esc(b[1])}</i>. No minimal pair, so in ${lang==='en'?'English':'this language'} they are allophones of one phoneme, /p/.`)
+   :fbk('rl',`<b>Minimal pair:</b> <i>${esc(a[1])}</i> vs <i>${esc(b[1])}</i>. Swapping [${esc(a[0])}] for [${esc(b[0])}] changes the word, so they belong to different phonemes, <span class="ur ipa">/${esc(a[0])}/ ≠ /${esc(b[0])}/</span>.`+((lang==='zh'&&['p','pʰ'].includes(a[0])&&['p','pʰ'].includes(b[0]))?' In English these two sounds never make a minimal pair. In Mandarin they do: ㄅ and ㄆ.':''))}
+ $('#swLang').onclick=e=>{const b=e.target.closest('[data-l]');if(b){lang=b.dataset.l;rS()}};
+ $('#swOpts').onclick=e=>{const b=e.target.closest('[data-o]');if(b)pick(+b.dataset.o)};rS();
+ const TC=[{e:'start of a stressed syllable',zh:'重讀音節首',w:'top',s:['tʰ','ɑ','p'],i:0,a:'tʰ',d:'Aspirated: a puff of air follows the release.',fx:1},
+  {e:'after [s]',zh:'[s] 之後',w:'stop',s:['s','t','ɑ','p'],i:1,a:'t',d:'Plain [t]: no puff. Hold paper in front of your lips and compare top and stop.'},
+  {e:'between a stressed and an unstressed vowel',zh:'重讀與非重讀母音之間',w:'water',s:['w','ɑ','ɾ','ə','r'],i:2,a:'ɾ',d:'A flap: one quick tap of the tongue tip (American English).'},
+  {e:'before syllabic [n̩]',zh:'成音節 [n̩] 之前',w:'button',s:['b','ʌ','ʔ','n̩'],i:2,a:'ʔ',d:'A glottal stop: the closure moves down to the vocal folds.'},
+  {e:'end of a word',zh:'詞尾',w:'cat',s:['kʰ','æ','t̚'],i:2,a:'t̚',d:'Often unreleased. [t], [t̚] and [ʔ] all occur here with no change in meaning: free variation.'}];
+ $('#tcEnv').innerHTML=TC.map((c,i)=>`<button class="chip" data-c="${i}">${c.e}<br><span class="zh mut" style="font-size:.8em">${c.zh}</span></button>`).join('');
+ async function tc(i){const c=TC[i];$$('#tcEnv [data-c]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===i));
+  $('#tcWord').innerHTML=`<i style="font-family:var(--sans);font-size:1rem;align-self:center;margin-right:6px">${c.w}</i><span class="brk">[</span>${c.s.map((x,k)=>`<span class="t${k===c.i?' chg':''}">${esc(x)}</span>`).join('')}<span class="brk">]</span>`;
+  $('#tcDesc').innerHTML=`<p style="margin:4px 0"><b class="ipa sr" style="font-size:1.3rem">[${esc(c.a)}]</b> ${c.d}</p>${sayBtn(c.w)}`;
+  await flip($('#tcAl'),c.a);const p=$('#tcPuff');p.classList.remove('go');if(c.fx){void p.offsetWidth;p.classList.add('go')}}
+ $('#tcEnv').onclick=e=>{const b=e.target.closest('[data-c]');if(b){trace('act','t_wardrobe',TC[+b.dataset.c].w);tc(+b.dataset.c)}};tc(0);
+ const TR={en_p:{l:'English [pʰ] / [p]',s:['pʰ','p'],env:['word-initial, stressed  # __ V́','after [s]  s __','inside a word, before a stressed vowel  V __ V́','before an unstressed vowel  V́ __ V','end of a word  __ #'],
+   tk:[[0,0,'pin'],[0,0,'pat'],[1,1,'spin'],[1,1,'spat'],[0,2,'appear'],[1,3,'happy'],[1,4,'top'],[1,4,'cup']],ov:false},
+  en_lr:{l:'English [l] / [r]',s:['l','r'],env:['word-initial  # __','after a consonant  C __','between vowels  V __ V','end of a word  __ #'],
+   tk:[[0,0,'lead'],[1,0,'read'],[0,1,'play'],[1,1,'pray'],[0,2,'belly'],[1,2,'berry'],[0,3,'feel'],[1,3,'fear']],ov:true},
+  zh_p:{l:'Mandarin [p] / [pʰ]',s:['p','pʰ'],env:['before [a]  # __ a','before [i]  # __ i','before [u]  # __ u'],tk:[[0,0,'八 bā'],[1,0,'趴 pā'],[0,1,'必 bì'],[1,1,'屁 pì'],[0,2,'不 bù'],[1,2,'鋪 pū']],ov:true}};
+ let ts='en_p',trRun=0;
+ async function tr(){const id=++trRun,d=TR[ts];$('#trSets').innerHTML=Object.keys(TR).map(k=>`<button class="chip" data-t="${k}" aria-pressed="${k===ts}">${TR[k].l}</button>`).join('');
+  $('#trTab').innerHTML=`<tr><th>Environment 環境</th><th class="s">[${d.s[0]}]</th><th class="s">[${d.s[1]}]</th></tr>`+d.env.map((e,i)=>`<tr data-r="${i}"><td>${esc(e)}</td><td class="cell" id="tr${i}_0"></td><td class="cell" id="tr${i}_1"></td></tr>`).join('');
+  $('#trOut').innerHTML='';$('#trAsk').innerHTML='';
+  for(const [s,e,w] of d.tk){if(id!==trRun)return;const c=$(`#tr${e}_${s}`);c.insertAdjacentHTML('beforeend',`<span class="tk">${esc(w)}</span>`);anim(c.lastElementChild,[{transform:'translateY(-30px)',opacity:0},{transform:'none',opacity:1}],{duration:400,easing:'cubic-bezier(.3,1.6,.5,1)'});await sleep(260)}
+  $('#trAsk').innerHTML=`<b style="margin-right:6px">Do the two sounds ever share an environment?</b><button class="btn" data-a="1">Yes, they share</button><button class="btn" data-a="0">No, never</button>`}
+ $('#trSets').onclick=e=>{const b=e.target.closest('[data-t]');if(b){ts=b.dataset.t;tr()}};
+ $('#trAsk').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=TR[ts],ans=b.dataset.a==='1',ok=ans===d.ov;
+  trace('act','territory',ts,ans?'share':'never',ok?1:0);
+  d.env.forEach((_,i)=>{if($(`#tr${i}_0`).children.length&&$(`#tr${i}_1`).children.length)$(`[data-r="${i}"]`,$('#trTab')).classList.add('share')});
+  $('#trOut').innerHTML=fbk(ok?'ok':'no',`<b>${ok?'Right.':'Look again.'}</b> `+(d.ov?`The highlighted rows hold both sounds, and words like <i>${esc(d.tk[0][2])}</i> / <i>${esc(d.tk[1][2])}</i> are minimal pairs. [${d.s[0]}] and [${d.s[1]}] are <b>separate phonemes</b> here.`:`No row holds both sounds. [pʰ] and [p] are in <b>complementary distribution</b>: allophones of one phoneme /p/, chosen by the environment.`));mark('phoneme')};
+ tr()};
+
+/* ================= 3 FEATURES ================= */
+INIT.features=()=>{const SND={lab:{stop:['p','b'],fric:['f','v'],nas:'m'},cor:{stop:['t','d'],fric:['s','z'],nas:'n'},dor:{stop:['k','g'],fric:['x','ɣ'],nas:'ŋ'}};
+ const EXW={p:'pin',b:'bin',f:'fin',v:'vine',m:'mine',t:'tin',d:'din',s:'sin',z:'zoo',n:'no',k:'kin',g:'go',ŋ:'sing'};
+ const PN={lab:'labial (both lips, or lip and teeth)',cor:'coronal (tongue tip at the alveolar ridge)',dor:'dorsal (back of the tongue at the velum)'};
+ const MN={stop:'stop: complete closure, then a burst',fric:'fricative: a narrow gap with hissing air',nas:'nasal: mouth closed, velum lowered, air out through the nose'};
+ const CON={lab:[330,185],cor:[297,160],dor:[214,152]},AEND={lab:318,cor:284,dor:190};
+ let st={place:'lab',man:'stop',v:true},prevF=null,clicks=0,task=null;
+ const snd=s=>s.man==='nas'?SND[s.place].nas:SND[s.place][s.man][s.v?1:0];
+ const feats=s=>{const lab=s.place==='lab',cor=s.place==='cor';return [['sonorant',s.man==='nas'],['consonantal',true],['continuant',s.man==='fric'],['nasal',s.man==='nas'],['voiced',s.v],['labial',lab],['coronal',cor],['anterior',lab||cor],['sibilant',cor&&s.man==='fric']]};
+ function render(){const s=st,x=snd(s);$('#swV').setAttribute('aria-checked',s.v);$('#swN').setAttribute('aria-checked',s.man==='nas');$('#swC').setAttribute('aria-checked',s.man==='fric');
+  $$('#swP [data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===s.place));
+  $('#vel').classList.toggle('low',s.man==='nas');
+  ['L','C','D'].forEach(k=>{const el=$('#tg'+k),on=(k==='L'&&s.place==='lab')||(k==='C'&&s.place==='cor')||(k==='D'&&s.place==='dor');el.classList.toggle('on',on);el.classList.toggle('gap',on&&s.man==='fric')});
+  const lp=$('#lipLo');lp.classList.toggle('closed',s.place==='lab'&&s.man!=='fric');lp.classList.toggle('dent',s.place==='lab'&&s.man==='fric');
+  const am=$('#airM'),an=$('#airN'),full='M150 335 L150 200 Q152 178 185 176 L250 178 Q290 180 300 180 L360 182',[cx,cy]=CON[s.place];
+  am.setAttribute('d',s.man==='fric'?full:`M150 335 L150 200 Q152 178 185 176 L${AEND[s.place]} 178`);
+  am.setAttribute('class','air '+(s.man==='fric'?'on':s.man==='stop'?'held':''));an.setAttribute('class','air'+(s.man==='nas'?' on':''));
+  $('#wave').classList.toggle('on',s.v);
+  const tb=$('#turb');tb.setAttribute('transform',`translate(${cx},${cy})`);tb.classList.toggle('on',s.man==='fric');tb.style.opacity=s.man==='fric'?1:0;
+  const bu=$('#burst');bu.setAttribute('cx',cx);bu.setAttribute('cy',cy);bu.classList.toggle('on',s.man==='stop');
+  const F=feats(s);$('#mxS').textContent=x;
+  $('#mxD').innerHTML=`<b>[${x}]</b> = ${s.v?'voiced':'voiceless'} ${PN[s.place]}, ${MN[s.man]}.${EXW[x]?` As in <i>${EXW[x]}</i> ${sayBtn(EXW[x])}`:` <b>Not an English sound.</b> ${x==='x'?'Heard in German <i>Bach</i> and Scottish <i>loch</i>.':'Heard in Spanish <i>agua</i>.'} English leaves this combination empty.`}`;
+  $('#mxM').innerHTML=F.map(([n,v],i)=>`<span class="${v?'pl':'mi'}${prevF&&prevF[i][1]!==v?' flash':''}">${n} <b>${v?'+':'−'}</b></span>`).join('');prevF=F;checkTask()}
+ $('#swV').onclick=()=>{if(st.man==='nas'){toast('English nasals are always voiced');return}st.v=!st.v;clicks++;render();trace('act','board','voiced',snd(st))};
+ $('#swN').onclick=()=>{if(st.man==='nas')st.man='stop';else{st.man='nas';st.v=true}clicks++;render();trace('act','board','nasal',snd(st))};
+ $('#swC').onclick=()=>{st.man=st.man==='fric'?'stop':'fric';clicks++;render();trace('act','board','continuant',snd(st))};
+ $('#swP').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||b.dataset.p===st.place)return;st.place=b.dataset.p;clicks++;render();trace('act','board',st.place,snd(st))};
+ const PARSE={};for(const p in SND){PARSE[SND[p].nas]={place:p,man:'nas',v:true};['stop','fric'].forEach(m=>SND[p][m].forEach((c,i)=>PARSE[c]={place:p,man:m,v:!!i}))}
+ const TASKS=[['b','p'],['b','m'],['t','s'],['s','z'],['p','k'],['f','b'],['n','d'],['g','ŋ']];let ti=0;
+ const need=(a,b)=>{const A=feats(PARSE[a]),B=feats(PARSE[b]);let n=0;if(A[4][1]!==B[4][1]&&!B[3][1])n++;if(A[3][1]!==B[3][1])n++;if(A[2][1]!==B[2][1])n++;if(PARSE[a].place!==PARSE[b].place)n++;return n};
+ function loadTask(){const [a,b]=TASKS[ti];task={a,b,min:need(a,b)};st={...PARSE[a]};clicks=0;trace('act','challenge_load',a+'>'+b);$('#chT').innerHTML=`<span class="sr">[${a}]</span> → <span class="sr">[${b}]</span> <span class="mut" style="font-size:1rem;font-family:var(--sans)">in ${task.min} switch${task.min>1?'es':''}</span>`;$('#chOut').innerHTML=fbk('inf','The board now shows ['+a+']. Use the switches above.');prevF=null;render();$('.vt').scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}
+ function checkTask(){if(!task||snd(st)!==task.b)return;const good=clicks<=task.min;trace('act','challenge',task.a+'>'+task.b,clicks,task.min,good?1:0);$('#chOut').innerHTML=fbk(good?'ok':'rl',`<b>[${task.b}] reached in ${clicks} switch${clicks>1?'es':''}.</b> ${good?'That is the shortest route: the two sounds differ in exactly '+task.min+' feature'+(task.min>1?'s':'')+'.':'Possible in '+task.min+'. Which switch was not needed?'}`);if(good)mark('features');task=null}
+ $('#chGo').onclick=loadTask;$('#chNext').onclick=()=>{ti=(ti+1)%TASKS.length;const [a,b]=TASKS[ti];$('#chT').innerHTML=`<span class="sr">[${a}]</span> → <span class="sr">[${b}]</span>`;$('#chOut').innerHTML='';task=null};
+ $('#chT').innerHTML=`<span class="sr">[b]</span> → <span class="sr">[p]</span>`;
+ const ODD=[[['p','t','k','b'],'b','[b] is +voiced; [p t k] are the voiceless stops.'],[['m','n','ŋ','d'],'d','[d] is −nasal; [m n ŋ] are the nasals.'],[['s','z','ʃ','f'],'f','[f] is −sibilant; [s z ʃ] hiss.'],[['f','v','θ','t'],'t','[t] is −continuant; [f v θ] are fricatives.'],[['p','b','m','n'],'n','[n] is −labial; [p b m] use the lips.'],[['b','d','g','v'],'v','[v] is +continuant; [b d g] are stops.'],[['l','r','w','k'],'k','[k] is −sonorant; [l r w] let air flow freely.']];
+ let oi=0,os={r:0,n:0},oans=false;
+ function odd(){const [s]=ODD[oi];oans=false;const sh=[...s].sort(()=>Math.random()-.5);$('#odd').innerHTML=sh.map(c=>`<button data-c="${c}">${c}</button>`).join('');$('#oddOut').innerHTML=''}
+ $('#odd').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||oans)return;oans=true;const [,a,ex]=ODD[oi],ok=b.dataset.c===a;os.n++;if(ok)os.r++;trace('act','odd_one_out',ODD[oi][0].join(' '),b.dataset.c,ok?1:0);b.classList.add(ok?'ok':'no');$(`#odd [data-c="${a}"]`).classList.add('ok');$('#oddOut').innerHTML=fbk(ok?'ok':'no',`<b>${ok?'Yes.':'Not quite.'}</b> ${ex}`);$('#oddSc').textContent=`${os.r} of ${os.n}`};
+ $('#oddNext').onclick=()=>{oi=(oi+1)%ODD.length;odd()};odd();render()};
+
+/* ================= 4 RULES (engine) ================= */
+const VOW='iɪeɛæɑʌuʊoɔəaɐ';
+const isV=s=>!!s&&s!=='#'&&VOW.includes(s[0]);
+const isStr=s=>isV(s)&&s.includes('́');
+const NAS=['m','n','ŋ'];
+const VOB={b:'p',d:'t',g:'k',v:'f',z:'s','ʒ':'ʃ','ð':'θ'};
+const PLACE={p:'lab',b:'lab',m:'lab',f:'lab',v:'lab',t:'cor',d:'cor',n:'cor',s:'cor',z:'cor',l:'cor',k:'dor',g:'dor','ŋ':'dor'};
+const NAT={lab:'m',cor:'n',dor:'ŋ'};
+const OA={vowel:{l:'V',r:'a vowel',f:isV},s:{l:'s',r:'[s]',f:x=>x==='s'},d:{l:'d',r:'[d]',f:x=>x==='d'},td:{l:'t, d',r:'[t] or [d]',f:x=>x==='t'||x==='d'},vob:{l:'[+voiced, −son]',r:'a voiced obstruent',f:x=>x in VOB},n:{l:'n',r:'[n]',f:x=>x==='n'}};
+const OB={nas:{l:'[+nasal]',r:'nasalized',f:x=>x+'̃'},sh:{l:'ʃ',r:'[ʃ]',f:()=>'ʃ'},dh:{l:'ð',r:'[ð]',f:()=>'ð'},flap:{l:'ɾ',r:'a flap [ɾ]',f:()=>'ɾ'},devo:{l:'[−voiced]',r:'voiceless',f:x=>VOB[x]||x},home:{l:'[α place]',r:'the same place as the next sound',f:(x,l,r)=>NAT[PLACE[r]]||x}};
+const OC={any:{l:'',r:'',f:()=>true},V:{l:'V',r:'after a vowel',f:isV},Vs:{l:'V́',r:'after a stressed vowel',f:isStr},hash:{l:'#',r:'at the start of a word',f:x=>x==='#'}};
+const OD={any:{l:'',r:'',f:()=>true},nas:{l:'[+nasal]',r:'before a nasal',f:x=>NAS.includes(x)},i:{l:'i',r:'before [i]',f:x=>x==='i'},V:{l:'V',r:'before a vowel',f:isV},Vu:{l:'V (unstressed)',r:'before an unstressed vowel',f:x=>isV(x)&&!isStr(x)},hash:{l:'#',r:'at the end of a word',f:x=>x==='#'},C:{l:'C',r:'before a consonant',f:x=>x!=='#'&&!isV(x)}};
+function applyR(R,s){const o=s.slice(),ch=[];s.forEach((x,i)=>{const l=i?s[i-1]:'#',r=i<s.length-1?s[i+1]:'#';if(OA[R.A].f(x)&&OC[R.C].f(l)&&OD[R.D].f(r)){const y=OB[R.B].f(x,l,r);if(y!==x){o[i]=y;ch.push(i)}}});return {o,ch}}
+const ruleTiles=R=>`<span class="p" data-p="A">${OA[R.A].l}</span><span class="op" data-p="ar">→</span><span class="p" data-p="B">${OB[R.B].l}</span><span class="op" data-p="sl">/</span><span class="p" data-p="C">${OC[R.C].l||'&nbsp;'}</span><span class="op">__</span><span class="p" data-p="D">${OD[R.D].l||'&nbsp;'}</span>`;
+const ruleRead=R=>`<span data-r="A">${OA[R.A].r[0].toUpperCase()+OA[R.A].r.slice(1)}</span> <span data-r="ar">becomes</span> <span data-r="B">${OB[R.B].r}</span>${OC[R.C].r?` <span data-r="C">${OC[R.C].r}</span>`:''}${OC[R.C].r&&OD[R.D].r?' and':''}${OD[R.D].r?` <span data-r="D">${OD[R.D].r}</span>`:''}.`;
+
+INIT.rules=()=>{
+ const RD=[{n:'Vowel nasalization',zh:'母音鼻化',A:'vowel',B:'nas',C:'any',D:'nas',w:[['bean',['b','i','n']],['bead',['b','i','d']],['man',['m','æ','n']]]},
+  {n:'Flapping (US)',zh:'閃音化',A:'td',B:'flap',C:'Vs',D:'Vu',w:[['water',['w','ɑ́','t','ə','r']],['rider',['r','áɪ','d','ə','r']],['attack',['ə','t','ǽ','k']]]},
+  {n:'Final devoicing (German)',zh:'詞尾清化',A:'vob',B:'devo',C:'any',D:'hash',w:[['Rad',['ʁ','aː','d']],['Hund',['h','ʊ','n','d']],['Räder',['ʁ','ɛː','d','ɐ']]]},
+  {n:'Palatalization (Korean)',zh:'顎化',A:'s',B:'sh',C:'any',D:'i',w:[['poem',['s','i']],['shoes',['s','i','n','p','a','l']],['flesh',['s','a','l']]]},
+  {n:'Nasal place assimilation',zh:'鼻音部位同化',A:'n',B:'home',C:'any',D:'C',w:[['impossible',['ɪ','n','p','ɑ','s','ə','b','l̩']],['incomplete',['ɪ','n','k','ə','m','p','l','i','t']],['inedible',['ɪ','n','ɛ','d','ə','b','l̩']]]}];
+ let ri=0,wi=0,scanId=0;
+ function rr(){const R=RD[ri];$('#rdRules').innerHTML=RD.map((r,i)=>`<button class="chip" data-r="${i}" aria-pressed="${i===ri}">${r.n}<span class="zh mut" style="font-size:.8em;margin-left:4px">${r.zh}</span></button>`).join('');
+  $('#rdTiles').innerHTML=ruleTiles(R);$('#rdRead').innerHTML=ruleRead(R);$('#rdWords').innerHTML=R.w.map((w,i)=>`<button class="chip" data-w="${i}" aria-pressed="${i===wi}">${w[0]}</button>`).join('');rw()}
+ function rw(){scanId++;const s=RD[ri].w[wi][1];$('#rdScan').innerHTML=`<span class="t bd">#</span>${tl(s)}<span class="t bd">#</span>`;$('#rdStat').textContent='Press Scan to apply the rule.'}
+ const lit=(p,on)=>{$$(`#rdTiles [data-p="${p}"]`).forEach(e=>e.classList.toggle('lit',on));$$(`#rdRead [data-r="${p}"]`).forEach(e=>e.classList.toggle('lit',on))};
+ async function scan(){rw();const id=scanId,R=RD[ri],s=RD[ri].w[wi][1].slice(),T=$$('#rdScan .t'),st=$('#rdStat');let n=0;
+  trace('act','rule_scan',RD[ri].n,RD[ri].w[wi][0]);
+  for(let i=0;i<s.length;i++){if(id!==scanId)return;const t=T[i+1],l=T[i],r=T[i+2],L=i?s[i-1]:'#',Rr=i<s.length-1?s[i+1]:'#';t.classList.add('cur');lit('A',true);
+   if(!OA[R.A].f(s[i])){st.innerHTML=`[${esc(s[i])}] is not ${OA[R.A].r}. Skip.`;await sleep(550);t.classList.remove('cur');t.classList.add('skip');lit('A',false);continue}
+   st.innerHTML=`[${esc(s[i])}] is ${OA[R.A].r}. Now check its neighbours.`;await sleep(650);lit('A',false);
+   l.classList.add('envC');lit('C',true);const cOk=OC[R.C].f(L);st.innerHTML=OC[R.C].r?`Before it: [${esc(L)}]. ${cOk?'Matches':'Does not match'} “${OC[R.C].r}”.`:'Nothing is required before it.';await sleep(700);lit('C',false);
+   r.classList.add('envD');lit('D',true);const dOk=OD[R.D].f(Rr);st.innerHTML=OD[R.D].r?`After it: [${esc(Rr)}]. ${dOk?'Matches':'Does not match'} “${OD[R.D].r}”.`:'Nothing is required after it.';await sleep(700);lit('D',false);
+   l.classList.remove('envC');r.classList.remove('envD');
+   if(cOk&&dOk){lit('B',true);const y=OB[R.B].f(s[i],L,Rr);st.innerHTML=`All three checks pass: [${esc(s[i])}] → [${esc(y)}].`;await flip(t,y);t.classList.add('chg');s[i]=y;n++;await sleep(500);lit('B',false)}
+   else{t.classList.add('nomatch');st.innerHTML=`The environment does not match, so [${esc(s[i])}] stays.`;await sleep(650)}
+   t.classList.remove('cur')}
+  if(id!==scanId)return;st.innerHTML=`<b>Done.</b> /${esc(RD[ri].w[wi][1].join(''))}/ → <span class="sr ipa">[${esc(s.join(''))}]</span>. ${n?n+' change'+(n>1?'s':'')+'.':'The rule did not apply anywhere: that is also a result.'}`}
+ $('#rdRules').onclick=e=>{const b=e.target.closest('[data-r]');if(b){ri=+b.dataset.r;wi=0;rr()}};
+ $('#rdWords').onclick=e=>{const b=e.target.closest('[data-w]');if(b){wi=+b.dataset.w;$$('#rdWords [data-w]').forEach(x=>x.setAttribute('aria-pressed',x===b));rw()}};
+ $('#rdGo').onclick=scan;$('#rdReset').onclick=rw;
+ $('#rdReadB').onclick=async()=>{trace('act','rule_read',RD[ri].n);for(const p of ['A','ar','B','C','D']){lit(p,true);await sleep(800);lit(p,false)}};rr();
+ /* puzzles */
+ const PZ=[{n:'English vowels',i:'Some English vowels are nasalized. Find the rule.',d:[['bin','bĩn'],['bid','bid'],['mæn','mæ̃n'],['mæd','mæd'],['sʌn','sʌ̃n']],h:'Compare bin and bid. What comes right after the vowel that changes?'},
+  {n:'Korean [s]',i:'Korean /s/ sometimes surfaces as [ʃ].',d:[['si','ʃi'],['sinpal','ʃinpal'],['sal','sal'],['kasu','kasu']],h:'Look at the sound right after every [s] that changes.'},
+  {n:'German stops',i:'German voiced stops are not always voiced.',d:[['ʁaːd','ʁaːt'],['hʊnd','hʊnt'],['ʁɛːdɐ','ʁɛːdɐ'],['taːg','taːk']],h:'Where in the word is each [d] or [g] that changes?'},
+  {n:'Spanish [d]',i:'Spanish /d/ has two pronunciations.',d:[['dama','dama'],['nada','naða'],['donde','donde'],['lado','laðo']],h:'What stands on both sides of every [d] that becomes [ð]?'}];
+ const seg=w=>w.match(/aː|ɛː|./gu);let pi=0,R={A:'vowel',B:'nas',C:'any',D:'any'};
+ const sel=(k,O)=>`<label>${k}<select id="pz${k}">${Object.entries(O).map(([v,o])=>`<option value="${v}"${R[k]===v?' selected':''}>${o.l||'(anything)'}</option>`).join('')}</select></label>`;
+ function pz(){const P=PZ[pi];$('#pzList').innerHTML=PZ.map((p,i)=>`<button class="chip" data-p="${i}" aria-pressed="${i===pi}">${i+1}. ${p.n}</button>`).join('');$('#pzIntro').textContent=P.i;
+  $('#pzBld').innerHTML=sel('A',OA)+sel('B',OB)+sel('C',OC)+sel('D',OD);$$('#pzBld select').forEach(s=>s.onchange=()=>{R[s.id.slice(2)]=s.value;upd()});
+  $('#pzTab').innerHTML=`<tr><th>stored /…/</th><th>speakers say […]</th><th>your rule gives</th><th></th></tr>`+P.d.map((r,i)=>`<tr><td>/${esc(r[0])}/</td><td>[${esc(r[1])}]</td><td id="pzo${i}">?</td><td class="m" id="pzm${i}"></td></tr>`).join('');$('#pzOut').innerHTML='';upd()}
+ function upd(){$('#pzRule').innerHTML=ruleTiles(R);$('#pzRead').innerHTML=ruleRead(R)}
+ $('#pzList').onclick=e=>{const b=e.target.closest('[data-p]');if(b){pi=+b.dataset.p;pz()}};
+ $('#pzTest').onclick=async()=>{const P=PZ[pi];let ok=0;for(let i=0;i<P.d.length;i++){const out=applyR(R,seg(P.d[i][0])).o.join(''),m=out.normalize('NFC')===P.d[i][1].normalize('NFC');if(m)ok++;$('#pzo'+i).textContent='['+out+']';$('#pzm'+i).innerHTML=m?'<span style="color:var(--ok)">✓ match</span>':'<span style="color:var(--bad)">✗ wrong</span>';pop($('#pzo'+i));await sleep(180)}
+  const all=ok===P.d.length;trace('act','rule_puzzle',P.n,`${OA[R.A].l} > ${OB[R.B].l} / ${OC[R.C].l} __ ${OD[R.D].l}`,`${ok}/${P.d.length}`,all?1:0);
+  $('#pzOut').innerHTML=fbk(all?'ok':'no',all?`<b>Every row matches.</b> Your rule reads: ${ruleRead(R)} It changes the forms it should and leaves the others alone.`:`<b>${ok} of ${P.d.length} rows match.</b> A rule that is too general changes rows that should stay the same; one that is too narrow misses rows that should change.`);if(all)mark('rules')};
+ $('#pzHint').onclick=()=>{trace('hint','rule_puzzle',PZ[pi].n);$('#pzOut').innerHTML=fbk('inf','Hint: '+PZ[pi].h)};pz();
+ /* gallery */
+ const GAL=[{t:'Assimilation',zh:'同化',s:['ɪ','n','p','ɑ','s','ə','b','l̩'],p:'impossible: [n] copies the lip closure of [p] and becomes [m].',run:async T=>{T[2].style.background='var(--tintsr)';await anim(T[2],[{boxShadow:'0 0 0 0 var(--sr)'},{boxShadow:'-14px 0 0 4px var(--sr)'},{boxShadow:'0 0 0 0 var(--sr)'}],{duration:700});T[1].style.background='var(--tintsr)';await flip(T[1],'m')}},
+  {t:'Dissimilation',zh:'異化',s:['f','ɪ','f','θ','s'],p:'fifths: three fricatives in a row; the middle one becomes a stop [t].',run:async T=>{[2,3,4].forEach(i=>T[i].style.background='var(--badbg)');await anim(T[3],[{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:300,iterations:2});await anim(T[3],[{transform:'translateY(0)'},{transform:'translateY(-10px)'},{transform:'translateY(0)'}],{duration:300});await flip(T[3],'t');[2,4].forEach(i=>T[i].style.background='');T[3].classList.add('chg')}},
+  {t:'Feature change',zh:'特徵改變',s:['ʁ','aː','d','#'],p:'Rad: at the word edge # the [d] loses voicing and becomes [t].',run:async T=>{T[3].classList.add('bd');await anim(T[3],[{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:400});await flip(T[2],'t');T[2].classList.add('chg')}},
+  {t:'Insertion',zh:'增音',s:['b','ʌ','s','z'],p:'buses: a schwa slides in between two sibilants.',run:async(T,w)=>{const n=document.createElement('span');n.className='t chg';n.textContent='ə';n.style.minWidth='0';n.style.width='0';n.style.padding='0';n.style.overflow='hidden';w.insertBefore(n,T[3]);await anim(n,[{width:'0px'},{width:'1.55em'}],{duration:500,easing:'ease-out',fill:'forwards'});n.style.width='';n.style.minWidth='';n.style.padding='';pop(n)}},
+  {t:'Deletion',zh:'刪音',s:['s','aɪ','g','n'],p:'sign: [g] fades away before a word-final nasal (compare signature).',run:async T=>{T[2].style.background='var(--badbg)';await sleep(300);await anim(T[2],[{opacity:1,width:T[2].offsetWidth+'px'},{opacity:0,width:'0px',minWidth:'0px',paddingLeft:'0px',paddingRight:'0px',borderWidth:'0px'}],{duration:600,fill:'forwards'});T[2].remove()}},
+  {t:'Metathesis',zh:'換位',s:['æ','s','k'],p:'ask → [æks] in some dialects: two sounds swap places.',run:async(T,w)=>{const a=T[1],b=T[2],d=b.getBoundingClientRect().left-a.getBoundingClientRect().left;await Promise.all([anim(a,[{transform:'translate(0,0)'},{transform:`translate(${d/2}px,-26px)`},{transform:`translate(${d}px,0)`}],{duration:700}),anim(b,[{transform:'translate(0,0)'},{transform:`translate(${-d/2}px,26px)`},{transform:`translate(${-d}px,0)`}],{duration:700})]);w.insertBefore(b,a);a.classList.add('chg');b.classList.add('chg')}}];
+ $('#gal').innerHTML=GAL.map((g,i)=>`<div class="gc"><h4>${g.t}<span>${g.zh}</span></h4><div class="w" id="gw${i}"></div><p>${g.p}</p><div class="row"><button class="btn pri" data-g="${i}">Play</button><button class="btn" data-gr="${i}">Reset</button></div></div>`).join('');
+ const gset=i=>{$('#gw'+i).innerHTML=tl(GAL[i].s,GAL[i].s.map?'':'')};GAL.forEach((_,i)=>gset(i));
+ $('#gal').onclick=async e=>{const p=e.target.closest('[data-g]'),r=e.target.closest('[data-gr]');if(r){gset(+r.dataset.gr);return}if(!p)return;const i=+p.dataset.g;trace('act','rule_type',GAL[i].t);gset(i);p.disabled=true;const w=$('#gw'+i);await GAL[i].run($$('.t',w),w);p.disabled=false}};
+
+/* ================= 5 FACTORY ================= */
+INIT.factory=()=>{const VCD=new Set(['b','d','g','v','z','ʒ','ð','ʤ','ɾ']);
+ const M={gdel:{n:'g-deletion',zh:'g 刪除',f:'g → ∅ / __ [+nasal] #',run:w=>{const s=w.s,i=s.findIndex((x,k)=>x==='g'&&NAS.includes(s[k+1])&&k+2===s.length);if(i<0)return null;const o=s.slice();o.splice(i,1);return {s:o,ch:[],del:i,st:w.st>i?w.st-1:w.st}}},
+  asp:{n:'Aspiration',zh:'送氣',f:'p, t, k → ʰ / σ[ __ V́',run:w=>{const ch=[];const o=w.s.map((x,k)=>{if(['p','t','k'].includes(x)&&k+1===w.st&&w.s[k-1]!=='s'){ch.push(k);return x+'ʰ'}return x});return ch.length?{s:o,ch,st:w.st}:null}},
+  nas:{n:'Vowel nasalization',zh:'母音鼻化',f:'V → [+nasal] / __ [+nasal]',run:w=>{const ch=[];const o=w.s.map((x,k)=>{if(isV(x)&&NAS.includes(w.s[k+1])){ch.push(k);return x+'̃'}return x});return ch.length?{s:o,ch,st:w.st}:null}},
+  len:{n:'Vowel lengthening',zh:'母音延長',f:'V → Vː / __ [+voiced, −son]',run:w=>{const ch=[];const o=w.s.map((x,k)=>{if(isV(x)&&VCD.has(w.s[k+1])){ch.push(k);return x+'ː'}return x});return ch.length?{s:o,ch,st:w.st}:null}},
+  flap:{n:'Flapping',zh:'閃音化',f:'t, d → ɾ / V́ __ V',run:w=>{const ch=[];const o=w.s.map((x,k)=>{if((x==='t'||x==='d')&&k-1===w.st&&isV(w.s[k+1])&&k+1!==w.st){ch.push(k);return 'ɾ'}return x});return ch.length?{s:o,ch,st:w.st}:null}},
+  dev:{n:'Final devoicing',zh:'詞尾清化',f:'[−son] → [−voiced] / __ #',run:w=>{const k=w.s.length-1,x=w.s[k];if(!(x in VOB))return null;const o=w.s.slice();o[k]=VOB[x];return {s:o,ch:[k],st:w.st}}}};
+ const SETS={eng:{l:'pin, spin, sign',ord:['gdel','asp','nas'],how:'Three English rules. Run each word and watch which machines work and which only stamp “no match”.',w:{pin:{s:['p','ɪ','n'],st:1},spin:{s:['s','p','ɪ','n'],st:2},appear:{s:['ə','p','ɪ','r'],st:2},sign:{s:['s','aɪ','g','n'],st:1},signature:{s:['s','ɪ','g','n','ə','ʧ','ə','r'],st:1}}},
+  order:{l:'Rule order: writer, rider',ord:['len','flap'],swap:1,how:'In many American dialects writer and rider differ only in vowel length. Run both words, then swap the two machines and run them again.',w:{writer:{s:['r','aɪ','t','ə','r'],st:1},rider:{s:['r','aɪ','d','ə','r'],st:1}}},
+  ger:{l:'Neutralization: Rad, Rat',ord:['dev'],how:'German Rad “wheel” and Rat “advice”. Run both, then the plural Räder.',w:{Rad:{s:['ʁ','aː','d'],st:1,g:'wheel',l:'de-DE'},Rat:{s:['ʁ','aː','t'],st:1,g:'advice',l:'de-DE'},'Räder':{s:['ʁ','ɛː','d','ɐ'],st:1,g:'wheels',l:'de-DE'}}}};
+ let set='eng',ord=SETS.eng.ord.slice(),busy=false;const log={};
+ const gear='<svg class="gearS" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="var(--rule)"><circle r="26"/>'+Array.from({length:8},(_,i)=>`<rect x="-7" y="-40" width="14" height="18" rx="2" transform="rotate(${i*45})"/>`).join('')+'</g><circle r="9" fill="var(--bg)"/></svg>';
+ function belt(){$('#fxBelt').innerHTML=`<div class="mc io" data-m="in">IN<br><span class="zh">底層</span></div>`+ord.map(m=>`<div class="mc" data-m="${m}"><span class="stamp"></span><b>${M[m].n}</b><span class="zh">${M[m].zh}</span><span class="f">${M[m].f}</span>${gear}</div>`).join('')+`<div class="mc io" data-m="out">OUT<br><span class="zh">表層</span></div>`}
+ function render(){const S=SETS[set];$('#fxSets').innerHTML=Object.keys(SETS).map(k=>`<button class="chip" data-s="${k}" aria-pressed="${k===set}">${SETS[k].l}</button>`).join('');$('#fxHow').textContent=S.how;
+  $('#fxWords').innerHTML=Object.keys(S.w).map(k=>`<button class="chip" data-w="${k}">${k}</button>`).join('');$('#fxSwap').hidden=!S.swap;belt();$('#fxTray').hidden=true;$('#fxLog').innerHTML='';$('#fxOut').innerHTML='';showLog()}
+ const tray=$('#fxTray');
+ function trayTo(m){const c=$('#fxConv').getBoundingClientRect(),r=$(`#fxBelt [data-m="${m}"]`).getBoundingClientRect();tray.style.transform=`translate(${Math.max(0,Math.min(c.width-tray.offsetWidth,r.left-c.left+r.width/2-tray.offsetWidth/2)).toFixed(1)}px,${(r.top-c.top-tray.offsetHeight-22).toFixed(1)}px)`}
+ const tray0=(s,b)=>{tray.innerHTML=`<span class="brk ${b==='/'?'ur':'sr'}">${b==='/'?'/':'['}</span>${tl(s)}<span class="brk ${b==='/'?'ur':'sr'}">${b==='/'?'/':']'}</span>`};
+ async function run(name){if(busy)return;busy=true;$$('#fxWords [data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===name));
+  trace('act','factory',set,name,ord.join('>'));
+  const S=SETS[set],W=S.w[name];let w={s:W.s.slice(),st:W.st};const steps=[];tray.hidden=false;tray0(w.s,'/');tray.style.transition='none';trayTo('in');void tray.offsetWidth;tray.style.transition='';await sleep(400);
+  for(const m of ord){trayTo(m);await sleep(750);const mc=$(`#fxBelt [data-m="${m}"]`),stp=$('.stamp',mc);mc.classList.add('work');await sleep(600);const r=M[m].run(w);
+   if(r){stp.textContent='applies';stp.className='stamp yes on';if(r.del!=null){const T=$$('.t',tray)[r.del];await anim(T,[{opacity:1,width:T.offsetWidth+'px'},{opacity:0,width:'0px',minWidth:'0px',padding:'0px',borderWidth:'0px'}],{duration:500,fill:'forwards'});tray0(r.s,'/')}else{for(const k of r.ch){const T=$$('.t',tray)[k];await flip(T,r.s[k]);T.classList.add('chg')}}w={s:r.s,st:r.st};steps.push(M[m].n)}
+   else{stp.textContent='no match';stp.className='stamp on'}
+   await sleep(650);mc.classList.remove('work');setTimeout(()=>stp.classList.remove('on'),900)}
+  trayTo('out');await sleep(750);tray0(w.s,'[');$$('.t',tray).forEach(t=>pop(t));
+  (log[set]=log[set]||{})[ord.join('>')+'|'+name]={ur:W.s.join(''),sr:w.s.join(''),steps,ord:ord.slice(),name};busy=false;showLog(name)}
+ function showLog(last){const L=log[set]||{},S=SETS[set];$('#fxLog').innerHTML=Object.values(L).map(e=>`<div><b style="font-family:var(--sans)">${esc(e.name)}</b><span class="ipa ur">/${esc(e.ur)}/</span>→<span class="ipa sr">[${esc(e.sr)}]</span><span class="mut" style="font-size:.88rem">${e.steps.length?e.steps.join(' then '):'no rule applied'}${S.swap?' · order: '+e.ord.map(m=>M[m].n.toLowerCase()).join(' → '):''}</span>${S.w[e.name]&&S.w[e.name].l?sayBtn(e.name,'de-DE'):sayBtn(e.name)}</div>`).join('');
+  let h='';
+  if(set==='order'){const k=ord.join('>'),a=L[k+'|writer'],b=L[k+'|rider'];if(a&&b){const same=a.sr===b.sr;h=fbk(same?'no':'ok',same?`<b>Contrast lost.</b> With flapping first, both consonants are already a voiced flap when lengthening runs, so both vowels lengthen: writer = rider = [${esc(a.sr)}]. Dialects that keep the words apart must order the rules the other way.`:`<b>Contrast kept.</b> Lengthening runs while writer still has voiceless [t], so only rider gets a long vowel: [${esc(a.sr)}] vs [${esc(b.sr)}]. Now swap the machines and run both again.`);mark('factory')}}
+  if(set==='ger'){const a=L['dev|Rad'],b=L['dev|Rat'];if(a&&b)h=fbk('rl',`<b>Two stored forms, one pronunciation: neutralization.</b><svg class="merge" viewBox="0 0 420 120" role="img" aria-label="Two underlying forms merge into one surface form"><text x="10" y="30" fill="var(--ur)">/ʁaːd/ Rad</text><text x="10" y="100" fill="var(--ur)">/ʁaːt/ Rat</text><path d="M120 24 C200 24 220 62 290 62 M120 94 C200 94 220 62 290 62" fill="none" stroke="var(--rule)" stroke-width="4"/><text x="300" y="68" fill="var(--sr)">[ʁaːt]</text></svg>The plurals show the difference again: Räder [ʁɛːdɐ] keeps /d/ because it is no longer at the end of the word; Räte [ʁɛːtə] has /t/.`)}
+  if(set==='eng'&&last){const N={pin:'Aspiration and nasalization both apply.',spin:'Aspiration finds no match: [p] follows [s].',appear:'[p] begins the stressed syllable -pear, so it is aspirated even inside the word.',sign:'The [g] is deleted before a word-final nasal, then the vowel is nasalized.',signature:'The [n] is not word-final here, so [g] survives. Nasalization finds no vowel right before a nasal.'};h=fbk('inf',N[last])}
+  $('#fxOut').innerHTML=h}
+ $('#fxSets').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||busy)return;set=b.dataset.s;ord=SETS[set].ord.slice();render()};
+ $('#fxWords').onclick=e=>{const b=e.target.closest('[data-w]');if(b)run(b.dataset.w)};
+ $('#fxSwap').onclick=async()=>{if(busy)return;const els=$$('#fxBelt .mc:not(.io)'),r0=els.map(e=>e.getBoundingClientRect());ord.reverse();trace('act','swap_machines',ord.join('>'));belt();const els2=ord.map(m=>$(`#fxBelt [data-m="${m}"]`));
+  els2.forEach((e,i)=>{const old=r0[ord.length-1-i],nw=e.getBoundingClientRect();anim(e,[{transform:`translate(${old.left-nw.left}px,${old.top-nw.top}px)`},{transform:'none'}],{duration:600,easing:'cubic-bezier(.5,0,.3,1)'})});tray.hidden=true;showLog()};
+ new ResizeObserver(()=>{if(!tray.hidden&&!busy)tray.hidden=true}).observe($('#fxConv'));render()};
+
+/* ================= 6 WORDS ================= */
+INIT.words=()=>{const ONS=new Set('pl pr pj bl br bj tr tw dr dw kl kr kw kj gl gr gw fl fr fj θr θw ʃr sp st sk sm sn sl sw spl spr str skr skw spj skj mj vj hj'.split(' '));
+ const SON=c=>'aeiouɪɛæɑʌʊɔə'.includes(c[0])?6:'wj'.includes(c)?5:'lr'.includes(c)?4:'mnŋ'.includes(c)?3:'fvθðszʃʒh'.includes(c)?2:1;
+ const DICT={kæt:'cat',blæk:'black',spɪn:'spin',stɑp:'stop',strɪŋ:'string',sprɪŋ:'spring',pɪn:'pin',bɪt:'bit',sɪt:'sit',blu:'blue',tri:'tree',strit:'street',plæn:'plan',slip:'sleep',skul:'school',dɔg:'dog',bɛd:'bed',stʌk:'stuck',trʌk:'truck',fræg:'frag',ʃrɪmp:'shrimp',splæʃ:'splash',skwɛr:'square',lɪp:'lip',mæp:'map',sɪŋ:'sing',θɪŋk:'think',glæs:'glass',plʌs:'plus',krɪsp:'crisp',hæt:'hat',rɪŋ:'ring'};
+ let on=['b','l'],nu='ɪ',co=['k'],act='on',lastW='';const tasks=[[0,'Build a possible English word that is not a real word (an accidental gap).'],[0,'Build a word that English could never have (a systematic gap).'],[0,'Build a possible word with three onset consonants.']];
+ $('#wbKp').innerHTML='p b t d k g f v θ ð s z ʃ ʒ h ʧ ʤ m n ŋ l r w j'.split(' ').map(c=>`<button data-c="${c}">${c}</button>`).join('');
+ $('#wbVow').innerHTML='i ɪ e ɛ æ ɑ ʌ u o aɪ'.split(' ').map(v=>`<button class="chip ipa" data-v="${v}">${v}</button>`).join('');
+ const PRE=[['blick',['b','l'],'ɪ',['k']],['bnick',['b','n'],'ɪ',['k']],['ngat',['ŋ'],'æ',['t']],['sprake',['s','p','r'],'e',['k']],['tlap',['t','l'],'æ',['p']],['strengths',['s','t','r'],'ɛ',['ŋ','k','θ','s']]];
+ $('#wbPre').innerHTML=PRE.map((p,i)=>`<button class="chip" data-p="${i}">${p[0]}</button>`).join('');
+ function check(){const o=on.join(''),probs=[];
+  if(on.length){if(on[0]==='ŋ')probs.push('[ŋ] never begins an English word.');else if(on.length===1){if(on[0]==='ʒ')probs.push('[ʒ] begins words only in loans such as genre.')}else if(on.length>3)probs.push('English allows at most three onset consonants.');else if(on.length===3&&on[0]!=='s')probs.push('Three onset consonants are allowed only when the first is [s].');else if(!ONS.has(o))probs.push(`[${o}] is not a possible English onset.`)}
+  const cb=co.filter(c=>'hwj'.includes(c));if(cb.length)probs.push(`[${cb[0]}] cannot end an English syllable.`);if(co.length>4)probs.push('That coda is too long.');
+  return probs}
+ function render(){$('#wbOn').setAttribute('aria-pressed',act==='on');$('#wbCo').setAttribute('aria-pressed',act==='co');
+  $('#wbOnT').innerHTML=on.map((c,i)=>`<span class="t" data-x="on" data-i="${i}">${c}</span>`).join('')||'<span class="mut" style="font-size:.9rem">empty</span>';
+  $('#wbNuT').innerHTML=`<span class="t">${nu}</span>`;$('#wbCo').querySelector('.tt').innerHTML=co.map((c,i)=>`<span class="t" data-x="co" data-i="${i}">${c}</span>`).join('')||'<span class="mut" style="font-size:.9rem">empty</span>';
+  $$('#wbVow [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===nu));
+  const w=on.join('')+nu+co.join(''),p=check(),real=DICT[w];
+  if(w!==lastW){if(lastW)trace('act','build',w,p.length?'impossible':real?'real':'possible');lastW=w}
+  const v=$('#wbV');v.className='verdict '+(p.length?'fb no':real?'fb inf':'fb ok');
+  v.innerHTML=`<div class="ipa" style="font-size:2rem">[${esc(w)}]</div>`+(p.length?`<b>Impossible in English: a systematic gap.</b> ${p.join(' ')}`:real?`<b>Already an English word:</b> <i>${real}</i>. ${sayBtn(real)}`:`<b>Possible English word: an accidental gap.</b> Every part follows English phonotactics. A company could use it as a brand name tomorrow.`);
+  const segs=[...on.map(c=>[c,0]),[nu,1],...co.map(c=>[c,2])],bad=p.length&&on.length>1&&on[0]!=='ŋ';
+  $('#wbSon').innerHTML=segs.map(([c,k])=>`<div><i class="${k===1?'v':''}${bad&&k===0?' bad':''}" style="height:0%"></i><span>${c}</span></div>`).join('');
+  requestAnimationFrame(()=>$$('#wbSon i').forEach((e,i)=>e.style.height=Math.round(SON(segs[i][0])/6*110)+'px'));
+  if(!p.length&&!real)tasks[0][0]=1;if(p.length)tasks[1][0]=1;if(!p.length&&on.length===3)tasks[2][0]=1;
+  $('#wbTasks').innerHTML=tasks.map(t=>`<div class="${t[0]?'ok':''}"><i></i><span>${t[1]}</span></div>`).join('');if(tasks.every(t=>t[0]))mark('words')}
+ $('#wbOn').onclick=e=>{const t=e.target.closest('[data-x]');if(t){on.splice(+t.dataset.i,1)}act='on';render()};
+ $('#wbCo').onclick=e=>{const t=e.target.closest('[data-x]');if(t){co.splice(+t.dataset.i,1)}act='co';render()};
+ $('#wbKp').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const a=act==='on'?on:co;if(a.length>=4){toast('That slot is full');return}a.push(b.dataset.c);render()};
+ $('#wbVow').onclick=e=>{const b=e.target.closest('[data-v]');if(b){nu=b.dataset.v;render()}};
+ $('#wbPre').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRE[+b.dataset.p];trace('act','try_word',p[0]);on=p[1].slice();nu=p[2];co=p[3].slice();render()};
+ $('#wbClr').onclick=()=>{on=[];co=[];act='on';render()};render()};
+
+/* ================= 7 PROSODY ================= */
+INIT.prosody=()=>{const SB=[{w:'photograph',sy:['pho','to','graph'],ip:['ˈfo','tə','græf'],st:0,s:'photograph'},{w:'photography',sy:['pho','to','gra','phy'],ip:['fə','ˈtɑ','grə','fi'],st:1,s:'photography'},{w:'photographic',sy:['pho','to','gra','phic'],ip:['ˌfo','tə','ˈgræ','fɪk'],st:2,s:'photographic'},
+  {w:'record (noun)',sy:['re','cord'],ip:['ˈrɛ','kərd'],st:0,s:'I bought a new record.'},{w:'record (verb)',sy:['re','cord'],ip:['rə','ˈkɔrd'],st:1,s:'Please record the lecture.'},{w:'permit (noun)',sy:['per','mit'],ip:['ˈpɜr','mɪt'],st:0,s:'You need a permit.'},{w:'permit (verb)',sy:['per','mit'],ip:['pər','ˈmɪt'],st:1,s:'We do not permit phones.'},
+  {w:'blackboard (compound)',sy:['black','board'],ip:['ˈblæk','bɔrd'],st:0,s:'Write it on the blackboard.'},{w:'black board (phrase)',sy:['black','board'],ip:['blæk','ˈbɔrd'],st:1,s:'It is a black board, not a white one.'}];
+ let si=0,pick=null,busy=false;
+ function sb(){const d=SB[si];pick=null;$('#sbW').innerHTML=SB.map((x,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===si}">${x.w}</button>`).join('');
+  $('#sb').innerHTML=`<div class="ball" id="ball"></div>`+d.sy.map((s,i)=>`<button class="sy" data-s="${i}">${s}<small>?</small></button>`).join('');$('#sbOut').innerHTML=fbk('inf','Tap the syllable you think is stressed.');$('#sbSay').innerHTML=sayBtn(d.s);
+  requestAnimationFrame(()=>{const b=$('#ball'),f=$$('#sb .sy')[0];if(b&&f)b.style.transform=`translate(${f.offsetLeft+f.offsetWidth/2-12}px,40px)`})}
+ $('#sbW').onclick=e=>{const b=e.target.closest('[data-i]');if(b&&!busy){si=+b.dataset.i;sb()}};
+ $('#sb').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||busy)return;pick=+b.dataset.s;$$('#sb .sy').forEach(x=>x.classList.toggle('pick',x===b))};
+ $('#sbGo').onclick=async()=>{if(busy)return;busy=true;const d=SB[si],S=$$('#sb .sy'),ball=$('#ball');say(d.s);let x0=S[0].offsetLeft+S[0].offsetWidth/2-12;
+  trace('act','stress',d.w,pick==null?'':d.sy[pick],pick==null?'':(pick===d.st?1:0));
+  for(let i=0;i<S.length;i++){const x=S[i].offsetLeft+S[i].offsetWidth/2-12,hi=i===d.st?-70:-14;
+   await anim(ball,[{transform:`translate(${x0}px,40px)`},{transform:`translate(${(x0+x)/2}px,${40+hi}px)`},{transform:`translate(${x}px,40px)`}],{duration:i===d.st?520:360,easing:'ease-in-out'});ball.style.transform=`translate(${x}px,40px)`;x0=x;
+   S[i].classList.add(i===d.st?'hit':'soft');S[i].querySelector('small').textContent=d.ip[i];await sleep(120)}
+  const ok=pick===d.st;$('#sbOut').innerHTML=fbk(pick==null?'inf':ok?'ok':'no',`${pick==null?'':ok?'<b>Right.</b> ':'<b>Not this one.</b> '}Stress falls on <b>${d.sy[d.st]}</b>. ${d.w.startsWith('photo')?'The stress moves when a suffix is added, and the unstressed vowels reduce to [ə].':d.w.includes('compound')||d.w.includes('phrase')?'Compounds stress the first part; phrases stress the second.':'Many two-syllable noun/verb pairs stress the noun on the first syllable and the verb on the second.'}`);if(ok)mark('prosody');busy=false};
+ sb();
+ /* intonation */
+ const pt=$('#pt');let ptm='s';
+ function drawPt(go){if(!pt.clientWidth)return;const W=pt.clientWidth,H=pt.clientHeight,ws=["You're",'com-','ing'],xs=ws.map((_,i)=>40+i*(W-100)/2);
+  const ys=ptm==='s'?[90,55,140]:[110,120,30];const d=`M${xs[0]} ${ys[0]} C${xs[0]+60} ${ys[0]} ${xs[1]-40} ${ys[1]} ${xs[1]} ${ys[1]} S${xs[2]-50} ${ys[2]} ${xs[2]+30} ${ys[2]}`;
+  pt.setAttribute('viewBox',`0 0 ${W} ${H}`);pt.innerHTML=`<line x1="20" x2="${W-10}" y1="20" y2="20"/><line x1="20" x2="${W-10}" y1="150" y2="150"/><text x="22" y="16" style="font-size:12px;fill:var(--muted)">high pitch</text><path class="c" d="${d}"/>`+ws.map((w,i)=>`<text x="${xs[i]}" y="172" text-anchor="middle">${w}</text>`).join('');
+  const c=$('path.c',pt),L=c.getTotalLength();if(go===true&&!RM){c.style.strokeDasharray=L;c.style.strokeDashoffset=L;c.getBoundingClientRect();c.style.transition='stroke-dashoffset 1.2s ease-out';c.style.strokeDashoffset=0}
+  $('#ptOut').textContent=ptm==='s'?'Statement: the pitch peaks on the stressed syllable and falls to the end.':'Yes/no question: the pitch rises at the end.'}
+ $$('[data-pt]').forEach(b=>b.onclick=()=>{ptm=b.dataset.pt;trace('act','intonation',ptm==='s'?'statement':'question');say(b.textContent);drawPt(true)});new ResizeObserver(()=>drawPt(false)).observe(pt);
+ /* tone sandhi */
+ const TP=[{h:['你','好'],p:['nǐ','hǎo'],p2:['ní','hǎo'],t:[3,3]},{h:['很','好'],p:['hěn','hǎo'],p2:['hén','hǎo'],t:[3,3]},{h:['水','果'],p:['shuǐ','guǒ'],p2:['shuí','guǒ'],t:[3,3]},{h:['好','人'],p:['hǎo','rén'],t:[3,2]},{h:['老','師'],p:['lǎo','shī'],t:[3,1]},{h:['雨','傘'],p:['yǔ','sǎn'],p2:['yú','sǎn'],t:[3,3]},{h:['買','書'],p:['mǎi','shū'],t:[3,1]}];
+ const LV={1:[5,5],2:[3,5],3:[2,1,4],4:[5,1]};let tp=0,ans=false;const ts=$('#ts');
+ function cur(W,H,x0,x1,lv){const y=l=>20+(5-l)/4*(H-90);return 'M'+lv.map((l,i)=>`${(x0+(x1-x0)*i/(lv.length-1)).toFixed(1)} ${y(l).toFixed(1)}`).join(' L')}
+ function drawTs(after,go){if(!ts.clientWidth)return;const W=ts.clientWidth,H=ts.clientHeight,d=TP[tp],cw=(W-60)/2,ch=after&&d.p2;
+  ts.setAttribute('viewBox',`0 0 ${W} ${H}`);let h='';for(let l=1;l<=5;l++){const y=20+(5-l)/4*(H-90);h+=`<line x1="40" x2="${W-10}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="30" y="${y+5}" text-anchor="end">${l}</text>`}
+  d.t.forEach((t,i)=>{const x0=50+i*cw+16,x1=50+(i+1)*cw-16,newT=ch&&i===0?2:t;
+   if(ch&&i===0)h+=`<path class="cv old" d="${cur(W,H,x0,x1,LV[3])}"/>`;
+   h+=`<path class="cv${ch&&i===0?' nw':''}" stroke="${i===0?'var(--ur)':'var(--sr)'}" d="${cur(W,H,x0,x1,LV[newT])}"/><text class="hz" x="${(x0+x1)/2}" y="${H-38}" text-anchor="middle">${d.h[i]}</text><text class="py" x="${(x0+x1)/2}" y="${H-10}" text-anchor="middle">${ch?d.p2[i]:d.p[i]}</text>`});
+  ts.innerHTML=h;const n=$('.nw',ts);if(n&&go&&!RM){const L=n.getTotalLength();n.style.strokeDasharray=L;n.style.strokeDashoffset=L;n.getBoundingClientRect();n.style.transition='stroke-dashoffset 1s ease-out';n.style.strokeDashoffset=0}}
+ function tsR(){ans=false;$('#tsW').innerHTML=TP.map((d,i)=>`<button class="chip zh" data-i="${i}" aria-pressed="${i===tp}">${d.h.join('')}</button>`).join('');
+  $('#tsAsk').innerHTML=`<button class="btn" data-a="1">First tone changes</button><button class="btn" data-a="0">No change</button>`;$('#tsOut').innerHTML='';drawTs(false)}
+ $('#tsW').onclick=e=>{const b=e.target.closest('[data-i]');if(b){tp=+b.dataset.i;tsR()}};
+ $('#tsAsk').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||ans)return;ans=true;const d=TP[tp],chg=!!d.p2,ok=(b.dataset.a==='1')===chg;drawTs(true,true);say(d.h.join(''),'zh-TW');
+  trace('act','tone_sandhi',d.h.join(''),b.dataset.a==='1'?'changes':'no_change',ok?1:0);
+  $('#tsOut').innerHTML=fbk(ok?'ok':'no',`<b>${ok?'Right.':'Not quite.'}</b> `+(chg?`Two third tones in a row: the first becomes a rising second tone, ${d.p.join(' ')} → <b>${d.p2.join(' ')}</b>. Rule: T3 → T2 / __ T3.`:`The second syllable is tone ${d.t[1]}, not tone 3, so the rule's environment is not met and nothing changes.`));if(ok)mark('prosody')};
+ new ResizeObserver(()=>drawTs(ans&&!!TP[tp].p2)).observe(ts);tsR()};
+
+/* ================= 8 SLIPS ================= */
+INIT.slips=()=>{const SP=[{l:'a crushing blow',w:[['','a'],['cr','ushing'],['bl','ow']],a:1,b:2,r:'a blushing crow',n:'The onsets [kr] and [bl] trade places as whole units.'},
+  {l:'dear old queen',w:[['d','ear'],['','old'],['qu','een']],a:0,b:2,r:'queer old dean',n:'A classic spoonerism: [d] and [kw] swap.'},
+  {l:'you missed my history lecture',w:[['','you'],['m','issed'],['','my'],['h','istory'],['l','ecture']],a:1,b:3,r:'you hissed my mystery lecture',n:'Only the first consonants move; the rest of each word stays.'},
+  {l:'a well-oiled bicycle',w:[['','a'],['','well-'],['','oiled'],['b','icycle']],a:2,b:3,r:'a well-boiled icicle',n:'One onset is empty: [b] moves forward and leaves nothing behind.'},
+  {l:'clear blue sky',w:[['cl','ear'],['bl','ue'],['','sky']],a:0,b:1,r:'glear plue sky',n:'Here only one feature moved: [±voiced]. [k] became voiced [g] and [b] became voiceless [p]. Features are real units of planning.',feat:1}];
+ let si=0;
+ function sp(){const d=SP[si];$('#spW').innerHTML=SP.map((x,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===si}">${x.l}</button>`).join('');
+  $('#spP').innerHTML=d.w.map((w,i)=>`<span data-w="${i}"><span class="on">${esc(w[0])||'&nbsp;'}</span>${esc(w[1])}</span>`).join('');$('#spS').innerHTML='Intended: <b>'+esc(d.l)+'</b>'}
+ $('#spW').onclick=e=>{const b=e.target.closest('[data-i]');if(b){si=+b.dataset.i;sp()}};$('#spR').onclick=sp;
+ $('#spGo').onclick=async()=>{sp();const d=SP[si],A=$(`#spP [data-w="${d.a}"] .on`),B=$(`#spP [data-w="${d.b}"] .on`);trace('act','spoonerism',d.l);
+  if(d.feat){await Promise.all([pop(A),pop(B)]);A.textContent='gl';B.textContent='pl'}
+  else{const ra=A.getBoundingClientRect(),rb=B.getBoundingClientRect(),dx=rb.left-ra.left,dy=rb.top-ra.top;
+   await Promise.all([anim(A,[{transform:'translate(0,0)'},{transform:`translate(${dx/2}px,${dy/2-40}px)`},{transform:`translate(${dx}px,${dy}px)`}],{duration:900,easing:'ease-in-out'}),anim(B,[{transform:'translate(0,0)'},{transform:`translate(${-dx/2}px,${-dy/2+40}px)`},{transform:`translate(${-dx}px,${-dy}px)`}],{duration:900,easing:'ease-in-out'})]);
+   const t=A.textContent;A.textContent=B.textContent;B.textContent=t}
+  await sleep(300);$('#spS').innerHTML=`Said: <b>${esc(d.r)}</b><br><span style="font-size:.95rem">${d.n}</span>`;say(d.r)};sp();
+ const am=()=>{$('#amP').innerHTML=`<span class="art" id="amA">an</span><span><span class="on" id="amM"></span>eating</span><span><span class="on" id="amM2">m</span>arathon</span>`;$('#amOut').textContent='Intended: an eating marathon'};am();
+ $('#amGo').onclick=async()=>{am();trace('act','article_demo');const a=$('#amM2'),b=$('#amM'),ra=a.getBoundingClientRect();b.textContent='m';const rb=b.getBoundingClientRect();b.style.visibility='hidden';
+  await anim(a,[{transform:'translate(0,0)'},{transform:`translate(${(rb.left-ra.left)/2}px,-46px)`},{transform:`translate(${rb.left-ra.left}px,${rb.top-ra.top}px)`}],{duration:900,easing:'ease-in-out'});a.textContent='';b.style.visibility='';await sleep(300);
+  $('#amOut').innerHTML='The new first sound is [m], a consonant…';await sleep(900);await flip($('#amA'),'a');$('#amOut').innerHTML='Said: <b>a meating arathon</b>. The rule “an before a vowel, a before a consonant” applied <i>after</i> the slip.'};
+ const Q=[['an ugly pumpkin','[p] jumps forward:','pugly umpkin','a','The new first sound [p] is a consonant, so the speaker says a.'],['a happy owl','[h] jumps forward:','appy howl','an','The new first sound is a vowel, so a becomes an.'],['a new idea','[n] jumps forward:','ew nidea','an','Without its [n], ew starts with a vowel, so the speaker says an.']];
+ $('#slQ').innerHTML=Q.map((q,i)=>`<div class="q"><div>Intended: <i>${q[0]}</i>. ${q[1]} “__ ${q[2]}”</div><div class="row" style="margin-top:6px"><button class="btn" data-q="${i}" data-v="a">a</button><button class="btn" data-q="${i}" data-v="an">an</button></div><div id="slF${i}"></div></div>`).join('');
+ $('#slQ').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=Q[+b.dataset.q],ok=b.dataset.v===q[3];trace('act','article',q[0],b.dataset.v,ok?1:0);$('#slF'+b.dataset.q).innerHTML=fbk(ok?'ok':'no',`<b>${ok?'Yes':'No'}: “${q[3]} ${q[2]}”.</b> ${q[4]}`);if(ok)mark('slips')}};
+
+/* ================= 9 DETECTIVE ================= */
+INIT.detective=()=>{const flow=makeFlow($('#dfFlow'),[['start','q1',''],['q1','phon','yes'],['q1','q2','no'],['q2','free','yes'],['q2','q3','no'],['q3','allo','yes'],['q3','more','no']]);
+ const CS=[{l:'English [pʰ] / [p]',p:['start','q1','q2','q3','allo'],t:'pʰ ~ p',e:'No word pair differs only in [pʰ] vs [p], and they never share an environment. Allophones of /p/.'},
+  {l:'English [l] / [r]',p:['start','q1','phon'],t:'l ~ r',e:'lead / read is a minimal pair. Separate phonemes /l/ and /r/.'},
+  {l:'Mandarin [p] / [pʰ]',p:['start','q1','phon'],t:'p ~ pʰ',e:'包 bāo / 拋 pāo is a minimal pair. Separate phonemes in Mandarin.'},
+  {l:'[t] / [t̚] / [ʔ] in cat',p:['start','q1','q2','free'],t:'t ~ t̚ ~ ʔ',e:'All three occur at the end of cat and the word stays the same. Free variation.'},
+  {l:'Japanese [h] / [ç]',p:['start','q1','q2','q3','allo'],t:'h ~ ç',e:'Solve the case file below to see why.'}];
+ let run=0;$('#dfCases').innerHTML=CS.map((c,i)=>`<button class="chip" data-c="${i}">${c.l}</button>`).join('');
+ $('#dfCases').onclick=async e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=CS[+b.dataset.c],id=++run;trace('act','flowchart',c.l);$$('#dfCases [data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#dfOut').innerHTML='';
+  if(await flow.go(c.p,c.t,()=>id!==run))$('#dfOut').innerHTML=fbk('inf',c.e)};
+ const D=[['hana','花 flower','h','a'],['hebi','蛇 snake','h','e'],['hon','本 book','h','o'],['haru','春 spring','h','a'],['heja','部屋 room','h','e'],['çito','人 person','ç','i'],['çiru','昼 noon','ç','i'],['ɸune','船 boat','ɸ','u'],['ɸuku','服 clothes','ɸ','u'],['ɸuro','風呂 bath','ɸ','u']].sort(()=>Math.random()-.5);
+ const V=['a','e','o','i','u'],R=['h','ç','ɸ'];let sel=null,placed=0,stage=0;
+ $('#jpCards').innerHTML=D.map((d,i)=>`<button class="card" data-d="${i}"><b>[${d[0]}]</b><span>${d[1]}</span></button>`).join('');
+ $('#jpBoard').innerHTML=`<span></span>`+V.map(v=>`<button class="hd" data-v="${v}">__ ${v}</button>`).join('')+R.map(r=>`<span class="rh">[${r}]</span>`+V.map(v=>`<div class="cl" id="jc_${r}_${v}"></div>`).join('')).join('');
+ $('#jpOut').innerHTML=fbk('inf','Tap a word card to start.');
+ $('#jpCards').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=+b.dataset.d;$$('#jpCards .card').forEach(c=>c.setAttribute('aria-pressed',c===b));$('#jpOut').innerHTML=fbk('inf',`Which vowel follows the h-like sound in <span class="ipa">[${D[sel][0]}]</span>? Tap it in the top row.`)};
+ $('#jpBoard').onclick=async e=>{const b=e.target.closest('[data-v]');if(!b||sel==null)return;const d=D[sel],card=$(`#jpCards [data-d="${sel}"]`);
+  trace('act','case_place',d[0],b.dataset.v,b.dataset.v===d[3]?1:0);
+  if(b.dataset.v!==d[3]){card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');$('#jpOut').innerHTML=fbk('no','Look at the second sound of the word.');return}
+  const cell=$(`#jc_${d[2]}_${d[3]}`),cr=card.getBoundingClientRect();card.classList.add('placed');card.setAttribute('aria-pressed','false');sel=null;
+  cell.insertAdjacentHTML('beforeend',`<span class="tk">${esc(d[0])}</span>`);const tk=cell.lastElementChild,tr=tk.getBoundingClientRect();
+  await anim(tk,[{transform:`translate(${cr.left-tr.left}px,${cr.top-tr.top}px)`},{transform:'none'}],{duration:600,easing:'cubic-bezier(.5,0,.3,1)'});placed++;
+  if(placed<D.length){$('#jpOut').innerHTML=fbk('ok',`Placed. ${D.length-placed} to go.`);return}
+  V.forEach(v=>R.forEach(r=>{if($(`#jc_${r}_${v}`).children.length)$(`#jc_${r}_${v}`).classList.add('hot')}));ask()};
+ const QS=[['Look down each vowel column. Does any column hold two different sounds?',['No: each vowel is preceded by only one of the three','Yes: some vowels follow two of them'],0,'Right: no overlap anywhere, and no minimal pairs. The three sounds are in complementary distribution.'],
+  ['Which sound is the basic one (the phoneme)?',['/h/: it occurs before three vowels, the widest set','/ç/','/ɸ/'],0,'Right: [h] is the “elsewhere” sound, so the phoneme is /h/.'],
+  ['Which rules derive the other two?',['/h/ → [ç] / __ i and /h/ → [ɸ] / __ u','/ç/ → [h] / __ a, e, o','/h/ → [ç] / i __'],0,'Right. Both are assimilation: [ç] is made at the hard palate like the high front vowel [i], and [ɸ] uses the lips like the rounded [u].']];
+ function ask(){const q=QS[stage];$('#jpOut').innerHTML=`<div class="fb rl"><b>${q[0]}</b><div style="display:grid;gap:6px;margin-top:8px">${q[1].map((o,i)=>`<button class="btn" style="text-align:left" data-q="${i}">${esc(o)}</button>`).join('')}</div><div id="jpQf"></div></div>`;
+  $$('#jpOut [data-q]').forEach(b=>b.onclick=async()=>{trace('act','case_question',stage+1,+b.dataset.q,+b.dataset.q===q[2]?1:0);if(+b.dataset.q===q[2]){$('#jpQf').innerHTML=fbk('ok',q[3]);stage++;await sleep(1500);if(stage<QS.length)ask();else{$('#jpOut').innerHTML=fbk('ok','<b>Case closed.</b> Japanese [h], [ç] and [ɸ] are allophones of one phoneme /h/. Rules: /h/ → [ç] / __ i; /h/ → [ɸ] / __ u; [h] elsewhere.');mark('detective')}}else $('#jpQf').innerHTML=fbk('no','Look at the board again.')})}};
+
+renderMetro();show(location.hash.slice(1)||'map');
+}
+</script>
+
+</body>
+</html>
