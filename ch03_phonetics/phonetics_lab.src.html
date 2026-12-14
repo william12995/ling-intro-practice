@@ -1862,14 +1862,32 @@ function record(Q,it,resp,ans,ok){
     response:String(resp).slice(0,300), correct:ok?1:0, attempt:at, reasoning:plain(it.q).slice(0,400)+'\n---\nKey: '+String(ans).slice(0,200)};
   const q=LS.get(QKEY,[]); q.push(p); LS.set(QKEY,q); flush();
 }
+// 每人代碼（12-14）：後端設了密鑰之後，每次送出都要附上這個學號的代碼。
+// 代碼存在這台電腦，同一個網站的每一章共用；沒設密鑰的後端不看這個欄位。
+const CODE_KEY = "ling_access_codes";
+let codeAsked = 0;
+function codeMap(){ try{ return JSON.parse(localStorage.getItem(CODE_KEY)) || {}; }catch(e){ return {}; } }
+function withCode(p){
+  const c = p && p.student_id && codeMap()[p.student_id];
+  return c ? Object.assign({}, p, {code:c}) : p;
+}
+function askCode(sid){
+  if(!sid || codeAsked >= 3) return;   // 按取消或連錯三次就先不問，重新整理頁面會再問
+  codeAsked++;
+  const c = window.prompt("Enter the 6-character access code your TA gave you for " + sid + ".\nYour answers stay on this device and will upload once the code is right.");
+  if(c === null){ codeAsked = 3; return; }
+  const m = codeMap(); m[sid] = c.trim().toUpperCase().replace(/[\s-]/g, "");
+  try{ localStorage.setItem(CODE_KEY, JSON.stringify(m)); }catch(e){}
+  setTimeout(() => { if(typeof flush === "function") flush(); }, 300);
+}
 function jsonp(p,ms=15000){
   return new Promise((res,rej)=>{
     const cb='cb_'+Math.random().toString(36).slice(2), sc=document.createElement('script');
     const tm=setTimeout(()=>{cleanup();rej({server:false,error:'timeout'});},ms);
     function cleanup(){clearTimeout(tm);delete window[cb];sc.remove();}
-    window[cb]=r=>{cleanup(); if(r&&r.ok) res(r); else rej({server:!(r&&r.retry),error:(r&&r.error)||'rejected'});};
+    window[cb]=r=>{cleanup(); if(r&&r.error==="bad code") askCode(p.student_id); if(r&&r.ok) res(r); else rej({server:!(r&&r.retry),error:(r&&r.error)||'rejected'});};
     sc.onerror=()=>{cleanup();rej({server:false,error:'network'});};
-    sc.src=ENDPOINT+'?callback='+cb+'&data='+encodeURIComponent(JSON.stringify(p));
+    sc.src=ENDPOINT+'?callback='+cb+'&data='+encodeURIComponent(JSON.stringify(withCode(p)));
     document.body.appendChild(sc);
   });
 }

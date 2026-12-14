@@ -78,10 +78,25 @@ C:\Python313\python.exe build_site.py --endpoint ch01_morphology=https://script.
 ## 學生回報題目、複習自己的作答（2026-10-14 加，四頁都有）
 
 - 每題底下有「Something wrong with this question? Tell your TA」，送出前後都能按。學生寫的意見記在該章 Sheet 的 `reports` 分頁（第一次有人回報時自動建立）：題號、attempt、題目、學生當時的答案（還沒作答就空白）、意見。`status`、`ta_note` 兩欄留給助教處理時填。每個學號每分鐘最多 5 則。
-- 「Signed in as …」那一行有「My answers」，用 `action=history` 從 `answers` 分頁抓回這個學號在這一章的全部作答（每次 attempt 的答案、對錯、推理，加上解說），換電腦或清掉瀏覽器也看得到。只列出來看，不會還原成可以作答的畫面。只靠學號，沒有密碼，知道別人學號就看得到對方的作答；使用者 10-14 判斷練習頁可以接受。
+- 「Signed in as …」那一行有「My answers」，用 `action=history` 從 `answers` 分頁抓回這個學號在這一章的全部作答（每次 attempt 的答案、對錯、推理，加上解說），換電腦或清掉瀏覽器也看得到。只列出來看，不會還原成可以作答的畫面。只靠學號，沒有密碼，知道別人學號就看得到對方的作答；使用者 10-14 判斷練習頁可以接受。12-14 起可以打開每人代碼擋住，見下一節。
 - 構詞（ch01）的段落結束畫面多了「Redo the N I got wrong」，只清掉答錯的題目重做，答對的保留，attempt 加 1。三個樹的頁面本來就能單題「Try again」。重做之前已經看過解說，所以成績要看 summary 的「首次答對」，不要看「最佳答對」。
 - 改了 `apps_script/Code.gs` 之後四份後端都要更新：三份跑 `deploy_clasp.py`，構詞那份在 repo 根目錄跑 `clasp push -f` 再 `clasp update-deployment <endpoints.json 裡 ch01 網址 /s/ 後面那段>`。
 - 測試：`ch02-2_cfg/tests/test_report_history.py`，接真的後端，學號 Z00000000，四份 Sheet 各會多一則測試回報和幾筆測試作答。
+
+## 每人代碼（2026-12-14 加，六頁都有，預設關閉）
+
+本來只靠學號：知道別人學號就能看對方的作答、替對方交答案。打開代碼之後，每個動作（作答、My answers、回報、AI 回饋）都要附上那個學號的 6 字代碼，代碼錯就不收。
+
+- 代碼 = HMAC-SHA256(密鑰, 學號) 取 6 個字（沒有 I L O 0 1），前後端算法在 `apps_script/Code.gs` 的 `accessCode_` 和 `tools/make_codes.py`。
+- 密鑰放在每份 Sheet 的 **指令碼屬性 `ACCESS_SECRET`**，五份填同一串，學生一個代碼通用每一章。**密鑰不要放進 repo**，repo 是公開的。
+- 沒設 `ACCESS_SECRET` 的後端不檢查，跟以前一樣。網頁的新版不管後端有沒有開都能用。
+- 學生第一次送出時，網頁跳出視窗要代碼；代碼存在那台電腦，同網站各章共用。代碼錯時答案留在學生瀏覽器的佇列，輸入正確代碼後自動補送，不會變成「沒被接受」。
+- 打開步驟：
+  1. 五份 Sheet 都貼上新版 `Code.gs` 並部署新版本（clasp 的章節用 `python clasp_deploy/deploy_clasp.py <quiz id>`；ch01 用 `clasp push -f` 加 `clasp update-deployment`）。
+  2. `python tools/make_codes.py 名單.txt --new-secret` 產生密鑰和代碼表（存到 `_output/private/codes.csv`，不會進 git）。
+  3. 把代碼個別發給學生（例如 NTU COOL 私訊或紙條），**不要貼在全班看得到的地方**。
+  4. 發完再到五份 Sheet 的指令碼屬性填 `ACCESS_SECRET`。填了就生效，不用重新部署。
+- 限制：答對與否（`correct`）還是網頁算好送來的，會寫程式的學生仍能改自己的作答結果；代碼只擋「冒用別人學號」。
 
 ## 成績怎麼算
 

@@ -26,15 +26,37 @@ function quizzes_() {
   var o = {}; v.split(',').forEach(function (q) { q = q.trim(); if (q) o[q] = true; }); return o;
 }
 
+// 每人代碼（12-14 加）：本來只要知道學號就能看、能替別人交答案。
+// 在 指令碼屬性 ACCESS_SECRET 填一串密鑰之後，每個動作（作答、查紀錄、回報、回饋）都要附上那個學號的代碼。
+// 代碼 = HMAC-SHA256(密鑰, 學號) 取 6 個字，用 tools/make_codes.py 產生同樣的清單發給學生。
+// 沒設 ACCESS_SECRET 就不檢查，跟以前一樣。五份 Sheet 要填同一串密鑰，學生一個代碼通用每一章。
+// 密鑰只放在指令碼屬性，不要寫進 repo（repo 是公開的）。
+var CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // 去掉 I L O 0 1，免得抄錯
+function accessCode_(secret, sid) {
+  var b = Utilities.computeHmacSha256Signature(String(sid), secret);
+  var c = '';
+  for (var i = 0; i < 6; i++) c += CODE_ABC.charAt((b[i] & 255) % CODE_ABC.length);
+  return c;
+}
+function codeOk_(d) {
+  var secret = PropertiesService.getScriptProperties().getProperty('ACCESS_SECRET');
+  if (!secret) return true;
+  var got = String(d.code || '').toUpperCase().replace(/[\s-]/g, '');
+  return got === accessCode_(secret, d.student_id);
+}
+
 function doGet(e) {
   var cb = (e && e.parameter && e.parameter.callback) || 'callback';
   if (!/^[A-Za-z0-9_]+$/.test(cb)) cb = 'callback';
   if (!e || !e.parameter || !e.parameter.data) return jsonp_(cb, {ok: true, ping: true});
   var d;
   try { d = JSON.parse(e.parameter.data); } catch (err) { return jsonp_(cb, {ok: false, error: 'bad json'}); }
-  if (d.action === 'config') return jsonp_(cb, {ok: true, feedback: feedbackOn_(), missing: feedbackMissing_(), quizzes: Object.keys(quizzes_())});
+  if (d.action === 'config') return jsonp_(cb, {ok: true, feedback: feedbackOn_(), missing: feedbackMissing_(), quizzes: Object.keys(quizzes_()),
+                                                 codes: !!PropertiesService.getScriptProperties().getProperty('ACCESS_SECRET')});
   if (!quizzes_()[d.quiz]) return jsonp_(cb, {ok: false, error: 'unknown quiz'});
   if (!/^[A-Z][0-9]{8}$/.test(String(d.student_id))) return jsonp_(cb, {ok: false, error: 'bad student_id'});
+  // 代碼錯回 retry：答案留在學生瀏覽器的佇列裡，輸入正確代碼後會補送，不會被丟進「沒被接受」
+  if (!codeOk_(d)) return jsonp_(cb, {ok: false, retry: true, error: 'bad code'});
   if (d.action === 'history') return jsonp_(cb, history_(d));
   if (!d.event_id) return jsonp_(cb, {ok: false, error: 'missing event_id'});
   if (d.action === 'report') return jsonp_(cb, report_(d));

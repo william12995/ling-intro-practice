@@ -289,7 +289,7 @@ function loadProg(){
 }
 
 let seq = 0;
-const urlLen = p => ENDPOINT.length + 40 + encodeURIComponent(JSON.stringify(p)).length;
+const urlLen = p => ENDPOINT.length + 80 + encodeURIComponent(JSON.stringify(p)).length;
 function record(level, qid, prompt, response, correct, attempt, reasoning){
   const t = Date.now();
   const p = {event_id:`${student.sid}|${QUIZ_ID}|${qid}|${attempt}|${t}-${seq++}`,
@@ -302,15 +302,33 @@ function record(level, qid, prompt, response, correct, attempt, reasoning){
   flush();
   return p.event_id;
 }
+// 每人代碼（12-14）：後端設了密鑰之後，每次送出都要附上這個學號的代碼。
+// 代碼存在這台電腦，同一個網站的每一章共用；沒設密鑰的後端不看這個欄位。
+const CODE_KEY = "ling_access_codes";
+let codeAsked = 0;
+function codeMap(){ try{ return JSON.parse(localStorage.getItem(CODE_KEY)) || {}; }catch(e){ return {}; } }
+function withCode(p){
+  const c = p && p.student_id && codeMap()[p.student_id];
+  return c ? Object.assign({}, p, {code:c}) : p;
+}
+function askCode(sid){
+  if(!sid || codeAsked >= 3) return;   // 按取消或連錯三次就先不問，重新整理頁面會再問
+  codeAsked++;
+  const c = window.prompt("Enter the 6-character access code your TA gave you for " + sid + ".\nYour answers stay on this device and will upload once the code is right.");
+  if(c === null){ codeAsked = 3; return; }
+  const m = codeMap(); m[sid] = c.trim().toUpperCase().replace(/[\s-]/g, "");
+  try{ localStorage.setItem(CODE_KEY, JSON.stringify(m)); }catch(e){}
+  setTimeout(() => { if(typeof flush === "function") flush(); }, 300);
+}
 function jsonp(p, ms=15000){
   return new Promise((res,rej)=>{
     const cb = "cb_" + Math.random().toString(36).slice(2);
     const s = document.createElement("script");
     const t = setTimeout(()=>{cleanup();rej({server:false,error:"timeout"})}, ms);
     function cleanup(){clearTimeout(t);delete window[cb];s.remove()}
-    window[cb] = r => {cleanup(); if(r&&r.ok) res(r); else rej({server:!(r&&r.retry), error:(r&&r.error)||"rejected"}); };
+    window[cb] = r => {cleanup(); if(r&&r.error==="bad code") askCode(p.student_id); if(r&&r.ok) res(r); else rej({server:!(r&&r.retry), error:(r&&r.error)||"rejected"}); };
     s.onerror = () => {cleanup();rej({server:false,error:"network"})};
-    s.src = ENDPOINT + "?callback=" + cb + "&data=" + encodeURIComponent(JSON.stringify(p));
+    s.src = ENDPOINT + "?callback=" + cb + "&data=" + encodeURIComponent(JSON.stringify(withCode(p)));
     document.body.appendChild(s);
   });
 }
