@@ -612,7 +612,7 @@ const LESSONS = [
  ]},
  {n:'Sound and manner',zh:'音與方法配對',st:2,items:[
   X('Match each sound with its manner of articulation.',[['[b]','stop'],['[ʒ]','fricative'],['[dʒ]','affricate'],['[n]','nasal'],['[l]','lateral liquid'],['[ɹ]','central liquid'],['[w]','glide'],['[ɾ]','flap']]),
-  M('Which sound does NOT belong with the others? [s] [z] [ʃ] [f]',['[f]','[s]','[z]','[ʃ]'],'[s z ʃ] are sibilants; [f] is a fricative but not a sibilant.')
+  M('Which sound is NOT a sibilant? [s] [z] [ʃ] [f]',['[f]','[s]','[z]','[ʃ]'],'[s z ʃ] are sibilants; [f] is a fricative but not a sibilant. (Until 12-14 this item asked which sound does not belong, and [z], the only voiced one, was a fair answer too.)')
  ]},
  {n:'Hear and decide',zh:'聽辨方法',st:3,items:[
   M('Listen to “butter” (American). The consonant in the middle is a…',['flap','stop','fricative','nasal'],'In American English, [t] between vowels often becomes the flap [ɾ]: [ˈbʌɾɚ].',{say:'butter'}),
@@ -755,9 +755,9 @@ LESSONS.push(
   F('Transcribe “ship”.',['ʃɪp'],'',{ipa:'en',say:'ship'}),
   F('Transcribe “those”.',['ðoz'],'',{ipa:'en',say:'those'}),
   F('Transcribe “ring”.',['ɹɪŋ'],'',{ipa:'en',say:'ring'}),
-  F('Transcribe “cheese”.',['tʃiz'],'',{ipa:'en',say:'cheese'}),
+  F('Transcribe “cheese”.',['tʃiz'],'The vowel is tense [i], not [ɪ], and the final s is pronounced [z]. A length mark, [tʃiːz], is also accepted.',{ipa:'en',say:'cheese'}),
   F('Transcribe “youth”.',['juθ'],'',{ipa:'en',say:'youth'}),
-  F('Transcribe “knock”.',['nɑk'],'British speakers would write [nɒk].',{ipa:'en',say:'knock'}),
+  F('Transcribe “knock”.',['nɑk'],'British speakers would write [nɒk], which is also accepted. Note that [ɑ] and [a] are different vowels: use the IPA keyboard for [ɑ].',{ipa:'en',say:'knock'}),
   F('Transcribe “wished”.',['wɪʃt'],'',{ipa:'en',say:'wished'}),
   F('Transcribe “house”.',['haʊs'],'',{ipa:'en',say:'house'}),
   F('Transcribe “judge”.',['dʒʌdʒ'],'',{ipa:'en',say:'judge'})
@@ -1131,6 +1131,8 @@ function consCfg(sym){
       if(want<pt[1]) pt[1]=pt[1]+(want-pt[1])*wgt; });
     T[i]=target; if(p==='postalveolar'){T[0]=[86,165+gap];} if(p==='palatal'||p==='velar'||p==='uvular'){T[0]=[82,204];}
     if(sym==='ɹ'){ T[0]=[95,170]; T[1]=[110,162]; }
+    // 12-14 學生回報 L05-3-04：舌尖原本畫在上門牙後下方，被下排牙齒和下唇蓋住，看不出在兩排牙齒中間。改成舌尖伸出齒間、嘴唇稍微打開
+    if(p==='interdental'){ T[0]=[57,184+gap/2]; T[1]=[71,180+gap/2]; base.O=Math.max(base.O,10); }
     cp=[tx,ty];
   }
   if(c.p==='bilabial'||c.p==='labial-velar'){ base.O = c.m==='fricative'?1.5:(c.m==='approx'?3:0); cp=cp||[50,178]; if(c.p==='bilabial') cp=[50,178]; }
@@ -1693,8 +1695,9 @@ function genItems(g){
       return M(`Which description fits the vowel [${v.s}]?`,[D(v),...opts],`[${v.s}] is ${D(v)}${w?`, as in ${w[1][0]}`:''}.`,w?{sayL:[w[1][0],w[0]]}:{}); }
     if(kind==='odd'){
       for(let tries=0;tries<80;tries++){
-        const f=pick(['v','p','m']); const val=pick(cp)[f]; const grp=shuffle(cp.filter(c=>c[f]===val)); if(grp.length<3) continue;
-        const three=grp.slice(0,3); const odd=pick(cp.filter(c=>c[f]!==val)); const four=[...three,odd];
+        const f=pick(['v','p','m']); const cq=f==='p'?cp.filter(c=>c.s!=='ɹ'):cp;  // 12-14：[ɹ] 常在齒齦後發音，不拿來出「發音部位」的挑不同
+        const val=pick(cq)[f]; const grp=shuffle(cq.filter(c=>c[f]===val)); if(grp.length<3) continue;
+        const three=grp.slice(0,3); const odd=pick(cq.filter(c=>c[f]!==val)); const four=[...three,odd];
         let amb=false; ['v','p','m'].forEach(f2=>{ four.forEach(x=>{ const restX=four.filter(y=>y!==x); if(x!==odd&&restX.every(y=>y[f2]===restX[0][f2])&&x[f2]!==restX[0][f2]) amb=true; }); });
         if(amb) continue;
         const name=f==='v'?(val?'voiced':'voiceless'):f==='p'?PLACES[val][0]:MANNERS[val][0];
@@ -1785,7 +1788,7 @@ function answerMC(k,btn){
   const Q=S.quiz, it=Q.items[Q.i]; if(Q.locked) return; Q.tries++;
   const two=it.o.length>2;
   if(k===0){ btn.classList.add('ok'); $$('.choice').forEach(b=>b.disabled=true);
-    fbShow('ok',`<b>${Q.tries===1?t('correct'):t('half')}</b> ${txt(it.e||'')}`); finishItem(Q.tries===1?1:.5,1,plain(it.o[k]),plain(it.o[0])); return; }
+    fbShow('ok',`<b>${Q.tries===1?t('correct'):t('half')}</b> ${txt(it.e||'')}`); finishItem(Q.tries===1?1:.5,1,(Q.tries>1&&Q.first?Q.first+' / ':'')+plain(it.o[k]),plain(it.o[0])); Q.first=null; return; }
   btn.classList.add('no'); btn.disabled=true; Q.first=Q.first||plain(it.o[k]);
   if(Q.tries<2&&two){ fbShow('try',t('tryAgain')); return; }
   $$('.choice').forEach(b=>{ b.disabled=true; if(+b.dataset.k===0) b.classList.add('ok'); });
@@ -1809,7 +1812,7 @@ function fillOK(it,v){
 function answerFill(){
   const Q=S.quiz, it=Q.items[Q.i]; if(Q.locked) return; const inp=$('#fin'); const v=inp.value.trim(); if(!v){ inp.focus(); return; }
   Q.tries++;
-  if(fillOK(it,v)){ inp.style.borderColor='var(--ok)'; inp.readOnly=true; fbShow('ok',`<b>${Q.tries===1?t('correct'):t('half')}</b> ${txt(it.e||'')}`); finishItem(Q.tries===1?1:.5,1,v,it.a[0]); return; }
+  if(fillOK(it,v)){ inp.style.borderColor='var(--ok)'; inp.readOnly=true; fbShow('ok',`<b>${Q.tries===1?t('correct'):t('half')}</b> ${txt(it.e||'')}`); finishItem(Q.tries===1?1:.5,1,(Q.tries>1&&Q.first?Q.first+' / ':'')+v,it.a[0]); Q.first=null; return; }
   if(Q.tries<2){ Q.first=v; inp.style.borderColor='var(--bad)'; fbShow('try',t('tryAgain')+(it.ipa?' <span class="small">Check each sound — and remember that spelling can mislead.</span>':'')); inp.select(); return; }
   inp.readOnly=true; inp.style.borderColor='var(--bad)';
   const shown=it.ipa?`<span class="ipa">[${esc(it.a[0])}]</span>`:esc(it.a[0]);
