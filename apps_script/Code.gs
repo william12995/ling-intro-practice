@@ -287,10 +287,12 @@ var TR_HEADER = ['event_id', 'server_time', 'client_time', 'quiz', 'student_id',
 function trace_(d) {
   try {
     var clip = function (v, k) { return safe_(String(v == null ? '' : v).slice(0, k)); };
+    // 這幾欄一定存成文字：Sheet 會把 2026-12-14 變日期、1/1 變 1 月 1 日、全是數字的雜湊變數字（12-14 測試時發生過）
+    var txt = function (v, k) { return "'" + String(v == null ? '' : v).slice(0, k); };
     sheet_(TRACE, TR_HEADER).appendRow([clip(d.event_id, 200), new Date(), clip(d.client_time, 40), d.quiz, d.student_id,
-      clip(d.name, 30), clip(d.qid, 20), Number(d.attempt) || '', clip(d.item_ver, 20), clip(d.page_ver, 20),
-      clip(d.reason, 20), clip(d.seg_start, 40), Number(d.seg_ms) || 0, Number(d.active_ms) || 0,
-      Number(d.n_events) || 0, clip(d.part, 10), clip(d.events, 45000)]);
+      clip(d.name, 30), clip(d.qid, 20), Number(d.attempt) || '', txt(d.item_ver, 20), txt(d.page_ver, 20),
+      txt(d.reason, 20), clip(d.seg_start, 40), Number(d.seg_ms) || 0, Number(d.active_ms) || 0,
+      Number(d.n_events) || 0, txt(d.part, 10), clip(d.events, 45000)]);
     return {ok: true};
   } catch (err) {
     return {ok: false, retry: true, error: String(err)};
