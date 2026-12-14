@@ -32,6 +32,10 @@ PAGES = [  # (quiz id＝endpoints.json 的 key, src, 輸出路徑, 首頁上顯�
     ("ch02_cfg", "ch02-2_cfg/cfg_lab.src.html", "ch02-2_cfg/index.html", "Syntax: write a phrase structure grammar"),
     # 11-04 老師給的語音學 APP（claude.ai artifact）搬進來，接上跟其他頁一樣的成績 Sheet；題目和內容是老師版本，沒改
     ("ch03_phonetics", "ch03_phonetics/phonetics_lab.src.html", "ch03_phonetics/index.html", "Phonetics Lab"),
+    # 12-14 老師的兩份音韻學 artifact 搬進來，共用一個 quiz id、一份 Sheet。Lab 有計分題（answers）；
+    # Motion 九個互動站不計分，只記操作過程（trace）。兩頁的研究紀錄欄位見 DEPLOY.md 第 10、11 節
+    ("ch04_phonology", "ch04_phonology/phonology_lab.src.html", "ch04_phonology/index.html", "Phonology Lab"),
+    ("ch04_phonology", "ch04-2_phonology_motion/phonology_motion.src.html", "ch04-2_phonology_motion/index.html", "Phonology in Motion"),
 ]
 MOVED = {"ch03_morph_tree": "ch01-2_morph_tree"}  # 舊網址 → 新網址，舊連結已經發給學生，留轉址頁
 

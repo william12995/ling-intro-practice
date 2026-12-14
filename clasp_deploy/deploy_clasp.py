@@ -7,9 +7,16 @@
 
     python clasp_deploy/deploy_clasp.py ch02_syntax
 
+新的一章第一次建後端（Sheet 已經在 Drive 裡，用 Sheet 網址 /d/ 後面那段 id）：
+
+    python clasp_deploy/deploy_clasp.py ch04_phonology --create <Sheet id>
+
+會在那份 Sheet 底下建綁定的 Apps Script、推上 Code.gs、建網頁應用程式部署，把部署 id 寫進 deployment.txt，印出網址。
+
 ch01_morphology 不走這裡：它的 clasp 設定是 repo 根目錄的 .clasp.json（rootDir=apps_script），
 那份 Sheet 沒有 config.gs，靠 Code.gs 的預設值收 ch01。不要把別章的檔案放進 apps_script/，會被一起推到 ch01。
 """
+import re
 import shutil
 import subprocess
 import sys
@@ -20,10 +27,22 @@ SRC = HERE.parent / "apps_script"
 
 
 def main():
-    if len(sys.argv) != 2:
-        sys.exit("用法：python clasp_deploy/deploy_clasp.py <quiz id>")
-    quiz = sys.argv[1]
+    args = sys.argv[1:]
+    create = None
+    if len(args) == 3 and args[1] == "--create":
+        create = args[2]
+    elif len(args) != 1:
+        sys.exit("用法：python clasp_deploy/deploy_clasp.py <quiz id> [--create <Sheet id>]")
+    quiz = args[0]
     d = HERE / quiz
+    clasp = shutil.which("clasp") or "clasp"
+    if create:
+        if (d / ".clasp.json").exists():
+            sys.exit(f"{d} 已經有 .clasp.json，這章建過了；更新後端不用 --create")
+        d.mkdir(exist_ok=True)
+        (d / "src").mkdir(exist_ok=True)
+        subprocess.run([clasp, "create-script", "--title", f"{quiz} backend", "--parentId", create,
+                        "--rootDir", "src"], check=True, cwd=d)
     if not (d / ".clasp.json").exists():
         sys.exit(f"{d} 沒有 .clasp.json，這章還沒用 clasp 建過")
     src = d / "src"
@@ -35,9 +54,20 @@ def main():
     (src / "config.gs").write_text(
         "// 這份專案收哪一章（deploy_clasp.py 產生，不要手改）\n"
         f"var DEFAULT_QUIZZES = '{quiz}';\n", encoding="utf-8")
-    clasp = shutil.which("clasp") or "clasp"
     run = lambda *a: subprocess.run([clasp, "-P", str(d), *a], check=True)
     run("push", "-f")
+    if create:
+        out = subprocess.run([clasp, "-P", str(d), "create-deployment", "-d", f"{quiz} web app"],
+                             check=True, capture_output=True, text=True).stdout
+        print(out)
+        m = re.search(r"AKfy[\w-]+", out)
+        if not m:
+            sys.exit("找不到部署 id：到 Apps Script 編輯器的「部署 → 管理部署」複製，存進 "
+                     f"{d / 'deployment.txt'}")
+        (d / "deployment.txt").write_text(m.group(0) + "\n", encoding="utf-8")
+        print(f"網址：https://script.google.com/macros/s/{m.group(0)}/exec")
+        print("第一次要自己用瀏覽器開這個網址按授權，之後跑 build_site.py --endpoint")
+        return
     dep = (d / "deployment.txt").read_text(encoding="utf-8").strip()
     run("update-deployment", dep, "-d", f"{quiz} update")
     print(f"已更新部署 {dep}，網址不變")

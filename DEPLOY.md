@@ -211,3 +211,44 @@ C:\Python313\python.exe clasp_deploy\deploy_clasp.py ch03_phonetics
   `glossary`（打開/關上標籤說明）、`tutorial`（打開/關上教學）、`why`（推理欄改完時的字數）、`submit`（對錯, 括號表示, 推理字數）、`again`、`std_tree`（看標準答案）、`hide`/`show`（切到別的分頁又回來）。
 - 後端還是舊版時，網頁先問 `action=config` 沒有 `trace:true`，就把過程留在學生瀏覽器，等後端更新後補送，不會寫進 `answers`。
 
+
+## 11. 音韻學（資料夾 ch04_phonology、ch04-2_phonology_motion，quiz id ch04_phonology）：第六份 Sheet
+
+2026-12-14 老師的兩份 claude.ai artifact 搬進來：「Phonology Lab 音韻學實驗室」（課本那章的 10 節筆記 + 每節練習）和「Phonology in Motion」（九個動畫互動站）。內容、題目、樣式都是老師的版本。改的地方：學號＋姓名登入（跟其他頁共用 `ling_student`，登入一次兩頁都通）；練習答案送到 Sheet；回報題目、My answers；兩頁互相連結、連回單元總覽。拿掉了原本「把紀錄寄給老師」那一套（老師 email、成績碼、教師解碼）。每人代碼的檢查一樣在，但沒設 `ACCESS_SECRET` 就不會開。
+
+Sheet「語言學概論 音韻學練習成績」已經建在 rino881209@gmail.com 的 Drive（https://docs.google.com/spreadsheets/d/1vEmyLXE8Y9QYDmWROKQF_kslP9hjbj-N1RiSlvgDB3w/edit ），還沒有後端。上線步驟：
+
+1. 建後端（在 Sheet 底下建綁定的 Apps Script、推上 Code.gs、建網頁應用程式部署）：
+   ```
+   C:\Python313\python.exe clasp_deploy\deploy_clasp.py ch04_phonology --create 1vEmyLXE8Y9QYDmWROKQF_kslP9hjbj-N1RiSlvgDB3w
+   ```
+   不想用 clasp 的話照第 1 節手動做：Sheet → 擴充功能 → Apps Script，貼 `apps_script/Code.gs`，指令碼屬性 `QUIZZES` 設 `ch04_phonology`，部署成網頁應用程式（執行身分：我；存取：任何人）。
+2. 用瀏覽器開印出來的網址按授權，看到 `callback({"ok":true,"ping":true})`。
+3. `python build_site.py --endpoint ch04_phonology=<網址>`，兩頁會一起產生並加進首頁，再 push。
+4. 用測試學號 `Z00000000` 各做一題、各點一個互動站，確認 `answers` 和 `trace` 分頁都有資料，再刪掉測試列。
+
+之後改了 Code.gs：`python clasp_deploy/deploy_clasp.py ch04_phonology`。
+
+**作答（`answers` 分頁，只有 Phonology Lab 寫）**
+
+- `qid` 是 `P04-03`（第 4 節、第 3 題），`part` 是 `S`，`level` 是節號，所以 summary 欄位是 S1–S10（每節「首次答對」）。
+- `correct`：每題第一次作答的對錯；按「Show answer」記一筆 `(answer shown)`、`correct` 0。同一節重做，`attempt` 加 1。成績看「首次答對」。
+- `reasoning` 放「題目 + `---` + Key: 標準答案」，這頁沒有推理欄。
+- Motion 頁不寫 `answers`，不影響成績。
+
+**作答過程（`trace` 分頁，兩頁都寫）**
+
+欄位、段落切法、`reason`、`events` 的格式完全照第 10 節，沒有新欄位。兩頁共用 `trace` 分頁，用 `qid` 分：
+
+- Phonology Lab：一段 = 學生停在某一節的時間（捲到哪一節就換段），`qid` 是 `P00`–`P10`，`attempt` 是這一節第幾次重做，`item_ver` 是這一節練習題內容的雜湊。只開了一下、沒有任何操作的段不送。事件：
+  `open`（working 或 reviewing, Motion 各站在這台電腦累計看了幾秒，例如 `M1:95+ M3:40`，`+` 表示那站做完了）、`see`（題目捲進畫面, 題號）、`answer`／`show_answer`（題號, 對錯, 作答）、`hint`（題號）、`again`、`finish`（節, 分數, 題數）、
+  `act`（筆記裡的小練習：區塊, 題目, 作答, 對錯）、`widget`（筆記裡的互動圖：哪個, 動作, 細節）、`listen`（按了發音）、`report`（回報題目）、`my_answers`、`my_log`、`motion_link`（點了去 Motion 的連結）、`hide`/`show`。
+- Phonology in Motion：一段 = 學生在某一站的時間（換站就換段），`qid` 是 `M0`（路線圖）–`M9`，`attempt` 是第幾次進這一站，`item_ver` 是那一站程式內容的雜湊。事件：
+  `open`（new 或 done_before）、`done`（完成這一站的任務）、`listen`、`link`（點了回 Lab 或總覽）、`hint`（規則工作坊的提示）、`hide`/`show`，以及 `act`（站內操作, 細節…），例如
+  `suffix`（模式, 詞, 預測, 結果, 預測對錯）、`swap`、`t_wardrobe`、`territory`（題組, 答案, 對錯）、`board`（切了哪個開關, 得到的音）、`challenge_load`/`challenge`（起點>終點, 用了幾次, 最少幾次, 是否最短）、`odd_one_out`、
+  `rule_scan`、`rule_read`、`rule_puzzle`（題, 學生寫的規則, 幾列對, 全對）、`rule_type`、`factory`（題組, 詞, 機器順序）、`swap_machines`、`build`（拼出的音節, real/possible/impossible）、`try_word`、
+  `stress`（詞, 學生點的音節, 對錯）、`intonation`、`tone_sandhi`（詞, 預測, 對錯）、`spoonerism`、`article_demo`、`article`（題, 答案, 對錯）、`flowchart`、`case_place`（詞, 選的母音, 對錯）、`case_question`（第幾問, 選項, 對錯）。
+- 「做練習前用過哪些 Motion 站」看 Lab 每段的 `open` 事件，也可以用學號和時間把兩頁的 trace 對起來。
+- 後端是舊版（`config` 沒回 `trace:true`）時，兩頁都把過程留在學生瀏覽器，後端更新後補送。
+
+**研究倫理**：頁面上沒有放任何同意書或研究說明。如果老師之後拿到倫理審查核可，知情同意的說明放在兩頁的登入畫面（`#login` 表單上方），可以加一個勾選框，沒勾的人仍可練習，只是 trace 不送。
