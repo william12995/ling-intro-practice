@@ -286,7 +286,12 @@ var TRACE = 'trace';
 var TR_HEADER = ['event_id', 'server_time', 'client_time', 'quiz', 'student_id', 'name', 'qid', 'attempt',
                  'item_ver', 'page_ver', 'reason', 'seg_start', 'seg_ms', 'active_ms', 'n_events', 'part', 'events'];
 function trace_(d) {
+  // 同一段可能被送兩三次（學生開兩個分頁、重新整理時上一頁的請求還沒回來）：同一個 event_id 六小時內只寫一次
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(10000); } catch (e) { return {ok: false, retry: true, error: 'busy'}; }
   try {
+    var cache = CacheService.getScriptCache(), ck = 'tr|' + String(d.event_id).slice(0, 200);
+    if (cache.get(ck)) return {ok: true, dup: true};
     var clip = function (v, k) { return safe_(String(v == null ? '' : v).slice(0, k)); };
     // 這幾欄一定存成文字：Sheet 會把 2026-12-14 變日期、1/1 變 1 月 1 日、全是數字的雜湊變數字（12-14 測試時發生過）
     var txt = function (v, k) { return "'" + String(v == null ? '' : v).slice(0, k); };
@@ -294,9 +299,12 @@ function trace_(d) {
       clip(d.name, 30), clip(d.qid, 20), Number(d.attempt) || '', txt(d.item_ver, 20), txt(d.page_ver, 20),
       txt(d.reason, 20), clip(d.seg_start, 40), Number(d.seg_ms) || 0, Number(d.active_ms) || 0,
       Number(d.n_events) || 0, txt(d.part, 10), clip(d.events, 45000)]);
+    cache.put(ck, '1', 21600);
     return {ok: true};
   } catch (err) {
     return {ok: false, retry: true, error: String(err)};
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -376,6 +384,8 @@ function safe_(v) { return /^[=+\-@]/.test(v) ? "'" + v : v; }  // 防止被當�
 
 function sheet_(name, header) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  // server_time 以 Sheet 的時區顯示。用 Drive 新建的 Sheet 預設時區可能不是台北（12-14 音韻學那份差 8 小時），統一成跟 appsscript.json 一樣
+  if (ss.getSpreadsheetTimeZone() !== Session.getScriptTimeZone()) ss.setSpreadsheetTimeZone(Session.getScriptTimeZone());
   var sh = ss.getSheetByName(name) || ss.insertSheet(name);
   if (sh.getLastRow() === 0) { sh.appendRow(header); sh.setFrozenRows(1); }
   return sh;

@@ -800,12 +800,15 @@ async function trFlush(){
   trSending=true;
   try{
     if(traceOk!==true){ try{ traceOk=!!(await jsonp({action:'config'})).trace; }catch(e){ traceOk=null; } }
-    let q=SLS.get(TQKEY,[]);
-    while(traceOk && q.length){
-      const sent=q[0];
+    // 兩頁（Lab、Motion）和重新整理後的新頁面共用這個佇列：送出前先標記 _fly，別的分頁 60 秒內不重送同一筆（12-14 測試時同一段寫進 Sheet 兩三次）
+    while(traceOk){
+      let q=SLS.get(TQKEY,[]); const now=Date.now();
+      const i=q.findIndex(x=>!(x._fly>now-60000)); if(i<0) break;
+      const {_fly,...sent}=q[i]; q[i]={...sent,_fly:now}; SLS.set(TQKEY,q);
       try{ await jsonp(sent); }
-      catch(e){ if(e&&e.server){ const dl=SLS.get(TQKEY+'_rejected',[]); dl.push({payload:sent,error:e.error}); SLS.set(TQKEY+'_rejected',dl.slice(-200)); } else break; }
-      q=SLS.get(TQKEY,[]).filter(x=>x.event_id!==sent.event_id); SLS.set(TQKEY,q);
+      catch(e){ if(e&&e.server){ const dl=SLS.get(TQKEY+'_rejected',[]); dl.push({payload:sent,error:e.error}); SLS.set(TQKEY+'_rejected',dl.slice(-200)); }
+        else { SLS.set(TQKEY,SLS.get(TQKEY,[]).map(x=>x.event_id===sent.event_id?sent:x)); break; } }
+      SLS.set(TQKEY,SLS.get(TQKEY,[]).filter(x=>x.event_id!==sent.event_id));
     }
   } finally { trSending=false; }
 }
