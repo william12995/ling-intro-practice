@@ -193,3 +193,21 @@ C:\Python313\python.exe clasp_deploy\deploy_clasp.py ch03_phonetics
 - 同一組練習重做，`attempt` 加 1。送出後學生馬上看得到解說，所以成績看 summary 的「首次答對」。
 - 隨機生成的題目題號是位置，不是固定題目：同一個 `L05-2-03` 每次可能是不同的音。要統計「哪一題最難」得看 `prompt`，不能只看 qid。
 
+## 10. 拖移版句法樹（資料夾 ch02-3_syntax_build，quiz id ch02_syntax_build）：記在句法那份 Sheet
+
+12-14 老師要求把 10-08 的拖移版找回來，給自願的學生練習，紀錄會當老師論文的素材。
+
+- 上線步驟：
+  1. 句法那份 Sheet 的指令碼屬性 `QUIZZES` 設成 `ch02_syntax,ch02_syntax_build`。
+  2. `python clasp_deploy/deploy_clasp.py ch02_syntax`，換成有 `trace` 的新版 Code.gs。
+  3. `python build_site.py --endpoint ch02_syntax_build=<句法那份的網址>`，它會確認後端收這一章、也收作答過程，再 push。
+- 作答照常寫進 `answers`（題號 S1-01…，S1-00 練習句不寫進 answers，但 trace 有它的過程），計分方式跟選樹版一樣。
+- 作答過程寫進 `trace` 分頁（第一次有資料時自動建立），跟 `answers` 分開，不影響總表。每列是學生在一題上的一段：
+  `qid`、`attempt`、`item_ver`（題目內容的雜湊，改題目後分得出版本）、`page_ver`、`reason`（這段怎麼結束：submit / again / switch 換題 / leave 關頁面 / chunk 太長切段 / logout）、
+  `seg_start`、`seg_ms`（這段經過的時間）、`active_ms`（頁面在前景的時間）、`n_events`、`part`（太長拆成幾列時是第幾列）、`events`。
+- `events` 是 JSON 陣列，每個元素 `[距離這段開始的毫秒, 動作, 操作方式, ...細節]`。操作方式是 `drag`、`tap`、`key` 或空白。節點寫成 `n3:NP`，詞寫成 `w0:the`，沒有寫成 `-`。動作：
+  `open`（working 或 reviewing，畫布上已有幾個節點）、`arm`（選了標籤）、`select`、`add_above`（詞或節點, 新節點, 新節點的上層）、`add_free`（新節點, x, y）、`relabel`（節點, 新標籤）、
+  `attach`（子, 原本的上層, 新的上層）、`cut`（子, 原本的上層）、`delete`（節點, 上層）、`move`、`undo`、`clear`（清掉幾個節點）、`refused`（不能做的操作和原因）、`drop_nowhere`、
+  `glossary`（打開/關上標籤說明）、`tutorial`（打開/關上教學）、`why`（推理欄改完時的字數）、`submit`（對錯, 括號表示, 推理字數）、`again`、`std_tree`（看標準答案）、`hide`/`show`（切到別的分頁又回來）。
+- 後端還是舊版時，網頁先問 `action=config` 沒有 `trace:true`，就把過程留在學生瀏覽器，等後端更新後補送，不會寫進 `answers`。
+

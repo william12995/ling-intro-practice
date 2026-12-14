@@ -52,13 +52,14 @@ function doGet(e) {
   var d;
   try { d = JSON.parse(e.parameter.data); } catch (err) { return jsonp_(cb, {ok: false, error: 'bad json'}); }
   if (d.action === 'config') return jsonp_(cb, {ok: true, feedback: feedbackOn_(), missing: feedbackMissing_(), quizzes: Object.keys(quizzes_()),
-                                                 codes: !!PropertiesService.getScriptProperties().getProperty('ACCESS_SECRET')});
+                                                 codes: !!PropertiesService.getScriptProperties().getProperty('ACCESS_SECRET'), trace: true});
   if (!quizzes_()[d.quiz]) return jsonp_(cb, {ok: false, error: 'unknown quiz'});
   if (!/^[A-Z][0-9]{8}$/.test(String(d.student_id))) return jsonp_(cb, {ok: false, error: 'bad student_id'});
   // 代碼錯回 retry：答案留在學生瀏覽器的佇列裡，輸入正確代碼後會補送，不會被丟進「沒被接受」
   if (!codeOk_(d)) return jsonp_(cb, {ok: false, retry: true, error: 'bad code'});
   if (d.action === 'history') return jsonp_(cb, history_(d));
   if (!d.event_id) return jsonp_(cb, {ok: false, error: 'missing event_id'});
+  if (d.action === 'trace') return jsonp_(cb, trace_(d));
   if (d.action === 'report') return jsonp_(cb, report_(d));
   if (d.action === 'feedback') return jsonp_(cb, feedback_(d));
   if (d.action === 'disagree') return jsonp_(cb, disagree_(d));
@@ -271,6 +272,25 @@ function report_(d) {
     var clip = function (v, k) { return safe_(String(v == null ? '' : v).slice(0, k)); };
     sheet_(REPORTS, RP_HEADER).appendRow([clip(d.event_id, 200), new Date(), d.quiz, d.student_id, clip(d.name, 30),
       clip(d.qid, 20), Number(d.attempt) || '', clip(d.prompt, 200), clip(d.response, 200), clip(note, 1000), '', '']);
+    return {ok: true};
+  } catch (err) {
+    return {ok: false, retry: true, error: String(err)};
+  }
+}
+
+// 研究用作答過程（12-14 加，目前只有拖移版句法樹 ch02_syntax_build 會送）：
+// 每列是學生在一題上的一段過程，events 欄是 JSON 陣列，每個元素 [距離這段開始的毫秒, 動作, 操作方式, ...細節]。
+// 跟 answers 分開放，不影響計分和總表。前端先問 config 有沒有 trace:true，舊版後端不會收到這種資料。
+var TRACE = 'trace';
+var TR_HEADER = ['event_id', 'server_time', 'client_time', 'quiz', 'student_id', 'name', 'qid', 'attempt',
+                 'item_ver', 'page_ver', 'reason', 'seg_start', 'seg_ms', 'active_ms', 'n_events', 'part', 'events'];
+function trace_(d) {
+  try {
+    var clip = function (v, k) { return safe_(String(v == null ? '' : v).slice(0, k)); };
+    sheet_(TRACE, TR_HEADER).appendRow([clip(d.event_id, 200), new Date(), clip(d.client_time, 40), d.quiz, d.student_id,
+      clip(d.name, 30), clip(d.qid, 20), Number(d.attempt) || '', clip(d.item_ver, 20), clip(d.page_ver, 20),
+      clip(d.reason, 20), clip(d.seg_start, 40), Number(d.seg_ms) || 0, Number(d.active_ms) || 0,
+      Number(d.n_events) || 0, clip(d.part, 10), clip(d.events, 45000)]);
     return {ok: true};
   } catch (err) {
     return {ok: false, retry: true, error: String(err)};

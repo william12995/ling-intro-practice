@@ -527,6 +527,78 @@ function loadProg(){
   cur = Math.min(Math.max(0, p.cur|0), ITEMS.length - 1);
 }
 
+
+/* ---------- 研究用作答過程紀錄（12-14 加：這頁給自願的學生做，紀錄會拿來寫老師的論文） ----------
+   每題記成一段一段：打開題目後每一步操作（接上、加節點、換標籤、刪除、剪線、移動、復原、清空、選標籤）、
+   看標籤說明、開教學、改推理、送出、看標準答案、切到別的分頁。每段送到後端的 trace 分頁（action=trace），
+   跟 answers 分開，不影響計分。每個事件 [距離這段開始的毫秒, 動作, 操作方式 drag/tap/key, ...細節]。
+   後端是舊版（config 沒回 trace:true）時先留在這台電腦，後端更新後再補送，不會寫進 answers。 */
+const PAGE_VER = "2026-12-14";
+const TQKEY = `ling_trace_queue_${QUIZ_ID}`, TR_CHUNK = 80;
+let tr = null, via = "", traceOk = null, trSending = false;
+function itemVer(it){   // 題目內容的雜湊：之後改題目，舊紀錄還分得出是哪一版
+  const s = JSON.stringify([it.say, it.mean || "", it.words, it.keys.map(k => k.canon)]);
+  let h = 2166136261; for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+function nd(id){
+  if(!id) return "-";
+  const k = tr ? tr.k : cur;
+  return id[0] === "w" ? `${id}:${wordText(+id.slice(1), ITEMS[k])}` : `${id}:${S[k].nodes[id] ? S[k].nodes[id].l : "?"}`;
+}
+function T(kind, ...a){
+  if(!tr) return;
+  tr.ev.push([Date.now() - tr.start, kind, via, ...a]); via = "";
+  if(tr.ev.length >= TR_CHUNK) trEnd("chunk", true);
+}
+function trStart(){
+  if(!student) return;
+  const now = Date.now();
+  tr = {k:cur, attempt:S[cur].attempt || 1, start:now, vis:document.hidden ? 0 : now, active:0, ev:[]};
+  T("open", S[cur].done ? "reviewing" : "working", Object.keys(S[cur].nodes).length);
+}
+function trEnd(reason, cont){
+  if(!tr) return;
+  const now = Date.now(), t = tr;
+  if(t.vis){ t.active += now - t.vis; t.vis = document.hidden ? 0 : now; }
+  if(t.ev.length && student && ONLINE){
+    const it = ITEMS[t.k], qid = `S1-${pad2(t.k)}`;
+    const base = {action:"trace", quiz:QUIZ_ID, student_id:student.sid, name:student.name, qid, attempt:t.attempt,
+      item_ver:itemVer(it), page_ver:PAGE_VER, reason, seg_start:new Date(t.start).toISOString(),
+      seg_ms:now - t.start, active_ms:t.active};
+    const parts = [];   // 網址太長就對半切
+    (function split(ev){ const p = {...base, n_events:ev.length, events:JSON.stringify(ev)};
+      if(urlLen(p) > URL_MAX && ev.length > 1){ const m = ev.length >> 1; split(ev.slice(0, m)); split(ev.slice(m)); } else parts.push(p); })(t.ev);
+    const q = LS.get(TQKEY, []);
+    parts.forEach((p, i) => q.push({...p, part:`${i+1}/${parts.length}`, client_time:new Date(now).toISOString(),
+      event_id:`${student.sid}|${QUIZ_ID}|trace|${qid}|${t.start}-${seq++}`}));
+    LS.set(TQKEY, q);
+  }
+  tr = cont ? {...t, start:now, vis:document.hidden ? 0 : now, active:0, ev:[]} : null;
+  setTimeout(trFlush, 0);
+}
+async function trFlush(){
+  if(!ONLINE || trSending || !LS.get(TQKEY, []).length) return;
+  trSending = true;
+  try{
+    if(traceOk !== true){ try{ traceOk = !!(await jsonp({action:"config"})).trace; }catch(e){ traceOk = null; } }
+    let q = LS.get(TQKEY, []);
+    while(traceOk && q.length){
+      const sent = q[0];
+      try{ await jsonp(sent); }
+      catch(e){ if(e && e.server){ const dl = LS.get(TQKEY + "_rejected", []); dl.push({payload:sent, error:e.error}); LS.set(TQKEY + "_rejected", dl.slice(-200)); } else break; }
+      q = LS.get(TQKEY, []).filter(x => x.event_id !== sent.event_id); LS.set(TQKEY, q);
+    }
+  } finally { trSending = false; }
+}
+document.addEventListener("visibilitychange", () => {
+  if(!tr) return;
+  const now = Date.now();
+  if(document.hidden){ if(tr.vis){ tr.active += now - tr.vis; tr.vis = 0; } T("hide"); }
+  else { tr.vis = now; T("show"); }
+});
+addEventListener("pagehide", () => trEnd("leave"));
+
 let seq = 0;
 const urlLen = p => ENDPOINT.length + 80 + encodeURIComponent(JSON.stringify(p)).length;
 function record(level, qid, prompt, response, correct, attempt, reasoning){
@@ -604,7 +676,7 @@ function renderWho(){
   if(!student){ el.hidden = true; return; }
   el.hidden = false;
   el.innerHTML = `<span>Signed in as <b>${esc(student.sid)}</b> ${esc(student.name)} · <button class="linkbtn" id="logout">Switch student</button></span><span class="sync" id="sync"></span>`;
-  document.getElementById("logout").onclick = () => { student = null; armed = null; LS.set("ling_student", null); S = ITEMS.map(fresh); cur = 0; renderWho(); route(); };
+  document.getElementById("logout").onclick = () => { trEnd("logout"); student = null; armed = null; LS.set("ling_student", null); S = ITEMS.map(fresh); cur = 0; renderWho(); route(); };
   renderSync();
 }
 function renderLogin(){
@@ -633,8 +705,9 @@ function route(){
 
 function attach(child, parent){
   const st = S[cur];
-  if(child[0] === "n" && isAnc(st, child, parent)){ say(`Can't put <b>${esc(st.nodes[child].l)}</b> under something that is already below it.`, true); return; }
-  if(st.par[child] === parent){ st.sel = null; refresh(); say("It is already connected there."); return; }
+  if(child[0] === "n" && isAnc(st, child, parent)){ T("refused", "loop", nd(child), nd(parent)); say(`Can't put <b>${esc(st.nodes[child].l)}</b> under something that is already below it.`, true); return; }
+  if(st.par[child] === parent){ T("refused", "already", nd(child), nd(parent)); st.sel = null; refresh(); say("It is already connected there."); return; }
+  T("attach", nd(child), nd(st.par[child]), nd(parent));
   save(st); st.par[child] = parent; st.sel = null; refresh();
 }
 function newNode(label, x, h){ const st = S[cur], id = "n" + st.nid++; st.nodes[id] = {l:label, x, h}; return id; }
@@ -642,22 +715,22 @@ function addAbove(id, label){
   const st = S[cur]; save(st);
   const p = L.pos[id], n = newNode(label, p.x - G.wx[0], L.hh[id] + 1);
   if(st.par[id]) st.par[n] = st.par[id];
-  st.par[id] = n; refresh();
+  st.par[id] = n; T("add_above", nd(id), `${n}:${label}`, nd(st.par[n])); refresh();
 }
 function addFree(label, x, y){
   const st = S[cur]; save(st);
-  newNode(label, x - G.wx[0], Math.max(0.6, (L.wordY - y)/DY)); refresh();
+  const n = newNode(label, x - G.wx[0], Math.max(0.6, (L.wordY - y)/DY)); T("add_free", `${n}:${label}`, Math.round(x), Math.round(y)); refresh();
 }
-function relabel(id, label){ const st = S[cur]; if(st.nodes[id].l === label) return; save(st); st.nodes[id].l = label; refresh(); }
+function relabel(id, label){ const st = S[cur]; if(st.nodes[id].l === label) return; T("relabel", nd(id), label); save(st); st.nodes[id].l = label; refresh(); }
 function remove(id){
-  const st = S[cur]; save(st);
+  const st = S[cur]; T("delete", nd(id), nd(st.par[id])); save(st);
   if(id[0] === "w"){ delete st.par[id]; refresh(); return; }
   for(const c in st.par) if(st.par[c] === id) delete st.par[c];
   delete st.par[id]; delete st.nodes[id];
   if(st.sel === id) st.sel = null; refresh();
 }
-function cut(child){ const st = S[cur]; save(st); delete st.par[child]; refresh(); }
-function moveFree(id, x, y){ const st = S[cur], n = st.nodes[id]; save(st); n.x = x - G.wx[0]; n.h = Math.max(0.6, (L.wordY - y)/DY); refresh(); }
+function cut(child){ const st = S[cur]; T("cut", nd(child), nd(st.par[child])); save(st); delete st.par[child]; refresh(); }
+function moveFree(id, x, y){ const st = S[cur], n = st.nodes[id]; T("move", nd(id), Math.round(x), Math.round(y)); save(st); n.x = x - G.wx[0]; n.h = Math.max(0.6, (L.wordY - y)/DY); refresh(); }
 
 /* ---------- 畫布 ---------- */
 function drawCanvas(){
@@ -705,6 +778,7 @@ const plus = (id, x, y, hinted) => `<g class="plus ${hinted ? "hinted" : ""}" da
 const scored = () => ITEMS.filter(it => !it.tut).length;
 function render(){
   const it = ITEMS[cur], st = S[cur];
+  if(student && (!tr || tr.k !== cur || tr.attempt !== (st.attempt || 1))){ trEnd("switch"); trStart(); }
   drag = null; document.querySelectorAll(".ghost").forEach(g => g.remove());
   const dots = ITEMS.map((x, k) => `<button class="dot ${S[k].ok===true?"ok":S[k].ok===false?"no":""} ${k===cur?"cur":""}" data-go="${k}" aria-label="${esc(x.ex)}"></button>`).join("");
   const score = S.filter((s, k) => !ITEMS[k].tut && s.ok === true).length;
@@ -712,7 +786,7 @@ function render(){
     <div class="meta"><span>${it.tut ? "Practice sentence · not scored" : `${it.ex} · Sentence ${cur} of ${ITEMS.length-1} · Score ${score}/${scored()}`}</span><div class="dots">${dots}</div></div>
     <p class="q">Draw the tree for <em>${esc(it.say)}.</em>${it.mean ? ` Draw it for the meaning “${esc(it.mean)}”.` : ""}${it.words.includes("$") ? ` There is no modal, so the tense is its own box, <b>${esc(it.t)}</b>; the verb it attaches to is written in its base form.` : ""}</p>
     ${it.tut && !st.done ? `<div class="coach" id="coach" aria-live="polite"></div>` : ""}
-    <details class="glossary"><summary>What do the labels mean?</summary><dl>${LABELS.map(l => `<dt>${esc(l)}</dt><dd>${esc(GLOSS[l])}</dd>`).join("")}</dl></details>
+    <details class="glossary" id="gloss"><summary>What do the labels mean?</summary><dl>${LABELS.map(l => `<dt>${esc(l)}</dt><dd>${esc(GLOSS[l])}</dd>`).join("")}</dl></details>
     <div class="cvwrap" id="cvwrap"><svg class="cv" id="cv" tabindex="0" role="application" aria-label="Tree canvas. With a label chosen, press Enter here to place it on an empty spot."></svg></div>
     ${st.done ? "" : `<div class="palette" id="pal">${GROUPS.map(([nm, arr], gi) => `<div class="pgrp"><span class="pname">${nm}</span>${arr.map(l => `<button class="chip" data-l="${esc(l)}" title="${esc(GLOSS[l])}">${esc(l)}</button>`).join("")}${gi === GROUPS.length-1 ? `<span class="trash" id="trash">Delete</span>` : ""}</div>`).join("")}<p class="hint" id="msg" aria-live="polite"></p></div>`}
     <div class="readout"><span class="hint">Labeled bracketing</span><code id="ro"></code></div>
@@ -730,9 +804,10 @@ function render(){
   if(!st.done) wire();
   stage.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { cur = +b.dataset.go; go(); });
   const why = $("#why");
-  if(why){ why.value = st.why || ""; why.oninput = () => { st.why = why.value; saveProg(); status(); }; }
-  if($("#undo")) $("#undo").onclick = () => { if(st.hist.length){ Object.assign(st, st.hist.pop()); st.sel = null; refresh(); } };
-  if($("#clear")) $("#clear").onclick = () => { if(!Object.keys(st.nodes).length) return; save(st); st.nodes = {}; st.par = {}; st.sel = null; refresh(); };
+  if(why){ why.value = st.why || ""; why.oninput = () => { st.why = why.value; saveProg(); status(); }; why.onchange = () => T("why", why.value.length); }
+  $("#gloss").ontoggle = e => T("glossary", e.target.open ? 1 : 0);
+  if($("#undo")) $("#undo").onclick = () => { if(st.hist.length){ T("undo"); Object.assign(st, st.hist.pop()); st.sel = null; refresh(); } };
+  if($("#clear")) $("#clear").onclick = () => { if(!Object.keys(st.nodes).length) return; T("clear", Object.keys(st.nodes).length); save(st); st.nodes = {}; st.par = {}; st.sel = null; refresh(); };
   if($("#submit")) $("#submit").onclick = () => {
     if(!A.t || !whyOk()) return;
     const mine = sigs(A.t), c = canon(A.t, it);
@@ -742,10 +817,11 @@ function render(){
     st.missing = [...best.sigs].filter(x => !mine.has(x));
     st.extra = [...mine].filter(x => !best.sigs.has(x));
     st.ok = best.canon === c; st.best = it.keys.indexOf(best); st.done = true; st.sel = null; armed = null;
+    T("submit", st.ok ? 1 : 0, bracketOf(A.t, it), (st.why || "").trim().length); trEnd("submit");
     if(!it.tut){ st.why = st.why.trim(); record(1, `S1-${pad2(cur)}`, it.mean ? `${it.say} (${it.mean})` : it.say, bracketOf(A.t, it), st.ok, st.attempt, st.why); }
     saveProg(); render();
   };
-  if($("#again")) $("#again").onclick = () => { st.done = false; st.ok = null; st.extra = null; st.why = ""; st.attempt = (st.attempt || 1) + 1; saveProg(); render(); };
+  if($("#again")) $("#again").onclick = () => { T("again"); trEnd("again"); st.done = false; st.ok = null; st.extra = null; st.why = ""; st.attempt = (st.attempt || 1) + 1; saveProg(); render(); };
   $("#prev").onclick = () => { cur--; go(); };
   $("#next").onclick = () => { cur++; go(); };
   if(st.done){
@@ -753,8 +829,9 @@ function render(){
     const ext = st.extra.length ? `<span>Not in the standard tree (red above): ${st.extra.map(m => describe(m, it)).join("; ")}.</span>` : "";
     const order = !st.ok && !miss && !ext ? "<span>You have the right nodes, but some are stacked in the wrong order.</span>" : "";
     $("#result").innerHTML = `<div class="expl ${st.ok?"":"bad"}"><span class="verdict">${st.ok?"Correct":"Not quite"}</span>${miss}${ext}${order}<span>${it.e}</span></div>
-      <details ${st.ok?"":"open"}><summary>Standard tree</summary><div class="treewrap">${draw(clone(it.keys[st.best].tree), it)}</div>
+      <details id="stdtree" ${st.ok?"":"open"}><summary>Standard tree</summary><div class="treewrap">${draw(clone(it.keys[st.best].tree), it)}</div>
       <code class="std">${esc(bracketOf(it.keys[st.best].tree, it))}</code></details>`;
+    $("#stdtree").ontoggle = e => T("std_tree", e.target.open ? 1 : 0);
   }
   refresh();
   if(!st.done) requestAnimationFrame(() => reveal(true));   // 一打開就讓詞那一排（和發亮的 +）露在標籤盤上面
@@ -829,7 +906,7 @@ function wire(){
     e.preventDefault(); c.setPointerCapture(e.pointerId);
     drag = {src:"pal", l:c.dataset.l, x:e.clientX, y:e.clientY, moved:false, pid:e.pointerId}; reveal(); };
   pal.onclick = e => { const c = e.target.closest(".chip");   // 鍵盤（Enter / 空白鍵）按標籤：detail 是 0；滑鼠和觸控已經在 pointerup 處理過
-    if(!c || e.detail !== 0) return; armed = armed === c.dataset.l ? null : c.dataset.l; st.sel = null; refresh(); };
+    if(!c || e.detail !== 0) return; armed = armed === c.dataset.l ? null : c.dataset.l; via = "key"; T("arm", armed || "-"); st.sel = null; refresh(); };
   pal.onpointermove = e => { const d = drag; if(!d || d.src !== "pal" || e.pointerId !== d.pid) return;
     if(!d.moved){ if(Math.hypot(e.clientX-d.x, e.clientY-d.y) < 6) return;
       d.moved = true; d.ghost = ghost(d.l); svg.classList.add("arming"); }
@@ -837,10 +914,10 @@ function wire(){
     const t = targetAt(e.clientX, e.clientY, "[data-plus],[data-n],[data-w]");
     hover(d, t && t.kind !== "bg" && t.kind !== "trash" ? t : null); };
   const palEnd = e => { const d = drag; if(!d || d.src !== "pal" || e.pointerId !== d.pid) return; drag = null;
-    if(!d.moved){ if(e.type === "pointerup"){ armed = armed === d.l ? null : d.l; st.sel = null; refresh(); } return; }
+    if(!d.moved){ if(e.type === "pointerup"){ armed = armed === d.l ? null : d.l; via = "tap"; T("arm", armed || "-"); st.sel = null; refresh(); } return; }
     d.ghost.remove(); d.over?.classList.remove("over");
     if(e.type !== "pointerup"){ refresh(); return; }
-    dropLabel(d.l, targetAt(e.clientX, e.clientY, "[data-plus],[data-n],[data-w]"), e); };
+    via = "drag"; dropLabel(d.l, targetAt(e.clientX, e.clientY, "[data-plus],[data-n],[data-w]"), e); };
   pal.onpointerup = palEnd; pal.onpointercancel = palEnd;
 
   // 畫布：拖節點或詞到另一個節點上＝接到它底下。
@@ -875,7 +952,8 @@ function wire(){
     if(d.pan) return;
     const item = d.t.dataset.n || d.t.dataset.w;
     const t = targetAt(e.clientX, e.clientY, "[data-n]");
-    if(!t){ refresh(); return; }
+    if(!t){ T("drop_nowhere", nd(item)); refresh(); return; }
+    via = "drag";
     if(t.kind === "trash") remove(item);
     else if(t.kind === "node" && t.id !== item) attach(item, t.id);
     else if(t.kind === "bg" && item[0] === "n" && !L.kids[item].length){ const q = svgPt(e); moveFree(item, q.x, q.y); }
@@ -886,18 +964,18 @@ function wire(){
     const t = e.target.closest("[data-n],[data-w],[data-plus],[data-del]");
     if(!t){ if(e.target === svg && armed){ e.preventDefault(); addFree(armed, G.W/2, 30); } return; }   // 鍵盤：選了標籤後在畫布上按 Enter，放在上方空白處
     e.preventDefault();
-    const r = t.getBoundingClientRect(); tap(t, {clientX:r.x + r.width/2, clientY:r.y + r.height/2}); };
+    const r = t.getBoundingClientRect(); via = "key"; tap(t, {clientX:r.x + r.width/2, clientY:r.y + r.height/2}); };
 }
 function dropLabel(l, t, e){
   const st = S[cur];
-  if(!t || t.kind === "trash"){ refresh(); return; }
+  if(!t || t.kind === "trash"){ T("drop_nowhere", l); refresh(); return; }
   if(t.kind === "plus") addAbove(t.id, l);
   else if(t.kind === "node") relabel(t.id, l);
-  else if(t.kind === "word"){ if(st.par[t.id]) { refresh(); say(`<em>${esc(wordText(+t.id.slice(1), ITEMS[cur]))}</em> already has a node above it. Drop the label on that node to change it.`, true); } else addAbove(t.id, l); }
+  else if(t.kind === "word"){ if(st.par[t.id]) { T("refused", "word_has_node", nd(t.id), l); refresh(); say(`<em>${esc(wordText(+t.id.slice(1), ITEMS[cur]))}</em> already has a node above it. Drop the label on that node to change it.`, true); } else addAbove(t.id, l); }
   else { const q = svgPt(e); addFree(l, q.x, q.y); }
 }
 function tap(t, e){
-  const st = S[cur];
+  const st = S[cur]; via = via || "tap";
   const kind = !t ? "bg" : t.dataset.plus ? "plus" : t.dataset.n ? "node" : t.dataset.w ? "word" : t.dataset.e ? "edge" : "del";
   const id = t && (t.dataset.plus || t.dataset.n || t.dataset.w || t.dataset.e || t.dataset.del);
   if(kind === "del"){ remove(id); return; }
@@ -907,10 +985,11 @@ function tap(t, e){
     else if(kind === "bg") dropLabel(armed, {kind:"bg"}, e);
     return;
   }
-  if(kind === "plus"){ say("First pick a label from the tray, then tap the <span class=\"pl\">+</span>.", true); return; }
+  if(kind === "plus"){ T("refused", "no_label", nd(id)); say("First pick a label from the tray, then tap the <span class=\"pl\">+</span>.", true); return; }
   // 點一塊（詞或節點）選起來，再點一個節點＝把選的那塊接到它底下
   if(st.sel && kind === "node" && id !== st.sel){ attach(st.sel, id); return; }
   if(kind === "edge"){ cut(id); return; }
+  if((kind === "node" || kind === "word") && st.sel !== id) T("select", nd(id)); else via = "";
   if(kind === "node" || kind === "word"){ st.sel = st.sel === id ? null : id; refresh(); return; }
   st.sel = null; refresh();
 }
@@ -918,7 +997,7 @@ document.addEventListener("keydown", e => {
   if(document.querySelector(".tut")) return;   // 教學動畫開著時由它自己處理
   const st = S[cur]; if(!student || !stage.querySelector("#cv")) return;
   if(e.key === "Escape"){ armed = null; st.sel = null; refresh(); }
-  if((e.key === "Delete" || e.key === "Backspace") && st.sel && st.sel[0] === "n" && !st.done && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)){ e.preventDefault(); remove(st.sel); }
+  if((e.key === "Delete" || e.key === "Backspace") && st.sel && st.sel[0] === "n" && !st.done && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)){ e.preventDefault(); via = "key"; remove(st.sel); }
 });
 let rw = 0;
 addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(() => {   // 寬度變了，詞的位置要重算
@@ -1004,7 +1083,7 @@ function sceneSubmit(st){
   tHand(st, D, [[0,200,110],[.25,264,207],[.31,264,207,1],[.36,264,207],[.6,264,207],[.88,200,110],[1,200,110]]);
 }
 function openTutorial(start=0){
-  closeTutorial();
+  closeTutorial(); T("tutorial", 1);
   const back = document.activeElement;
   const ov = document.createElement("div"); ov.className = "tut";
   ov.innerHTML = `<div class="tut-card" role="dialog" aria-modal="true" aria-labelledby="tut-t">
@@ -1048,6 +1127,7 @@ function openTutorial(start=0){
 }
 function closeTutorial(){
   const ov = document.querySelector(".tut"); if(!ov) return;
+  T("tutorial", 0);
   tutAnims.forEach(a => a.cancel()); tutAnims = [];
   removeEventListener("resize", ov._fit); document.removeEventListener("keydown", ov._key, true); ov.remove();
 }
@@ -1055,7 +1135,7 @@ document.getElementById("howto").onclick = () => openTutorial(0);
 
 if(student) loadProg();
 renderWho(); route();
-flush(); setInterval(flush, 20000);
+flush(); trFlush(); setInterval(() => { flush(); trFlush(); }, 20000);
 window.addEventListener("online", flush);
 document.fonts?.ready.then(() => { if(!stage.querySelector("#cvwrap")) return; G = geometry(ITEMS[cur], stage.querySelector("#cvwrap").clientWidth - 2); refresh(); });   // 字型載入後重量字寬
 </script>

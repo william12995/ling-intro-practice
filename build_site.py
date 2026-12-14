@@ -71,6 +71,9 @@ def check_backend(key, url):
         raise SystemExit(f"{key} 的後端只收 {qs}。到那份 Sheet 的 Apps Script → 專案設定 → 指令碼屬性，把 QUIZZES 設成 {key}")
     else:
         print(f"{key} 的後端確認收這一章")
+        if key == "ch02_syntax_build" and not info.get("trace"):
+            print("警告：句法那份後端還是舊版 Code.gs，作答過程紀錄（trace 分頁）會先留在學生電腦，"
+                  "跑 python clasp_deploy/deploy_clasp.py ch02_syntax 更新後才會送上來")
 
 
 def main():
