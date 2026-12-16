@@ -194,12 +194,19 @@ th{font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mut
 .opts{display:grid;gap:.35rem}
 .opt{text-align:left;border:1.5px solid var(--line);background:var(--surface-2);border-radius:9px;padding:.45rem .7rem}
 .opt:hover:not(:disabled){border-color:var(--sr)}
+.opt.sel{border-color:var(--sr);box-shadow:inset 0 0 0 1.5px var(--sr)}
 .opt.ok{border-color:var(--ok);background:var(--ok-bg)}
 .opt.no{border-color:var(--bad);background:var(--bad-bg)}
 .opt:disabled{cursor:default}
 .fill{display:flex;gap:.4rem;flex-wrap:wrap}
 .fill input{flex:1;min-width:160px;border:1.5px solid var(--line);background:var(--surface-2);border-radius:8px;padding:.4rem .6rem;font-family:var(--ipa);font-size:1.1rem}
 .qfb{margin-top:.5rem;border-radius:9px;padding:.5rem .7rem;font-size:.93rem}
+.qfb .src{color:var(--muted);font-size:.85rem}
+.why{margin-top:.55rem}.why label{display:block;font-size:.88rem;color:var(--muted);margin-bottom:.2rem}
+.why textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);background:var(--surface-2);border-radius:8px;padding:.4rem .6rem;font:inherit;resize:vertical}
+.qrow{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:.4rem}
+.qd{white-space:pre-wrap;border-left:3px solid var(--line);background:var(--surface-2);border-radius:6px;padding:.45rem .7rem;margin:0 0 .6rem;font-size:.95rem}
+.exnote{font-size:.88rem;color:var(--muted);margin:.2rem 0 .4rem}
 .qfb.ok{background:var(--ok-bg)} .qfb.no{background:var(--bad-bg)} .qfb.hint{background:var(--surface-2)}
 .hintb{border:0;background:none;color:var(--sr);font-size:.88rem;padding:0;margin-top:.35rem;text-decoration:underline}
 
@@ -580,7 +587,8 @@ footer{color:var(--muted);font-size:.85rem;padding-block:2rem;max-width:780px}
 <div class="ex" data-ex="s10"></div>
 </section>
 
-<footer>Written as companion notes to Fromkin, Rodman and Hyams, <i>An Introduction to Language</i>, chapter on phonology. Examples are standard textbook data; check against the edition you teach. Word audio uses your browser's voices; German and Mandarin words need those voices installed. For animated versions of these ideas, open <a href="../ch04-2_phonology_motion/" data-motion>Phonology in Motion</a>.</footer>
+<footer>Written as companion notes to Fromkin, Rodman and Hyams, <i>An Introduction to Language</i>, chapter on phonology. Examples are standard textbook data; check against the edition you teach. Word audio uses your browser's voices; German and Mandarin words need those voices installed. For animated versions of these ideas, open <a href="../ch04-2_phonology_motion/" data-motion>Phonology in Motion</a>.<br>
+Guided exercises adapted from Catherine Anderson, Bronwyn Bjorkman, Derek Denis, Julianne Doner, Margaret Grant, Nathan Sanders, Ai Taniguchi, <a href="https://ecampusontario.pressbooks.pub/essentialsoflinguistics2/" target="_blank" rel="noopener"><i>Essentials of Linguistics</i>, 2nd edition</a>, chapters 3–5 (the section is shown under each explanation), licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. The exercises are released under the same license. Answer keys and explanations are drafts written with AI help and are being checked by the course teacher. Part 8 keeps the teacher’s own items.</footer>
 </main>
 </div>
 
@@ -793,62 +801,72 @@ analyzer($('#anaSpanish'),{title:'Your turn: Spanish [d] and [ð] <span class="z
 (()=>{const G=[['phonology','音韻學'],['phoneme','音位'],['allophone','同位音'],['minimal pair / minimal set','最小對比詞／最小對比組'],['contrastive, distinctive','對比的、區別性的'],['nondistinctive, predictable','非區別性、可預測的'],['complementary distribution','互補分布'],['free variation','自由變異'],['morpheme','詞素'],['allomorph','同位詞素'],['morphophonemic rule','詞素音位規則'],['distinctive feature','區別特徵'],['feature matrix','特徵矩陣'],['natural class','自然類'],['phonological rule','音韻規則'],['environment','環境'],['assimilation','同化'],['dissimilation','異化'],['feature-changing rule','特徵改變規則'],['insertion (epenthesis)','增音'],['deletion','刪音'],['metathesis','換位'],['homorganic','同部位的'],['nasalization','鼻化'],['aspiration','送氣'],['flapping','閃音化'],['rule ordering','規則順序'],['underlying representation','底層表徵'],['surface (phonetic) representation','表層（語音）表徵'],['derivation','推導'],['neutralization','中和'],['final devoicing','詞尾清化'],['sequential constraint','序列限制'],['phonotactics','音位配列'],['accidental gap','偶然空缺'],['systematic gap','系統空缺'],['syllable','音節'],['onset','音節首'],['rhyme','韻'],['nucleus','音節核'],['coda','音節尾'],['stress','重音'],['compound stress','複合詞重音'],['intonation','語調'],['tone language','聲調語言'],['tone sandhi','變調'],['slip of the tongue','口誤'],['spoonerism','首音互換'],['palatalization','顎化']];
  $('#gloss').innerHTML='<tr><th>English</th><th>繁體中文</th></tr>'+G.map(g=>`<tr><td>${g[0]}</td><td>${g[1]}</td></tr>`).join('')})();
 
-/* ---------- exercises ---------- */
-const M=(q,o,a,e,h)=>({t:'mc',q,o,a,e,h}), Fq=(q,a,e,h)=>({t:'fill',q,a,e,h});
+/* ---------- exercises ----------
+   12-16 起題目改自開源課本 Anderson et al., Essentials of Linguistics 2nd ed.（CC BY-NC-SA 4.0）。
+   課本第 4 章沒有章末習題，題目改自內文例子；第 1、7 節用第 5.4、3.10–3.12 節，第 8 節課本沒有，留老師原題。
+   s = 課本出處（顯示在解說後面）；d = 題目附的語料；id = 沿用舊題號（只有原題沒改的第 8 節）。
+   新題題號 E節-題（E04-03），不用舊的 P 開頭，免得新舊作答混在一起。標準答案和解說是 AI 寫的，等老師核對。
+   逐題來源表：_output/音韻學題目來源_2026-12-16.md */
+const M=(q,o,a,e,h,s,d)=>({t:'mc',q,o,a,e,h,s,d}), Fq=(q,a,e,h,s,d)=>({t:'fill',q,a,e,h,s,d});
+const GEO='Georgian (§4.5): [xeli] ‘hand’, [zarali] ‘loss’, [kleba] ‘reduce’, [t͡ʃoli] ‘wife’, [leɫo] ‘goal’, [kaɫa] ‘tin’, [pepeɫa] ‘butterfly’, [xoɫo] ‘however’, [kbiɫs] ‘tooth’, [ɫxena] ‘joy’, [saxɫʃi] ‘at home’, [ɫamazad] ‘prettily’';
+const FRE='French, as some speakers say it (§4.6): [tabl] ‘table’, [film] ‘film’, [ɛl] ‘she’, [mɛʀ] ‘mother’, [kasabl] ‘breakable’, [pœpl̥] ‘people’, [ɔ̃kl̥] ‘uncle’, [tãpl̥] ‘temple’, [ʀitm̥] ‘rhythm’, [ɛtʀ̥] ‘to be’, [mɛtʀ̥] ‘to put’';
 const EX={
- s1:[M('What is the plural ending of “lamps”?',['[s]','[z]','[əz]'],0,'[p] is voiceless and not a sibilant, so the ending is voiceless [s].','Ask the machine’s two questions about the last sound [p].'),
-  Fq('Write the plural ending you hear in “bridges”.',['əz'],'“Bridge” ends in [ʤ], a sibilant, so a schwa is inserted: [brɪʤəz].','Is [ʤ] one of [s z ʃ ʒ ʧ ʤ]?'),
-  M('What is the past tense ending of “jumped”?',['[t]','[d]','[əd]'],0,'[p] is voiceless, so the ending is [t].'),
-  Fq('Write the past tense ending of “planted”.',['əd','ɪd'],'“Plant” ends in [t], an alveolar stop, so [əd] is used.'),
-  M('The forms [z], [s] and [əz] of the plural are called…',['allomorphs','allophones','minimal pairs','phonemes'],0,'They are different pronunciations of one morpheme.','They are variants of a morpheme, not of a phoneme.'),
-  M('A child says “two wugs” for a made-up animal and pronounces [wʌgz]. This shows that…',['the plural pattern is a rule the child knows','the child memorized the word','plural endings are random','[g] is voiceless'],0,'The child has never heard “wugs”, so the [z] comes from a rule.')],
- s2:[M('Which is a minimal pair?',['sip / zip','sip / ships','sip / soup','pat / spat'],0,'Only “sip / zip” differ in exactly one sound in the same position.','Count the sounds that differ.'),
-  M('The [pʰ] of “pin” and the [p] of “spin” are…',['allophones of /p/','separate phonemes','in free variation','allomorphs'],0,'Their distribution is predictable and they never contrast.'),
-  M('Two sounds that never occur in the same environment are in…',['complementary distribution','free variation','a minimal pair','neutralization'],0,'Their environments complement each other.'),
-  M('Why are [p] and [pʰ] separate phonemes in Mandarin?',['a minimal pair such as 包 bāo / 拋 pāo shows they contrast','they are written differently in pinyin','Mandarin has no [s]','they are in complementary distribution'],0,'A minimal pair is the test.'),
-  Fq('Phonemic transcriptions are written between ______.',['slashes','slash','//','/ /'],'Phonemes: /p/. Allophones: [pʰ].'),
-  M('The final [t] of “cat” can be released, unreleased or a glottal stop with no change in meaning. This is…',['free variation','complementary distribution','a minimal pair','dissimilation'],0,'The variants occur in the same position without changing meaning.')],
- s3:[M('Which feature distinguishes [b] from [m]?',['nasal','voiced','labial','continuant'],0,'Both are voiced bilabials; only [m] is [+nasal].'),
-  M('Which description fits [p t k] and no other English consonant?',['[−voiced, −continuant, −sonorant]','[+voiced, −continuant]','[−voiced, +continuant]','[+labial, −voiced]'],0,'Voiceless, non-continuant obstruents: the voiceless stops ([ʧ] is also included in many analyses, which is why some books add [−delayed release]).'),
-  M('Which set is a natural class?',['[f θ s ʃ]','[p z m]','[i t ɑ]','[l k v]'],0,'[f θ s ʃ] are the voiceless fricatives (excluding [h]).','Use the explorer’s Sounds → features mode.'),
-  M('Aspiration is nondistinctive in English but distinctive in…',['Mandarin and Thai','French','Spanish','German'],0,'In Mandarin and Thai it separates phonemes.'),
-  Fq('How many features separate [t] and [d]? Write a number.',['1','one'],'Only [±voiced].'),
-  M('Nasality on vowels is distinctive in…',['French','English','Spanish','Korean'],0,'French beau [bo] vs bon [bɔ̃].')],
- s4:[M('in + possible → impossible is an example of…',['assimilation','dissimilation','metathesis','deletion'],0,'/n/ takes the place of articulation of [p].'),
-  M('[fɪfθs] → [fɪfts] is an example of…',['dissimilation','assimilation','epenthesis','neutralization'],0,'Three fricatives become less alike: θ becomes a stop.'),
-  M('The schwa in “buses” [bʌsəz] comes from…',['insertion (epenthesis)','deletion','metathesis','flapping'],0,'A segment is added between two sibilants.'),
-  M('“sign” [saɪn] vs “signature” [sɪgnəʧər] shows…',['deletion of /g/','insertion of /g/','metathesis','aspiration'],0,'/g/ is deleted before a word-final nasal.'),
-  M('[æsk] → [æks] in some dialects is…',['metathesis','dissimilation','assimilation','neutralization'],0,'Two segments change places.'),
-  M('Why must vowel lengthening apply before flapping?',['otherwise “writer” and “rider” would sound the same','flapping only applies to long vowels','lengthening deletes the flap','the order never matters'],0,'Flapping would turn /t/ into voiced [ɾ] and lengthen the vowel of writer too.','Try the wrong order in the derivation player.'),
-  Fq('In the notation A → B / C __ D, the underline marks the position of which letter?',['a'],'The underline shows where the changing segment A stands.')],
- s5:[M('The form stored in the mental lexicon is the…',['underlying representation','surface representation','allophone','minimal pair'],0,'Rules apply to it to give the surface form.'),
-  M('German Rad and Rat are both pronounced [ʁaːt]. This is…',['neutralization','free variation','metathesis','assimilation'],0,'Final devoicing removes the /d/–/t/ contrast at the end of a word.'),
-  M('Why is “sign” stored as /saɪgn/?',['related words such as signature and signal pronounce the [g]','because of the spelling','English words must end in [g]','to make sign rhyme with line'],0,'One stored form plus g-deletion explains the whole word family.'),
-  M('How do we know “Rad” ends in /d/ underlyingly?',['its plural Räder has [d]','it is spelled with d','Rat has [t]','German has no /t/'],0,'Where the final devoicing rule cannot apply, the /d/ shows up.'),
-  Fq('The phonetic (surface) form is written between square ______.',['brackets','bracket'],'[saɪ̃n] is a surface form.')],
- s6:[M('“blick” is…',['an accidental gap','a systematic gap','an English word','impossible in English'],0,'It obeys every constraint but happens not to exist.'),
-  M('“bnick” is…',['a systematic gap','an accidental gap','a possible word','a minimal pair of “nick”'],0,'[bn] is not a possible English onset.'),
-  M('English words cannot begin with…',['[ŋ]','[ʃ]','[θ]','[j]'],0,'[ŋ] occurs only after vowels: sing, singer.'),
-  M('Why does Mandarin render “McDonald’s” as 麥當勞 màidāngláo?',['Mandarin syllables cannot end in most consonants or begin with clusters','Mandarin has no [m]','to change the meaning','because of tone sandhi'],0,'Loanwords are adjusted to the borrowing language’s phonotactics.')],
- s7:[M('In “spring” [sprɪŋ], the onset is…',['[spr]','[s]','[ɪŋ]','[ŋ]'],0,'All consonants before the nucleus [ɪ].'),
-  Fq('A syllable consists of an onset and a ______.',['rhyme','rime'],'The rhyme = nucleus + coda.'),
-  M('Which is the board in a classroom?',['a BLACKboard (stress on black)','a black BOARD (stress on board)'],0,'Compounds stress their first part.'),
-  M('Which syllable carries the main stress in “photography”?',['the second: -TO-','the first: PHO-','the third: -GRA-','the last: -PHY'],0,'phoTOgraphy: stress shifts when -y is added.'),
-  M('你好 nǐ hǎo is pronounced ní hǎo. This shows…',['a phonological rule that applies to tones (tone sandhi)','free variation','intonation','metathesis'],0,'Third tone becomes second tone before another third tone.'),
-  M('In English, the rise at the end of “You’re coming?” is…',['intonation','lexical tone','stress','aspiration'],0,'Pitch over the whole phrase marks a question.')],
- s8:[M('“a blushing crow” for “a crushing blow” is…',['a spoonerism','metathesis within a word','a lexical gap','assimilation'],0,'Two onsets exchange places across words.'),
-  M('Intending “an eating marathon”, a speaker says “a meating arathon”. The change from an to a shows that…',['phonological rules applied after the slip','articles never change','the slip was planned','English has no [m]'],0,'The article was chosen to fit the new first sound.')],
- s9:[M('The first thing to look for in phonological analysis is…',['minimal pairs','the spelling','the longest word','the stressed syllable'],0,'A minimal pair settles the question at once.'),
-  M('If two sounds are in complementary distribution, the phoneme is usually the one that…',['occurs in the wider, “elsewhere” set of environments','appears first in the data','is voiced','is written with a simpler symbol'],0,'The restricted one is derived by a rule.'),
-  M('In Korean, /s/ → [ʃ] / __ i is a case of…',['assimilation (palatalization)','dissimilation','deletion','metathesis'],0,'The consonant becomes more like the following high front vowel.')],
- s10:[M('Which statement is true?',['Allophones are predictable; phonemes are not','Phonemes are written in square brackets','Minimal pairs prove sounds are allophones','Every language has the same phonemes'],0,'Predictability defines allophones.'),
-  M('Vowel nasalization in English is…',['an assimilation rule that is nondistinctive','a distinctive contrast as in French','dissimilation','deletion'],0,'It is automatic before nasals.'),
-  M('Which pair is a natural class plus its English rule?',['[p t k]: aspiration','[p z m]: aspiration','[s l ŋ]: flapping','[t d]: final devoicing'],0,'Aspiration targets the voiceless stops.'),
-  Fq('What is the plural ending in “churches”? Write the IPA.',['əz'],'[ʧ] is a sibilant.'),
-  M('“flarp” is not an English word but could be. It is…',['an accidental gap','a systematic gap','a spoonerism','a tone'],0,'It obeys English phonotactics.'),
-  M('/ɪn+kəmplit/ → [ɪŋkəmplit] shows…',['nasal place assimilation','dissimilation','g-deletion','tone sandhi'],0,'/n/ becomes velar before [k].'),
-  M('In “writer”, which rule does NOT apply?',['vowel lengthening','flapping'],0,'[t] is voiceless, so the vowel does not lengthen.'),
-  M('In an English syllable, which part is obligatory?',['nucleus','onset','coda','all three'],0,'Eye [aɪ] is just a nucleus.')]};
+ s1:[M('What is the plural ending of “books”?',['[s]','[z]','[əz]'],0,'“Book” ends in [k], which is voiceless and not a sibilant, so the plural is [s]: [bʊks]. The book lists book, cat and nap in this group.','Is the last sound of “book” voiced? Is it one of [s z ʃ ʒ ʧ ʤ]?','§5.4'),
+  Fq('Write the plural ending you hear in “dogs” (IPA).',['z'],'“Dog” ends in voiced [g], so the plural is voiced [z]. The book lists paper, dog and meal in this group.','Is [g] voiced?','§5.4'),
+  Fq('Write the plural ending you hear in “horses” (IPA).',['əz','ɪz'],'“Horse” ends in the sibilant [s], so a vowel comes before the ending: [əz] (or [ɪz]). The book also lists eyelash here.','Is [s] one of [s z ʃ ʒ ʧ ʤ]?','§5.4'),
+  M('Books, papers and horses take three different plural endings. What decides which ending a noun takes?',['the last sound of the noun','the first sound of the noun','the spelling of the noun','the meaning of the noun'],0,'The choice is predictable from the last sound of the root, so the three endings are phonologically conditioned allomorphs of one plural morpheme.','','§5.4'),
+  M('Which plural has to be memorized, because its form cannot be predicted from the sounds of the noun?',['oxen','cats','dogs','horses'],0,'The book calls this lexically conditioned allomorphy: children, oxen, mice, geese and sheep belong to particular roots. Cats, dogs and horses follow the sound pattern.','','§5.4'),
+  M('We say “a book” but “an apple”. The choice between a and an is…',['allomorphy conditioned by the next sound','allomorphy conditioned by the word itself','a minimal pair','free variation'],0,'A comes before a consonant and an before a vowel. The sound environment decides, so it is phonologically conditioned.','','§5.4')],
+ s2:[M('Which pair shows that [p] and [k] contrast at the end of a word?',['lip / lick','pill / kill','spill / skill','pleasure / pressure'],0,'[lɪp] and [lɪk] differ only in their last sound. Pill / kill shows the same contrast at the start of a word, and spill / skill after [s].','Look for the pair whose difference is in the last sound.','§4.3'),
+  M('Pleasure [plɛʒr̩] and pressure [prɛʃr̩] differ in [ʒ]/[ʃ] and also in [l]/[r]. Such a pair is…',['a near-minimal pair','a minimal pair','complementary distribution','free variation'],0,'A near-minimal pair differs in more than one place. One alone does not prove a contrast; a true minimal pair such as measure [mɛʒr̩] / mesher [mɛʃr̩] does.','Count the places where the two words differ.','§4.3'),
+  Fq('For many speakers, beet, bit, bait, bet, bat, but, bot, bought, boat and boot differ only in the vowel. How many vowels does this set show to contrast? Write a number.',['10','ten'],'This is a minimal set of ten words (the book calls it a minimal 10-tuplet), so ten vowels contrast in one position.','','§4.3'),
+  M('For many English speakers, /t/ is a flap [ɾ] in metal [ˈmɛɾl̩] but aspirated [tʰ] in metallic [məˈtʰælək]. What decides which one appears?',['whether the next vowel is stressed','the spelling of the word','how fast the speaker talks','the first sound of the word'],0,'[ɾ] appears before an unstressed vowel or syllabic consonant (metal, data, writer); [tʰ] before a stressed vowel (metallic, attack, return). They are allophones of /t/.','Compare where the stress mark ˈ is in the two words.','§4.1'),
+  M('Bead [biːd], fleas [fliːz] / beat [bit], fleece [flis]. Long [iː] occurs…',['before a voiced consonant in the coda','before a voiceless consonant in the coda','only at the end of a word','only after [b]'],0,'[iː] comes before voiced codas and [i] before voiceless ones. Their environments never overlap, so they are in complementary distribution.','Is [d] voiced? Is [t]?','§4.4'),
+  M('English [h] (harass, childhood) and [ŋ] (long, singer) never occur in the same environment, yet they are treated as two phonemes, /h/ and /ŋ/. Why?',['they are very different sounds: phonation, place and manner all differ','they form a minimal pair','they are in free variation','[ŋ] occurs only in loanwords'],0,'Complementary distribution is not enough. Allophones of one phoneme should also be phonetically similar. [iː] and [i] differ only in length, so they are allophones of /i/; [h] and [ŋ] differ in almost everything.','Compare this pair with [iː] and [i].','§4.4')],
+ s3:[M('In an English onset of three consonants (spring, split, squeak), the third consonant is always one of [r l j w]. What natural class is that?',['approximants','voiceless plosives','nasals','fricatives'],0,'[r l j w] are the approximants. The restriction refers to the whole class, which is what makes it a natural class.','','§4.2'),
+  M('Which set is a natural class?',['[p t k]','[f n k]','[r t h m]','[l k v]'],0,'[p t k] are the English voiceless plosives. The book uses [f n k] and [r t h m] as sets that have nothing in common.','Find the set whose members share voicing and manner.','§4.2'),
+  M('Kalaallisut (Greenlandic) has the plosive [q], as in [iseʀaq] ‘goose’. Its natural class of voiceless plosives is…',['[p t k q]','[p t k]','[q] alone','[t q]'],0,'A natural class contains every sound with the shared properties, and classes are language-specific. Kalaallisut has four voiceless plosives.','','§4.2'),
+  Fq('[t] and [d] form a natural class: both are alveolar ______. Write the manner of articulation in one word.',['plosives','plosive','stops','stop'],'[t] and [d] share place (alveolar) and manner (plosive) and differ only in voicing.','','§4.2'),
+  M('[iː] in bead and [i] in beat have the same height, backness, rounding and tenseness. Which property separates them?',['length','voicing','place of articulation','nasality'],0,'Only length differs: [iː] is about 1.2 to 1.5 times as long as [i].','','§4.4')],
+ s4:[M('Polish /rɪbka/ is pronounced [rɪpka] ‘little fish’. Why did /b/ become [p]?',['it comes before the voiceless obstruent [k]','it is at the end of the word','it comes after a vowel','Polish has no [b]'],0,'This is phonation assimilation. The rule is obstruent → voiceless / ▁ voiceless obstruent: /b/ takes on the voicelessness of [k].','Look at the sound right after /b/.','§4.9'),
+  Fq('Polish rule: obstruent → voiceless / ▁ voiceless obstruent. Apply it to /vçi/ ‘of village’ and write the surface form (IPA).',['fçi'],'/v/ stands before voiceless [ç], so it becomes voiceless [f]: [fçi].','What is the voiceless counterpart of [v]?','§4.9'),
+  M('Wemba Wemba /jantaŋ/ is pronounced [jandaŋ] ‘I’, and /panpar/ is [panbar] ‘shovel’. Which rule describes this?',['plosive → voiced / nasal stop ▁','plosive → voiceless / ▁ #','nasal → oral / ▁ plosive','V → nasal / nasal stop ▁'],0,'After a nasal stop, which is voiced, a plosive becomes voiced: [nt] → [nd], [np] → [nb]. This is phonation assimilation.','Which sounds changed, and what comes right before them?','§4.9'),
+  M('Persian /ʔenʃɒ/ is pronounced [ʔeṉʃɒ] ‘essay’: the alveolar [n] becomes postalveolar before [ʃ]. What kind of rule is this?',['place assimilation','phonation assimilation','nasality assimilation','deletion'],0,'The consonant takes on the place of articulation of the next sound, like in- before p in impossible.','Did voicing, place or nasality change?','§4.9'),
+  M('Ka’apor: V → nasal / nasal stop ▁. What is the surface form of /ne/ ‘you (sing.)’?',['[nẽ]','[ne]','[n]','[nə]'],0,'The vowel follows the nasal stop [n], so it is nasalized: [nẽ]. The book’s other examples include /mɨra/ → [mɨ̃ra] ‘wood’.','','§4.9'),
+  M('In A → B / C ▁ D, which part is the environment?',['C ▁ D','A','B','A → B'],0,'A is the target, B is the change, and C ▁ D is the environment. ▁ marks where the target stands.','','§4.7'),
+  M('In the French rule sonorant → voiceless / voiceless obstruent ▁ #, what does “▁ #” mean?',['right before a word boundary, at the end of the word','at the start of the word','between two vowels','before any consonant'],0,'# is a word boundary, so ▁ # is word-final position.','','§4.7')],
+ s5:[M('In the derivation /ʀitm/ → [ʀitm̥] (French ‘rhythm’), which form is the one stored in the mind?',['/ʀitm/, the underlying representation','[ʀitm̥], the surface representation','both are stored','neither is stored'],0,'Slashes mark the underlying representation, made of phonemes. Rules apply to it to give the surface form in square brackets.','','§4.7'),
+  M('French ‘uncle’ is /ɔ̃kl/ underlyingly. With the rule sonorant → voiceless / voiceless obstruent ▁ #, what is the surface form?',['[ɔ̃kl̥]','[ɔ̃kl]','[ɔ̃gl]','[ɔ̃k]'],0,'/l/ is word-final after voiceless [k], so it is devoiced: [ɔ̃kl̥].','','§4.8'),
+  M('French ‘table’ is /tabl/. Does the same devoicing rule apply?',['no, [b] is voiced, so the surface form is [tabl]','yes, the surface form is [tabl̥]','yes, the surface form is [tapl]','no, because [l] is not a sonorant'],0,'The rule needs a voiceless obstruent before the sonorant. [b] is voiced, so nothing changes.','','§4.8'),
+  M('French ‘limited’ /limite/ ends in [e] right after voiceless [t], but the rule does not change it. Why?',['the rule applies to sonorant consonants, not vowels','[t] is voiced','the word is too long','[e] is not at the end of the word'],0,'The target of the rule is a sonorant consonant. Vowels are not targets, so /limite/ surfaces unchanged as [limite].','','§4.8'),
+  M('Georgian [xeli] ‘hand’ is written /xeɫi/ as its underlying form, even though it is pronounced with clear [l]. Why?',['/ɫ/ is the phoneme; a rule gives clear [l] before front vowels','Georgian spelling uses ɫ','Georgian has no [l]','underlying forms never match surface forms'],0,'Every clear [l] in the data comes from the phoneme /ɫ/, so /ɫ/ goes in the underlying form and the rule produces [l] before [e] and [i].','','§4.7')],
+ s6:[M('The phones of meek [mik] can be put in other orders. Which order could become a new English word?',['[kim]','[mki]','[imk]','[kmi]'],0,'[kim] follows English phonotactics. The other orders contain sequences English does not allow, so speakers find them unpronounceable.','','§4.1'),
+  M('Hebrew [dli] ‘bucket’ and Ngizim [tlà] ‘cow’ begin with [dl] and [tl], which English does not allow in an onset. This shows that…',['phonotactic restrictions differ from language to language','[d] and [l] cannot be said one after the other','Hebrew and Ngizim have no vowels','English has no [l]'],0,'Phonotactics are language-specific: English bans [tl] and [dl] onsets, while Hebrew and Ngizim allow them.','','§4.2'),
+  M('In an English onset of three consonants, the first consonant must be…',['[s]','one of [p t k]','an approximant','a nasal'],0,'The pattern is [s] + one of [p t k] + one of [r l j w], as in spring, street, squeak.','','§4.2'),
+  M('Which of these is NOT a possible English onset?',['[spm]','[spr]','[str]','[skw]'],0,'The third consonant must be an approximant [r l j w]. [m] is a nasal, so [spm] is not possible.','Check the third consonant.','§4.2'),
+  M('In ASL, two-handed signs in which both hands move must usually have the same handshape and movement (the Symmetry Condition). This is a restriction on…',['which units can combine: phonotactics','word meaning','intonation','tone'],0,'Signed languages have phonotactics too: the Symmetry Condition limits how handshapes and movements combine.','','§4.2')],
+ s7:[M('In approach [ə.prot͡ʃ], what is the onset of the second syllable?',['[pr]','[p]','[t͡ʃ]','it has no onset'],0,'The onset is everything before the nucleus [o]: a complex onset [pr]. The coda is [t͡ʃ].','','§3.10'),
+  Fq('Write approach [ə.prot͡ʃ] in C and V letters, with a dot between the syllables.',['V.CCVC'],'[ə] is a syllable with no onset or coda; [prot͡ʃ] is CCVC. The affricate [t͡ʃ] counts as one consonant.','How many consonants is [t͡ʃ]?','§3.10'),
+  M('Which word has a consonant as the nucleus of its second syllable?',['bottle [bɒ.tl̩]','bat [bæt]','Canada [kæ.nə.də]','owe [o]'],0,'In [bɒ.tl̩] the second syllable has the syllabic consonant [l̩] as its nucleus (the mark under it shows this).','Look for the small vertical mark under a consonant.','§3.10'),
+  M('Which word begins with a syllable that has no onset?',['eat [it]','see [si]','hat [hæt]','plant [plænt]'],0,'[it] starts with the nucleus [i]. The book’s examples of onsetless syllables are owe and eat.','','§3.10'),
+  M('Khowar [ˈtɑɾu] means ‘fast runner’ and [tɑˈɾu] means ‘batter’. This shows that in Khowar…',['the position of stress can distinguish words','tone distinguishes words','stress is always on the first syllable','[ɾ] is an allophone of /t/'],0,'The two words differ only in which syllable is stressed, so Khowar has lexical stress.','','§3.11'),
+  M('Bemba [lúk] means ‘vomit’ and [lùk] means ‘weave’: high pitch versus low pitch on the vowel. Bemba is…',['a tone language','a language with intonation only','a language without stress','a language without vowels'],0,'Pitch on the syllable changes the word’s meaning, which is what tone does.','','§3.12'),
+  M('“This is vegetarian chili.” versus “This is vegetarian chili?” The pitch change over the whole sentence is…',['intonation','lexical tone','lexical stress','aspiration'],0,'Pitch across a phrase or sentence shows its function, such as statement or question. That is intonation.','','§3.12')],
+ s8:[Object.assign(M('“a blushing crow” for “a crushing blow” is…',['a spoonerism','metathesis within a word','a lexical gap','assimilation'],0,'Two onsets exchange places across words.'),{id:'P08-01',kept:1}),
+  Object.assign(M('Intending “an eating marathon”, a speaker says “a meating arathon”. The change from an to a shows that…',['phonological rules applied after the slip','articles never change','the slip was planned','English has no [m]'],0,'The article was chosen to fit the new first sound.'),{id:'P08-02',kept:1})],   // 課本沒有口誤的內容，沿用老師原題，題號不變
+ s9:[M('Do [l] and [ɫ] ever occur in the same environment in these data?',['no, they are in complementary distribution','yes, they contrast','only at the start of a word','only in [leɫo]'],0,'List what follows each one. Clear [l] is always followed by [e] or [i]; [ɫ] is followed by [o], [a], a consonant or the end of the word. The lists never overlap.','Write down the sound right after each [l] and each [ɫ].','§4.5',GEO),
+  M('In the Georgian data above, clear [l] occurs only…',['before front vowels [e i]','before back vowels','at the end of a word','after [x]'],0,'[xeli], [zarali], [kleba], [t͡ʃoli], [leɫo]: every [l] comes right before [e] or [i].','','§4.5'),
+  M('Which allophone is the default one, the one that occurs “elsewhere”, so it names the phoneme?',['[ɫ]','[l]'],0,'[ɫ] occurs before [o] and [a], before consonants and at the end of a word, a wider range than [l]. So the phoneme is /ɫ/, and [l] appears before front vowels.','Which one has the longer list of environments?','§4.5'),
+  M('Using your rule, which form should be impossible in Georgian?',['[alq’a]','[aɫq’a]','[xeli]','[ɫamazad]'],0,'Clear [l] needs a front vowel after it, so before [q’] only [ɫ] is possible. The real word is [aɫq’a] ‘siege’.','','§4.5'),
+  M('Where does voiceless [l̥] occur in these French data?',['at the end of a word, after a voiceless obstruent','at the end of a word, after any consonant','at the start of a word','between two vowels'],0,'[pœpl̥], [ɔ̃kl̥], [tãpl̥] have [l̥] after [p] or [k] at the end. [tabl] and [kasabl] keep voiced [l] after voiced [b].','Compare [tabl] with [tãpl̥].','§4.6',FRE),
+  M('[m]–[m̥], [l]–[l̥] and [ʀ]–[ʀ̥] all behave the same way. What is the best way to state the pattern?',['sonorant → voiceless / voiceless obstruent ▁ #','three rules: m → m̥, l → l̥, ʀ → ʀ̥','voiceless obstruent → voiced / ▁ #','vowel → voiceless / ▁ #'],0,'One rule over the natural class of sonorants captures all three pairs at once.','','§4.7'),
+  M('Predict: French ‘rheumatism’ is /ʀymatism/. What is its surface form?',['[ʀymatism̥]','[ʀymatism]','[ʀ̥ymatism]','[ʀymatizm]'],0,'/m/ is word-final after voiceless [s], so it is devoiced. The book’s data have [ʀymatism̥].','','§4.6')],
+ s10:[M('Two phones are in contrastive distribution when…',['they occur in at least one same environment','they never occur in the same environment','they are always allophones','they occur only in loanwords'],0,'Overlapping distributions mean the sounds can keep words apart, so they belong to different phonemes.','','§4.3'),
+  M('Measure [mɛʒr̩] and mesher [mɛʃr̩] show that [ʒ] and [ʃ] in English are…',['separate phonemes','allophones of one phoneme','in complementary distribution','in free variation'],0,'A minimal pair proves a contrast.','','§4.3'),
+  M('Which two phones are allophones of one English phoneme?',['[tʰ] in attack and [ɾ] in data','[h] in harass and [ŋ] in singer','[p] in pill and [k] in kill','[ʒ] in measure and [ʃ] in mesher'],0,'[tʰ] and [ɾ] are both /t/: the stress of the next vowel predicts which one appears.','','§4.1'),
+  M('Ka’apor /mɨra/ is pronounced [mɨ̃ra] ‘wood’. The vowel is nasal because…',['it comes after a nasal stop','it comes before [r]','it is at the end of a word','it is stressed'],0,'V → nasal / nasal stop ▁ is nasality assimilation.','','§4.9'),
+  M('Nap takes plural [s] but meal takes [z]. What explains the difference?',['whether the last sound of the noun is voiced','the vowel of the noun','the spelling of the noun','the number of syllables'],0,'[p] is voiceless and [l] is voiced. The plural matches the voicing of the last sound.','','§5.4'),
+  M('Polish /vɪkaz pism/ is pronounced [vɪkas pism] ‘list of journals’. Which rule applied?',['obstruent → voiceless / ▁ voiceless obstruent','obstruent → voiced / nasal stop ▁','V → nasal / nasal stop ▁','sonorant → voiceless / voiceless obstruent ▁ #'],0,'/z/ comes before voiceless [p] (across the word boundary) and becomes [s].','','§4.9')]};
 const norm=s=>s.normalize('NFC').toLowerCase().replace(/[\[\]\/\s.]/g,'').replace(/tʃ/g,'ʧ').replace(/dʒ/g,'ʤ').replace(/ɡ/g,'g');
 /* ===================== users, exercises and learning log ===================== */
 const EXKEYS=['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10'];
@@ -869,25 +887,29 @@ const plain=s=>String(s).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 
 /* ===================== GRADE SHEET: 作答記錄、回報、My answers ===================== */
 /* 一份 Sheet 收這一章的兩頁（Phonology Lab 和 Phonology in Motion，quiz id 都是 ch04_phonology）。
-   answers 分頁：只有隨堂練習（每節 Guided exercises）。每題答完送一筆，qid = P節-題號（P04-06），part S，level = 節號 1–10，
+   answers 分頁：只有隨堂練習（每節 Guided exercises）。每題答完送一筆，part S，level = 節號 1–10，
    attempt = 這一節第幾次做（Try again 之後 +1，總表只看第一次的對錯），按「Show answer」記成答錯。
-   reasoning 欄放「完整題目 --- 標準答案」，My answers 從這裡拿題目。
+   題號：12-16 起題目改自開源課本，新題 qid = E節-題號（E04-06）；第 8 節沿用老師原題，保留舊題號 P08-01、P08-02。
+   12-14～12-16 的舊題是 P節-題號，reasoning 欄放「完整題目 --- 標準答案」；新題的 reasoning 欄放學生寫的理由（跟構詞那頁一樣），
+   My answers 依 qid 從頁面上的 EX 拿題目和答案，找不到的（舊題）才用 reasoning 欄裡的題目。
    其他頁共用的回報／上傳佇列邏輯，改的時候各頁一起改。 */
 const ENDPOINT = "__ENDPOINT__";
 const QUIZ_ID = "ch04_phonology";
 const ONLINE = /^https:\/\//.test(ENDPOINT);
 const QKEY = `ling_queue_${QUIZ_ID}`, DLKEY = `ling_deadletter_${QUIZ_ID}`;
 const pad2 = n => String(n).padStart(2,'0');
-const qidOf = (key,i) => `P${pad2(secNum(key))}-${pad2(i+1)}`;
+const qidOf = (key,i) => { const it=(EX[key]||[])[i]; return (it&&it.id) || `E${pad2(secNum(key))}-${pad2(i+1)}`; };
+const WHY_MIN = 20, WHY_MAX = 600;   // 每題要寫的理由長度（同構詞那頁）
 let seq = 0, flushing = false, misconfig = false;
 const urlLen = p => ENDPOINT.length + 80 + encodeURIComponent(JSON.stringify(p)).length;
 const URL_MAX = 7000;
-function record(key,i,it,resp,ok,attempt){
+function record(key,i,it,resp,ok,attempt,why){
   if(!ONLINE||!U) return;
   const t0=Date.now(), qid=qidOf(key,i);
   const p={event_id:`${U.id}|${QUIZ_ID}|${qid}|${attempt}|${t0}-${seq++}`, client_time:new Date(t0).toISOString(), quiz:QUIZ_ID,
     student_id:U.id, name:U.name||'', part:'S', level:secNum(key), qid, prompt:plain(it.q).slice(0,120),
-    response:String(resp).slice(0,300), correct:ok?1:0, attempt, reasoning:plain(it.q).slice(0,400)+'\n---\nKey: '+String(keyText(it)).slice(0,200)};
+    response:String(resp).slice(0,300), correct:ok?1:0, attempt, reasoning:String(why||'').slice(0,WHY_MAX)};
+  while(urlLen(p)>URL_MAX && p.reasoning.length>0){ p.reasoning=p.reasoning.slice(0,Math.floor(p.reasoning.length*0.8)); p.truncated=1; }
   const q=LS.get(QKEY,[]); q.push(p); LS.set(QKEY,q); flush();
 }
 // 每人代碼（12-14）：後端設了密鑰之後，每次送出都要附上這個學號的代碼。目前沒設，後端不看這個欄位。
@@ -970,7 +992,7 @@ function mountReport(root,info){   // info: {qid, prompt, response, attempt}
    這頁每段 = 學生停在某一節的一段時間：qid = P00…P10（節號），attempt = 這一節的隨堂練習第幾次做，
    item_ver = 這一節題目內容的雜湊。事件 [距離這段開始的毫秒, 動作, 操作方式 tap/key, ...細節]，動作見 DEPLOY.md 第 11 節。
    後端是舊版（config 沒回 trace:true）時先留在這台電腦，後端更新後再補送。 */
-const PAGE_VER = "2026-12-14";
+const PAGE_VER = "2026-12-16";   // 12-16 題目換成開源課本版
 const TQKEY = `ling_trace_queue_${QUIZ_ID}`, TR_CHUNK = 80;
 const MOTION_KEY = "ling_phonology_motion";   // Phonology in Motion 那頁記的：每站看了幾秒、做完沒
 let tr = null, via = "", traceOk = null, trSending = false;
@@ -1050,34 +1072,45 @@ const seeIO = 'IntersectionObserver' in window ? new IntersectionObserver(es=>es
 /* ---------- exercises ---------- */
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const keyText=it=>it.t==='mc'?it.o[it.a]:it.a[0];
-function buildEx(el){const key=el.dataset.ex,items=EX[key];if(!items||!U)return;const st={},resp={},t0=Date.now();
+const srcText=it=>it.kept?'Teacher’s original item (the textbook has no section on speech errors).':it.s?`Source: <i>Essentials of Linguistics</i> 2e, ${esc(it.s)}.`:'';
+function buildEx(el){const key=el.dataset.ex,items=EX[key];if(!items||!U)return;const st={},resp={},why={},t0=Date.now();
  const best=U.best[key],tries=U.tries[key]||0,attempt=tries+1;
- el.innerHTML=`<header><h4>Guided exercises <span class="zh">隨堂練習</span></h4><span class="sc" id="sc-${key}">0 / ${items.length} answered${best!=null?` · best ${best}% (${tries} ${tries===1?'try':'tries'})`:''}</span></header>`+items.map((it,i)=>{const order=it.t==='mc'?shuffle(it.o.map((_,j)=>j)):[];
-  return `<div class="q" data-i="${i}" data-qid="${qidOf(key,i)}" data-order="${order.join('')}"><p class="qt"><span class="qn">${i+1}.</span>${ipa(esc(it.q))}</p>${it.t==='mc'?`<div class="opts">${order.map(j=>`<button class="opt" data-j="${j}">${ipa(esc(it.o[j]))}</button>`).join('')}</div>`:`<div class="fill"><input id="in-${key}-${i}" autocomplete="off" spellcheck="false" aria-label="Your answer"><button class="btn pri" data-chk>Check</button></div>`}<div>${it.h?`<button class="hintb" data-h>Show a hint</button>`:''}<button class="ansb" data-show>Show answer and explanation</button></div><div class="qfb" hidden></div>${ONLINE?'<div class="report" data-report></div>':''}</div>`}).join('')+`<div class="exfoot" hidden></div>`;
+ el.innerHTML=`<header><h4>Guided exercises <span class="zh">隨堂練習</span></h4><span class="sc" id="sc-${key}">0 / ${items.length} answered${best!=null?` · best ${best}% (${tries} ${tries===1?'try':'tries'})`:''}</span></header>
+ <p class="exnote">Adapted from <i>Essentials of Linguistics</i>, 2nd edition (CC BY-NC-SA 4.0). For each item, choose or type your answer, write a short reason (at least ${WHY_MIN} characters, English or 中文), then press Check. 每題選答後寫一句理由再按 Check。</p>`+items.map((it,i)=>{const order=it.t==='mc'?shuffle(it.o.map((_,j)=>j)):[];
+  return `<div class="q" data-i="${i}" data-qid="${qidOf(key,i)}" data-order="${order.join('')}">${it.d?`<div class="qd">${ipa(esc(it.d))}</div>`:''}<p class="qt"><span class="qn">${i+1}.</span>${ipa(esc(it.q))}</p>${it.t==='mc'?`<div class="opts">${order.map(j=>`<button class="opt" data-j="${j}" aria-pressed="false">${ipa(esc(it.o[j]))}</button>`).join('')}</div>`:`<div class="fill"><input id="in-${key}-${i}" autocomplete="off" spellcheck="false" aria-label="Your answer"></div>`}
+   <div class="why"><label for="why-${key}-${i}">Your reasoning: why this answer? <span class="zh">你的理由</span></label><textarea id="why-${key}-${i}" rows="2" maxlength="${WHY_MAX}"></textarea></div>
+   <div class="qrow"><button class="btn pri" data-chk disabled>Check</button><span class="need ruleflag"></span></div>
+   <div>${it.h?`<button class="hintb" data-h>Show a hint</button>`:''}<button class="ansb" data-show>Show answer and explanation</button></div><div class="qfb" hidden></div>${ONLINE?'<div class="report" data-report></div>':''}</div>`}).join('')+`<div class="exfoot" hidden></div>`;
  const finish=()=>{const n=items.length,pts=Object.values(st).filter(x=>x).length,pct=Math.round(pts/n*100);
   U.tries[key]=(U.tries[key]||0)+1;U.best[key]=Math.max(U.best[key]??-1,pct);
-  U.attempts.push({t:new Date().toISOString(),key,try:U.tries[key],pts,max:n,pct,sec:Math.round((Date.now()-t0)/1000),items:items.map((it,i)=>({n:i+1,q:plain(it.q),resp:resp[i],key:keyText(it),ok:!!st[i]}))});
+  U.attempts.push({t:new Date().toISOString(),v:PAGE_VER,key,try:U.tries[key],pts,max:n,pct,sec:Math.round((Date.now()-t0)/1000),items:items.map((it,i)=>({n:i+1,q:plain(it.q),resp:resp[i],key:keyText(it),ok:!!st[i],why:why[i]||''}))});
   saveU();buildToc();updateBar();T('finish',key,pts,n);
   const f=$('.exfoot',el);f.hidden=false;f.innerHTML=`<span class="sum">Score ${pts} / ${n} (${pct}%)</span><span class="ruleflag">Best ${U.best[key]}% · ${U.tries[key]} ${U.tries[key]===1?'try':'tries'} · sent to the grade sheet</span><span class="grow"></span><button class="btn" data-again>Try again</button><button class="btn" data-mylog>My log</button>`;
   $('[data-again]',f).onclick=()=>{T('again',key);if(tr&&tr.id===key)trEnd('again');buildEx(el);if(!tr)trStart(key);el.scrollIntoView({block:'start'})};$('[data-mylog]',f).onclick=openLog};
  const score=()=>{const v=Object.values(st);$(`#sc-${key}`,el).textContent=`${v.filter(x=>x).length} correct · ${v.length} / ${items.length} answered`;if(v.length===items.length)finish()};
- $$('.q',el).forEach(q=>{const i=+q.dataset.i,it=items[i],fb=$('.qfb',q),qid=q.dataset.qid;
+ $$('.q',el).forEach(q=>{const i=+q.dataset.i,it=items[i],fb=$('.qfb',q),qid=q.dataset.qid,ta=$('textarea',q),chkB=$('[data-chk]',q),need=$('.need',q),inp=$('input',q);
+  let pick=null, wrote=false;
   if(seeIO)seeIO.observe(q);
-  const lock=()=>{$$('.opt',q).forEach(x=>{x.disabled=true;if(+x.dataset.j===it.a)x.classList.add('ok')});const inp=$('input',q);if(inp){inp.readOnly=true;$('[data-chk]',q).disabled=true}$$('[data-h],[data-show]',q).forEach(x=>x.hidden=true)};
-  const show=(ok,head)=>{fb.hidden=false;fb.className='qfb '+(ok?'ok':'no');fb.innerHTML=`<b>${head}</b> Answer: ${ipa(esc(keyText(it)))}.<br>${ipa(esc(it.e))}`};
-  const done=(ok,r,how)=>{T(how,qid,String(r).slice(0,60),ok?1:0);record(key,i,it,r,ok,attempt);mountReport(q,{qid,prompt:plain(it.q),response:r,attempt})};
-  if(it.t==='mc')$$('.opt',q).forEach(b=>b.onclick=()=>{if(i in st)return;const j=+b.dataset.j;st[i]=j===it.a;resp[i]=it.o[j];lock();if(!st[i])b.classList.add('no');show(st[i],st[i]?'Correct.':'Not quite.');done(st[i],resp[i],'answer');score()});
-  else{const inp=$('input',q),chk=()=>{if(i in st||!inp.value.trim())return;st[i]=it.a.some(a=>norm(a)===norm(inp.value));resp[i]=inp.value.trim();lock();show(st[i],st[i]?'Correct.':'Not quite.');done(st[i],resp[i],'answer');score()};
-   $('[data-chk]',q).onclick=chk;inp.addEventListener('keydown',e=>{if(e.key==='Enter')chk()})}
+  const answer=()=>it.t==='mc'?(pick==null?'':it.o[pick]):inp.value.trim();
+  const refresh=()=>{if(i in st){need.textContent='';return}const miss=[];if(!answer())miss.push(it.t==='mc'?'Choose an answer':'Type an answer');const n=ta.value.trim().length;if(n<WHY_MIN)miss.push(`Write at least ${WHY_MIN} characters of reasoning (${n} so far)`);need.textContent=miss.join(' · ');chkB.disabled=miss.length>0};
+  const lock=()=>{$$('.opt',q).forEach(x=>{x.disabled=true;if(+x.dataset.j===it.a)x.classList.add('ok')});if(inp)inp.readOnly=true;ta.readOnly=true;chkB.disabled=true;chkB.hidden=true;$$('[data-h],[data-show]',q).forEach(x=>x.hidden=true);need.textContent=''};
+  const show=(ok,head)=>{fb.hidden=false;fb.className='qfb '+(ok?'ok':'no');fb.innerHTML=`<b>${head}</b> Answer: ${ipa(esc(keyText(it)))}.<br>${ipa(esc(it.e))}${srcText(it)?`<br><span class="src">${srcText(it)}</span>`:''}`};
+  const done=(ok,r,how)=>{why[i]=ta.value.trim();T(how,qid,String(r).slice(0,60),ok?1:0,why[i].length);record(key,i,it,r,ok,attempt,why[i]);mountReport(q,{qid,prompt:plain(it.q),response:r,attempt})};
+  if(it.t==='mc')$$('.opt',q).forEach(b=>b.onclick=()=>{if(i in st)return;pick=+b.dataset.j;$$('.opt',q).forEach(x=>{const on=x===b;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on?'true':'false')});T('pick',qid,it.o[pick].slice(0,60));refresh();if(ta.value.trim().length<WHY_MIN)ta.focus()});
+  else inp.addEventListener('input',refresh);
+  ta.addEventListener('input',()=>{if(!wrote){wrote=true;T('why_start',qid)}refresh()});
+  const chk=()=>{if(i in st||chkB.disabled)return;const r=answer();st[i]=it.t==='mc'?pick===it.a:it.a.some(a=>norm(a)===norm(r));resp[i]=r;lock();if(it.t==='mc'&&!st[i])$$('.opt',q).forEach(x=>{if(+x.dataset.j===pick)x.classList.add('no')});show(st[i],st[i]?'Correct.':'Not quite.');done(st[i],resp[i],'answer');score()};
+  chkB.onclick=chk;if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!chkB.disabled)chk();else ta.focus()}});
   const h=$('[data-h]',q);if(h)h.onclick=()=>{if(!(i in st)){fb.hidden=false;fb.className='qfb hint';fb.innerHTML='Hint: '+ipa(esc(it.h));T('hint',qid)}};
-  $('[data-show]',q).onclick=()=>{if(i in st)return;st[i]=false;resp[i]='(answer shown)';lock();show(false,'Answer shown (counted as not correct).');done(false,resp[i],'show_answer');score()}});}
+  $('[data-show]',q).onclick=()=>{if(i in st)return;st[i]=false;resp[i]='(answer shown)';lock();show(false,'Answer shown (counted as not correct).');done(false,resp[i],'show_answer');score()};
+  refresh()});}
 
 /* ---------- log formats ---------- */
 const mins=u=>Math.round((u.sec||0)/60);
 function summary(u){return EXKEYS.map(k=>{const b=u.best[k];return `Part ${secNum(k)} ${secTitle(k)}: ${b==null?'not done':`best ${b}%, ${u.tries[k]} ${u.tries[k]===1?'try':'tries'}`}`}).join('\n')}
 function fullRecord(u){const L=['Phonology Lab 音韻學實驗室 — learning record',`Student ID: ${u.id}`,`Name: ${u.name||'-'}`,`Department: ${u.dept||'-'}`,`Class: ${u.cls||'-'}`,`Exported: ${new Date().toLocaleString()}`,`Time in the app: about ${mins(u)} min`,'','BEST SCORES',summary(u),'',`EXERCISE TRIES (${u.attempts.length})`];
  u.attempts.forEach(a=>{L.push(`${a.t.slice(0,16).replace('T',' ')}  Part ${secNum(a.key)} ${secTitle(a.key)}, try ${a.try}: ${a.pts}/${a.max} = ${a.pct}%, ${Math.max(1,Math.round(a.sec/60))} min`);
-  a.items.forEach(r=>L.push(`   ${r.n}. ${r.q} | answer: ${r.resp} | key: ${r.key} | ${r.ok?'correct':'wrong'}`))});
+  a.items.forEach(r=>L.push(`   ${r.n}. ${r.q} | answer: ${r.resp} | key: ${r.key} | ${r.ok?'correct':'wrong'}${r.why?` | reason: ${r.why}`:''}`))});
  L.push('',`INTERACTIVE ACTIVITIES (${u.acts.length})`);u.acts.forEach(a=>L.push(`${a.t.slice(0,16).replace('T',' ')}  ${a.area} | ${a.item} | chose: ${a.resp} | ${a.ok?'correct':'wrong'}`));
  return L.join('\n')}
 function csvRecord(u){const q=v=>`"${String(v).replace(/"/g,'""')}"`;const R=[['student_id','name','department','class','timestamp','part','section','try','item','prompt','response','key','correct'].join(',')];
@@ -1098,7 +1131,7 @@ function openLog(){if(!U)return;const u=U,done=EXKEYS.filter(k=>u.best[k]!=null)
  <h3>Sections <span class="zh" style="font-size:.7em;color:var(--muted)">各部分成績</span></h3>
  <div class="tw"><table><tr><th>Part</th><th>Best</th><th>Tries</th></tr>${EXKEYS.map(k=>{const b=u.best[k];return `<tr><td>${secNum(k)}. ${esc(secTitle(k))}</td><td>${b==null?'—':`<span class="tag ${b>=80?'ok':b>=50?'mid':'no'}">${b}%</span>`}</td><td>${u.tries[k]||0}</td></tr>`}).join('')}</table></div>
  <h3>Review your tries <span class="zh" style="font-size:.7em;color:var(--muted)">檢討作答</span></h3>
- ${u.attempts.length?u.attempts.slice().reverse().slice(0,20).map(a=>`<details style="margin:.3rem 0"><summary>${a.t.slice(0,16).replace('T',' ')} · Part ${secNum(a.key)} ${esc(secTitle(a.key))} · try ${a.try} · <span class="tag ${a.pct>=80?'ok':a.pct>=50?'mid':'no'}">${a.pct}%</span></summary><div class="tw"><table><tr><th>#</th><th>Item</th><th>Your answer</th><th>Answer</th><th>Explanation</th></tr>${a.items.map(r=>{const it=(EX[a.key]||[])[r.n-1];return `<tr><td>${r.n} ${r.ok?'✓':'✗'}</td><td>${ipa(esc(r.q))}</td><td>${ipa(esc(r.resp))}</td><td>${ipa(esc(r.key))}</td><td>${it?ipa(esc(it.e)):''}</td></tr>`}).join('')}</table></div></details>`).join(''):'<p class="ruleflag">No tries yet. Finish a set of guided exercises to see it here.</p>'}
+ ${u.attempts.length?u.attempts.slice().reverse().slice(0,20).map(a=>`<details style="margin:.3rem 0"><summary>${a.t.slice(0,16).replace('T',' ')} · Part ${secNum(a.key)} ${esc(secTitle(a.key))} · try ${a.try} · <span class="tag ${a.pct>=80?'ok':a.pct>=50?'mid':'no'}">${a.pct}%</span></summary><div class="tw"><table><tr><th>#</th><th>Item</th><th>Your answer</th><th>Answer</th><th>Explanation</th></tr>${a.items.map(r=>{const it=a.v===PAGE_VER?(EX[a.key]||[])[r.n-1]:null;return `<tr><td>${r.n} ${r.ok?'✓':'✗'}</td><td>${ipa(esc(r.q))}</td><td>${ipa(esc(r.resp))}</td><td>${ipa(esc(r.key))}</td><td>${it?ipa(esc(it.e)):''}</td></tr>`}).join('')}</table></div></details>`).join(''):'<p class="ruleflag">No tries yet. Finish a set of guided exercises to see it here.</p>'}
  <div class="row" style="margin-top:1rem"><button class="btn" data-sw>Switch student 切換學生</button></div>`);
  const ta=$('#lgFull',m);
  $$('[data-cp]',m).forEach(b=>b.onclick=()=>{const t=b.dataset.cp;copyText(t==='full'?full:csvRecord(u),t==='full'?ta:null)});
@@ -1110,20 +1143,31 @@ async function showHistory(){
   let rows;
   try{ rows=(await jsonp({action:'history',quiz:QUIZ_ID,student_id:U.id},30000)).rows||[]; }
   catch(e){ $('#hstat',m).textContent="Couldn't load your answers. Check your connection and try again."; return; }
-  const by={};
-  rows.forEach(r=>{ const x=/^P(\d+)-(\d+)$/.exec(r.qid); if(!x) return; const parts=String(r.reasoning||'').split('\n---\nKey: '); r.q=parts[0]; r.key=parts[1]||''; (by[+x[1]]=by[+x[1]]||[]).push(Object.assign({n:+x[2]},r)); });
-  const ks=Object.keys(by).map(Number).sort((a,b)=>a-b);
-  const pending=LS.get(QKEY,[]).length;
-  $('#hstat',m).textContent=(ks.length?'Your answers from the grade sheet, one table per part. Only your first try at each item counts as correct.':'No answers recorded yet for this student ID.')
+  const QMAP={}; EXKEYS.forEach(k=>(EX[k]||[]).forEach((it,i)=>{ QMAP[qidOf(k,i)]={it,n:i+1}; }));
+  const by={}, old={};
+  rows.forEach(r=>{ const x=/^([PE])(\d+)-(\d+)$/.exec(r.qid); if(!x) return;
+    const cur=QMAP[r.qid], txt=String(r.reasoning||''), oldFmt=txt.indexOf('\n---\nKey: ')>=0;
+    if(cur){ r.q=plain(cur.it.q); r.key=keyText(cur.it); r.why=oldFmt?'':txt; r.n=cur.n; (by[+x[2]]=by[+x[2]]||[]).push(r); }
+    else { const parts=txt.split('\n---\nKey: '); r.q=parts[0]; r.key=parts[1]||''; r.why=''; r.n=+x[3]; (old[+x[2]]=old[+x[2]]||[]).push(r); } });
+  const pending=LS.get(QKEY,[]).length, any=Object.keys(by).length+Object.keys(old).length;
+  $('#hstat',m).textContent=(any?'Your answers from the grade sheet, one table per part. Only your first try at each item counts as correct.':'No answers recorded yet for this student ID.')
     +(pending?` ${pending} answer(s) from this device are still uploading.`:'');
-  $('#hlist',m).innerHTML=ks.map(n=>{ const a=by[n];
-    return `<h3 style="margin:1rem 0 .3rem">Part ${n}. ${esc(secTitle('s'+n))}</h3><div class="tw"><table><tr><th>Try</th><th>#</th><th>Item</th><th>Your answer</th><th>Answer</th><th></th></tr>
-    ${a.map(r=>`<tr><td>${esc(r.attempt)}</td><td>${r.n}</td><td>${ipa(esc(r.q||''))}</td><td>${ipa(esc(r.response||''))}</td><td>${r.correct===1?'':ipa(esc(r.key||''))}</td><td><span class="tag ${r.correct===1?'ok':'no'}">${r.correct===1?'✓':'✗'}</span></td></tr>`).join('')}</table></div>`; }).join('');
+  const table=(a,withWhy)=>`<div class="tw"><table><tr><th>Try</th><th>#</th><th>Item</th><th>Your answer</th>${withWhy?'<th>Your reasoning</th>':''}<th>Answer</th><th></th></tr>
+    ${a.sort((x,y)=>x.n-y.n||x.attempt-y.attempt).map(r=>`<tr><td>${esc(r.attempt)}</td><td>${r.n}</td><td>${ipa(esc(r.q||''))}</td><td>${ipa(esc(r.response||''))}</td>${withWhy?`<td>${esc(r.why||'')}</td>`:''}<td>${r.correct===1?'':ipa(esc(r.key||''))}</td><td><span class="tag ${r.correct===1?'ok':'no'}">${r.correct===1?'✓':'✗'}</span></td></tr>`).join('')}</table></div>`;
+  const sec=n=>Number(n);
+  $('#hlist',m).innerHTML=Object.keys(by).map(sec).sort((a,b)=>a-b).map(n=>`<h3 style="margin:1rem 0 .3rem">Part ${n}. ${esc(secTitle('s'+n))}</h3>${table(by[n],true)}`).join('')
+    +(Object.keys(old).length?`<h3 style="margin:1.4rem 0 .3rem">Earlier question set (before 16 Dec)</h3><p class="ruleflag">These questions have been replaced by new ones from the open textbook. 這些是 12/16 換題前的舊題。</p>`
+      +Object.keys(old).map(sec).sort((a,b)=>a-b).map(n=>`<h4 style="margin:.8rem 0 .3rem">Part ${n}. ${esc(secTitle('s'+n))}</h4>${table(old[n],false)}`).join(''):'');
 }
 
 /* ---------- login ---------- */
 function updateBar(){if(!U)return;$('#barId').textContent=U.id;$('#barProg').textContent=`${EXKEYS.filter(k=>U.best[k]!=null).length} / 10 sections done`}
-function startApp(){$('#login').hidden=true;document.body.style.overflow='';updateBar();buildToc();$$('[data-ex]').forEach(buildEx);renderSync();
+function exMigrate(){   // 12-16 換題：舊題組的最佳成績和次數收進 old，新題從第 1 次算起（qid 也是新的）
+  if(!U||U.exVer===PAGE_VER) return;
+  if(Object.keys(U.best||{}).length) (U.old=U.old||[]).push({ver:U.exVer||'2026-12-14',best:U.best,tries:U.tries});
+  U.best={}; U.tries={}; U.exVer=PAGE_VER; saveU();
+}
+function startApp(){exMigrate();$('#login').hidden=true;document.body.style.overflow='';updateBar();buildToc();$$('[data-ex]').forEach(buildEx);renderSync();
  const on=$('.toc a.on');trStart(on?on.dataset.id:'s0')}
 function showLogin(){const L=$('#login');L.hidden=false;document.body.style.overflow='hidden';const last=LS.get('phonologylab.current',null);if(last)$('#lg-sid').value=last;$('#lgErr').textContent='';setTimeout(()=>{try{$('#lg-sid').focus()}catch(e){}},50)}
 $('#loginF').addEventListener('submit',e=>{e.preventDefault();const id=$('#lg-sid').value.trim().toUpperCase().replace(/\s/g,'');

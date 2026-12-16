@@ -232,9 +232,10 @@ Sheet「語言學概論 音韻學練習成績」已經建在 rino881209@gmail.co
 
 **作答（`answers` 分頁，只有 Phonology Lab 寫）**
 
-- `qid` 是 `P04-03`（第 4 節、第 3 題），`part` 是 `S`，`level` 是節號，所以 summary 欄位是 S1–S10（每節「首次答對」）。
+- `qid` 是 `E04-03`（第 4 節、第 3 題；2026-12-16 起），`part` 是 `S`，`level` 是節號，所以 summary 欄位是 S1–S10（每節「首次答對」）。
+- 2026-12-16 換題：Lab 的隨堂練習改成從開源課本 Essentials of Linguistics 2e 改寫（第 4 章沒有章末習題，改自 §4.1–4.9 內文例子，加上 §3.10–3.12、§5.4），`page_ver` 改成 `2026-12-16`。第 8 節（口誤）課本沒有，留老師原題，題號仍是 `P08-01`、`P08-02`。12-14～12-16 的舊題是 `P節-題號`，跟新題不會撞號，但 summary 會把新舊題一起算（見 `_output/音韻學題目來源_2026-12-16.md`）。逐題出處也在那個檔案。
 - `correct`：每題第一次作答的對錯；按「Show answer」記一筆 `(answer shown)`、`correct` 0。同一節重做，`attempt` 加 1。成績看「首次答對」。
-- `reasoning` 放「題目 + `---` + Key: 標準答案」，這頁沒有推理欄。
+- `reasoning`：2026-12-16 起放學生寫的理由（每題至少 20 字才能按 Check，跟構詞那頁一樣，只存不改）。舊題（P 開頭）放的是「題目 + `---` + Key: 標準答案」。
 - Motion 頁不寫 `answers`，不影響成績。
 
 **作答過程（`trace` 分頁，兩頁都寫）**
@@ -242,7 +243,7 @@ Sheet「語言學概論 音韻學練習成績」已經建在 rino881209@gmail.co
 欄位、段落切法、`reason`、`events` 的格式完全照第 10 節，沒有新欄位。兩頁共用 `trace` 分頁，用 `qid` 分：
 
 - Phonology Lab：一段 = 學生停在某一節的時間（捲到哪一節就換段），`qid` 是 `P00`–`P10`，`attempt` 是這一節第幾次重做，`item_ver` 是這一節練習題內容的雜湊。只開了一下、沒有任何操作的段不送。事件：
-  `open`（working 或 reviewing, Motion 各站在這台電腦累計看了幾秒，例如 `M1:95+ M3:40`，`+` 表示那站做完了）、`see`（題目捲進畫面, 題號）、`answer`／`show_answer`（題號, 對錯, 作答）、`hint`（題號）、`again`、`finish`（節, 分數, 題數）、
+  `open`（working 或 reviewing, Motion 各站在這台電腦累計看了幾秒，例如 `M1:95+ M3:40`，`+` 表示那站做完了）、`see`（題目捲進畫面, 題號）、`pick`（選了某個選項、還沒按 Check：題號, 選項）、`why_start`（開始寫理由：題號）、`answer`／`show_answer`（題號, 作答, 對錯, 理由字數；12-16 前沒有理由字數）、`hint`（題號）、`again`、`finish`（節, 分數, 題數）、
   `act`（筆記裡的小練習：區塊, 題目, 作答, 對錯）、`widget`（筆記裡的互動圖：哪個, 動作, 細節）、`listen`（按了發音）、`report`（回報題目）、`my_answers`、`my_log`、`motion_link`（點了去 Motion 的連結）、`hide`/`show`。
 - Phonology in Motion：一段 = 學生在某一站的時間（換站就換段），`qid` 是 `M0`（路線圖）–`M9`，`attempt` 是第幾次進這一站，`item_ver` 是那一站程式內容的雜湊。事件：
   `open`（new 或 done_before）、`done`（完成這一站的任務）、`listen`、`link`（點了回 Lab 或總覽）、`hint`（規則工作坊的提示）、`hide`/`show`，以及 `act`（站內操作, 細節…），例如
